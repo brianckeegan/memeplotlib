@@ -22,7 +22,7 @@ subcommands:
 followed by one argument per caption slot. Useful options:
 
 ``-o / --out PATH``
-    Output file (default ``meme.png``).
+    Output file (default ``meme.png``; PNG if there is no suffix).
 ``--font``, ``--color``, ``--style {upper,lower,none}``, ``--fontsize``
     Caption styling.
 ``--backend {auto,memegen,pillow,matplotlib}``
@@ -58,7 +58,9 @@ The server exposes three tools:
 ``meme``
     Render a meme and return it as MCP image content, so clients show it
     inline. A text block and the structured result carry ``path`` (the
-    saved file) and ``alt_text``. Takes the template, ``top`` / ``bottom``
+    saved file) and ``alt_text``. If ``out_path`` names a format that isn't
+    a web image, such as PDF, the image returned is a PNG preview. An
+    existing file at ``out_path`` is replaced. Takes the template, ``top`` / ``bottom``
     (or ``lines``) captions, and the same styling options as
     :func:`~memeplotlib.meme`.
 ``search_templates``

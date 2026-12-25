@@ -15,15 +15,18 @@ re-exported from `memeplotlib/__init__.py`. The source lives under
 |---|---|
 | `_api.py` | Functional API: `meme()`, `memify()`. Sentinel-based detection of user-supplied knobs feeds the dispatcher's `auto`-backend selector. |
 | `_meme.py` | OO API: `Meme` builder with chainable `top/bottom/text/line/with_backend` and a `render/show/save` cycle. |
-| `_template.py` | `Template`, `TemplateRegistry`, memegen client (retry-aware via `requests.Session` + `urllib3.Retry`). `Template` now carries `lines_count`, `overlays_count`, `styles`, `is_memegen`. |
+| `_template.py` | `Template`, `TemplateRegistry`, memegen client (retry-aware via `requests.Session` + `urllib3.Retry`). `Template` now carries `lines_count`, `overlays_count`, `styles`, `is_memegen`, `api_base`. |
 | `_geometry.py` | Generated snapshot of upstream caption boxes for templates where the top/bottom-or-bands guess is wrong. Regenerate with `python scripts/update_template_geometry.py`; never hand-edit. |
 | `_url.py` | memegen URL builder: `build_memegen_url`, `OverlaySpec`, `MEMEGEN_FONT_ALIASES`, `memegen_font_for`. |
 | `_rendering.py` | Three-backend dispatcher (`render_meme` / `render_memify`): server-side memegen URL fetch, Pillow client-side draw, and the legacy matplotlib `Axes.text` path. Backend auto-selection lives in `_select_backend`. |
-| `_pillow.py` | Pillow renderer: TTF resolution, multiline shrink-to-fit via `ImageDraw.textbbox`, stroke-aware caption drawing. |
+| `_pillow.py` | Pillow renderer: multiline shrink-to-fit via `ImageDraw.textbbox`, stroke-aware caption drawing, color specs. |
+| `_fonts.py` | Font lookup shared by the Pillow and matplotlib backends (matplotlib's font manager, Anton fallback). |
+| `_save.py` | `output_path` / `save_figure`: the one place that writes image files, with borderless defaults and alt text metadata. |
+| `_warn.py` | `warn_user`: a `UserWarning` attributed to the caller's line, not to memeplotlib. |
 | `_alt.py` | Alt text: generated descriptions for `meme`/`memify`/`Meme`, `get_alt_text`, and savefig metadata (PNG/SVG `Description`, PDF `Subject`). |
 | `_text.py` | Text styling helpers (`upper`/`lower`/`none`) and memegen URL encoding (`encode_text_for_url`). |
 | `_config.py` | RcParams-style `MemeplotlibConfig` mapping + `rc_context` context manager. |
-| `_cache.py` | Two-level cache: in-memory LRU + disk cache via `platformdirs`. Caches both blanks and memegen-rendered URLs (keyed by URL hash). |
+| `_cache.py` | `decode_image` (EXIF-aware, read-only RGBA). Two-level cache: in-memory LRU + disk cache via `platformdirs`. Caches both blanks and memegen-rendered URLs (keyed by URL hash). |
 | `__main__.py` | Argparse CLI: `memeplotlib {list,search,info,meme}`. |
 | `_mcp.py` | MCP server using the official `mcp` SDK. |
 | `fonts/Anton-Regular.ttf` | Bundled SIL OFL display font, registered at import time. |
@@ -53,9 +56,12 @@ re-exported from `memeplotlib/__init__.py`. The source lives under
   matplotlib backend (the only one that can apply them); under an
   explicit `backend="memegen"` or `"pillow"` they are ignored with a
   `UserWarning`.
+- **Never drop an option silently**: if the chosen backend can't apply a
+  per-call option, warn through `_warn_ignored_options`.
 - **memegen never honours custom outlines**: any non-default
-  `outline_color` / `outline_width` forces the Pillow backend under
-  `auto`. memegen always renders a hard-coded black stroke.
+  `outline_color` / `outline_width`, passed or set in `config`, forces the
+  Pillow backend under `auto`. memegen always renders a hard-coded black
+  stroke.
 - **Per-line overrides** belong on `Meme.line(index, text, ...)`, not
   `Meme.text(index, text)`. `text()` keeps its existing
   `(index, text)` signature; `line()` extends it with kwarg overrides
@@ -153,6 +159,14 @@ memeplotlib-mcp   # reads JSON-RPC on stdin
 
 ## Things that bit us
 
+- **Pillow draws text from the ascender line, not from the visible glyphs.**
+  `textbbox` returns nonzero `left`/`top`; subtract them when positioning
+  text or captions land too low and get clipped.
+- **`requests` keeps custom headers on cross-host redirects** (it strips
+  only `Authorization`). `_template._Session` drops `X-API-KEY`; send any
+  request carrying the key through `_get_session()`.
+- **The mcp SDK runs sync tools in worker threads.** Anything touching
+  pyplot in `_mcp.py` must hold `_render_lock`.
 - **macOS APFS is case-insensitive** by default. `Meme` (class) and
   `meme` (function) collide as autosummary stub filenames. Use direct
   `.. autoclass::` / `.. autofunction::` blocks in `docs/api.rst`

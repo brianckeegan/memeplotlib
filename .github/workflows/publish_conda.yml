@@ -18,6 +18,9 @@ on:
         default: ""
         type: string
 
+permissions:
+  contents: read
+
 jobs:
   publish-conda:
     name: Build and publish conda package
@@ -70,6 +73,9 @@ jobs:
         shell: bash -el {0}
         env:
           ANACONDA_API_TOKEN: ${{ secrets.ANACONDA_API_TOKEN }}
+          # Passed as variables: `${{ }}` inside the script would run as shell.
+          LABEL: ${{ github.event.inputs.conda_label || 'main' }}
+          PACKAGE_PATH: ${{ steps.build.outputs.package_path }}
         run: |
           set -euo pipefail
           if [ -z "${ANACONDA_API_TOKEN:-}" ]; then
@@ -77,5 +83,4 @@ jobs:
             exit 1
           fi
 
-          LABEL="${{ github.event.inputs.conda_label || 'main' }}"
-          anaconda --token "$ANACONDA_API_TOKEN" upload --user "$GITHUB_REPOSITORY_OWNER" --label "$LABEL" --skip-existing "${{ steps.build.outputs.package_path }}"
+          anaconda --token "$ANACONDA_API_TOKEN" upload --user "$GITHUB_REPOSITORY_OWNER" --label "$LABEL" --skip-existing "$PACKAGE_PATH"

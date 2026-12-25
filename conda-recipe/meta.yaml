@@ -46,9 +46,11 @@ about:
     matplotlib for rendering and the memegen API for template discovery.
     It supports functional and object-oriented APIs, custom fonts, and
     can memify existing matplotlib figures.
-  license: MIT
-  license_family: MIT
-  license_file: LICENSE
+  # OFL-1.1 covers the bundled Anton font.
+  license: MIT AND OFL-1.1
+  license_file:
+    - LICENSE
+    - src/memeplotlib/fonts/OFL.txt
   doc_url: https://brianckeegan.github.io/memeplotlib/
   dev_url: https://github.com/brianckeegan/memeplotlib
 

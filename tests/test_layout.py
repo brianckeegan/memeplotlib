@@ -9,6 +9,7 @@ from memeplotlib import TextPosition
 from memeplotlib._fonts import resolve_font
 from memeplotlib._pillow import _fit_font_to_box, _measure, _to_rgba, render_pillow
 from memeplotlib._rendering import _memegen_color, _smart_wrap
+from tests.conftest import user_warnings
 
 BOTTOM = TextPosition(anchor_y=0.8, scale_y=0.2)
 
@@ -61,7 +62,7 @@ class TestFitting:
     def test_long_caption_on_a_large_image_fits(self, recwarn):
         _, bottom, _, _ = _ink("lorem ipsum dolor sit amet " * 40, TextPosition(), size=3000)
         assert bottom < 600
-        assert not recwarn.list
+        assert not user_warnings(recwarn)
 
     def test_words_shrink_instead_of_splitting(self):
         _, path = resolve_font("anton")

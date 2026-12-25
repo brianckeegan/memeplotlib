@@ -197,16 +197,20 @@ wrongly typed value raises ``ValueError``):
      - Description
    * - ``font``
      - ``"impact"``
-     - Font family name.
+     - Font name: a friendly name (``"comic"``), any font family
+       matplotlib can find, or a font file name. A missing font falls back
+       to the bundled Anton font with a warning.
    * - ``color``
      - ``"white"``
-     - Text fill color.
+     - Text fill color: any matplotlib color.
    * - ``outline_color``
      - ``"black"``
-     - Text outline/stroke color.
+     - Text outline/stroke color. A value other than the default selects
+       the Pillow backend under ``"auto"``.
    * - ``outline_width``
      - ``2.0``
-     - Outline stroke width.
+     - Outline stroke width. A value other than the default selects the
+       Pillow backend under ``"auto"``.
    * - ``fontsize``
      - ``72.0``
      - Base font size in points for auto-sizing. Explicit ``fontsize``
@@ -225,7 +229,8 @@ wrongly typed value raises ``ValueError``):
      - Custom cache directory (platform default if ``None``).
    * - ``api_base``
      - ``"https://api.memegen.link"``
-     - Base URL for the memegen API.
+     - Base URL for the memegen API. A template keeps rendering on the
+       server it was loaded from.
    * - ``api_timeout``
      - ``10``
      - Seconds to wait for memegen metadata requests.
@@ -258,6 +263,11 @@ wrongly typed value raises ``ValueError``):
    * - ``background``
      - ``None``
      - Custom background image URL forwarded to memegen.
+   * - ``api_key``
+     - ``None``
+     - memegen API key, which removes the watermark. Falls back to the
+       ``MEMEPLOTLIB_API_KEY`` environment variable. See
+       `memegen API Key`_.
 
 Rendering Backends
 -------------------
@@ -282,7 +292,8 @@ picks for you:
     ``rotation`` or ``alpha``.
 
 Pass ``backend=...`` to force one, or set ``config["backend"]`` to change
-the default. Because the backends rasterize text differently, the same
+the default. Options the chosen backend can't apply (say, ``width`` with
+Pillow) are ignored with a ``UserWarning``. Because the backends rasterize text differently, the same
 caption can look slightly different across them; ``fontsize`` in
 particular is in points for matplotlib but in pixels of the template image
 for Pillow.
@@ -363,6 +374,10 @@ To clear the cache:
    from memeplotlib._cache import TemplateCache
    TemplateCache().clear()
 
+Only files memeplotlib wrote are deleted. Cached images are shared between
+templates, so ``Template.get_image()`` returns a read-only array; call
+``.copy()`` on it before editing.
+
 To disable caching entirely:
 
 .. code-block:: python
@@ -387,8 +402,9 @@ or, per session:
 
    memes.config["api_key"] = "..."
 
-The key is only sent to ``config["api_base"]``, never to other image
-hosts, never placed in URLs, and masked in ``repr(memes.config)``.
+The key is only sent to the memegen server (``config["api_base"]``, or the
+server a template was loaded from), never to other image hosts even if the
+server redirects to one, never placed in URLs, and masked in ``repr(memes.config)``.
 
 Rendering onto Existing Axes
 -----------------------------
@@ -408,6 +424,9 @@ axes, which is useful for creating subplot layouts:
 
    plt.tight_layout()
    plt.show()
+
+memeplotlib leaves the figure's margins and layout alone when you pass
+``ax=``, so other plots in the figure are unaffected.
 
 .. image:: _static/examples/ug_subplots.png
    :alt: Two memes side by side: Buzz Lightyear "memes" / "memes everywhere" and Doge "such code" / "very bug"

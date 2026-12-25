@@ -13,6 +13,10 @@ on:
         options:
           - pypi
 
+# Jobs that need more (OIDC for the upload) ask for it themselves.
+permissions:
+  contents: read
+
 jobs:
   tests:
     # Full OS x Python matrix + docs + wheel check; publishing waits on it.

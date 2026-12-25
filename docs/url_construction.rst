@@ -49,7 +49,9 @@ space       ``_``
 newline     ``~n``
 ==========  =========
 
-Empty caption slots become a single ``_`` rather than the empty string.
+Empty caption slots become a single ``_`` rather than the empty string. A
+caption of just ``.`` or ``..`` gets a trailing ``_``, because HTTP clients
+resolve those path segments away.
 Emoji and HTML aliases (``:thumbsup:``, ``:fire:``) are passed through
 verbatim — memegen resolves them server-side.
 

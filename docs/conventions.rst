@@ -21,7 +21,9 @@ provided, they render onto the supplied ``Axes``.
    fig, ax = plt.subplots()
    memes.meme("buzz", "memes", "everywhere", ax=ax)  # renders into ax
 
-This mirrors :mod:`seaborn` and :func:`pandas.DataFrame.plot`.
+This mirrors :mod:`seaborn` and :func:`pandas.DataFrame.plot`. A supplied
+``Axes`` belongs to the caller: never change its figure's margins, size or
+layout.
 
 Return ``(Figure, Axes)``, do not call ``plt.show``
 ----------------------------------------------------
@@ -80,7 +82,10 @@ The default ``"auto"`` selects ``"memegen"`` for memegen-catalogue
 templates with no client-only knobs, and ``"pillow"`` otherwise.
 Passing any of ``fontsize``, a non-default ``outline_color`` /
 ``outline_width``, or per-line overrides forces Pillow under ``auto``;
-passing ``**text_kwargs`` selects ``"matplotlib"``. See :doc:`url_construction` for the URL grammar.
+passing ``**text_kwargs`` selects ``"matplotlib"``. An outline customized
+through ``config`` counts as non-default too. A per-call option that the
+chosen backend can't apply is ignored with a ``UserWarning``, never
+silently. See :doc:`url_construction` for the URL grammar.
 
 ``rc_context`` for scoped config overrides
 -------------------------------------------

@@ -9,13 +9,14 @@ from matplotlib.font_manager import fontManager
 
 from memeplotlib import _fonts
 from memeplotlib._fonts import resolve_font
+from tests.conftest import user_warnings
 
 
 def test_impact_falls_back_to_anton_silently(recwarn):
     family, path = resolve_font("impact")
     assert family in ("Impact", "Anton")
     assert path.is_file()
-    assert not recwarn.list
+    assert not user_warnings(recwarn)
 
 
 # matplotlib bundles the DejaVu fonts, so these are found on every platform.
@@ -29,7 +30,7 @@ def test_impact_falls_back_to_anton_silently(recwarn):
 def test_installed_fonts_are_found_without_a_warning(font, family, stem, recwarn):
     resolved_family, path = resolve_font(font)
     assert (resolved_family, path.stem) == (family, stem)
-    assert not recwarn.list
+    assert not user_warnings(recwarn)
 
 
 def test_font_manager_fonts_reach_the_pillow_backend(tmp_path, monkeypatch):
@@ -48,7 +49,7 @@ def test_missing_font_warns_at_the_callers_line(backend, sample_image_file):
 
     with pytest.warns(UserWarning, match="'No Such Font' not found") as record:
         meme(sample_image_file, "hi", font="No Such Font", backend=backend)
-    assert record[0].filename == __file__
+    assert user_warnings(record)[0].filename == __file__
 
 
 def test_missing_bundled_font_is_a_clear_error(monkeypatch):

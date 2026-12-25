@@ -7,6 +7,7 @@ import pytest
 
 from memeplotlib import Meme, Template, meme, rc_context
 from memeplotlib import _rendering as rendering
+from tests.conftest import user_warnings
 
 pytestmark = pytest.mark.uses_default_backend
 
@@ -42,14 +43,14 @@ class TestConfiguredOutline:
     def test_default_outline_keeps_memegen(self, buzz, used_backend, recwarn):
         Meme(buzz, "hi").render()
         assert used_backend == ["memegen"]
-        assert not recwarn.list
+        assert not user_warnings(recwarn)
 
 
 class TestIgnoredOptions:
     def test_memegen_only_options_warn_elsewhere(self, sample_image_file):
         with pytest.warns(UserWarning, match=r"width, template_style ignored.*'pillow'") as rec:
             meme(sample_image_file, "hi", width=300, template_style="maga")
-        assert rec[0].filename == __file__
+        assert user_warnings(rec)[0].filename == __file__
 
     def test_client_side_options_warn_under_memegen(self, buzz, used_backend):
         m = Meme(buzz, fontsize=40, outline_color="red", backend="memegen").line(
@@ -66,7 +67,7 @@ class TestIgnoredOptions:
     def test_config_defaults_and_no_op_values_do_not_warn(self, sample_image_file, recwarn):
         with rc_context({"width": 300, "layout": "top"}):
             meme(sample_image_file, "hi", extension="png")
-        assert not recwarn.list
+        assert not user_warnings(recwarn)
 
 
 class TestExistingAxes:
@@ -79,7 +80,7 @@ class TestExistingAxes:
     def test_constrained_layout_is_respected(self, sample_image_file, recwarn):
         _, axes = plt.subplots(1, 2, layout="constrained")
         meme(sample_image_file, "hi", ax=axes[0])
-        assert not recwarn.list
+        assert not user_warnings(recwarn)
 
     def test_new_figures_are_still_borderless(self, sample_image_file):
         _, ax = meme(sample_image_file, "hi")
