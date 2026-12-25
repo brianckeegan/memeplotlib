@@ -4,9 +4,28 @@ All notable changes to memeplotlib are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.7.0] — 2026-12-25
 
-Fixes from a correctness, consistency and security review of 0.6.0.
+This release comes out of a correctness, consistency and security review of
+0.6.0. It fixes clipped captions in Pillow renders, stops the memegen API key
+from leaking on redirects, makes fonts, colors and options behave the same in
+every backend, and tightens what the MCP server may do. Upgrading is
+recommended for everyone, especially if you use a memegen API key.
+
+### Breaking
+
+- **Python 3.11 or later is required** (#123); 3.10 is past end of life.
+  Python 3.14 and 3.15 are now tested.
+- **Higher minimum versions** (#123): requests 2.32.4 (was 2.20), numpy
+  1.23.2 (was 1.16) and Pillow 10.3.0 (was 8.0). The release tests now also
+  run against exactly these minimums.
+- **The MCP `meme` tool keeps existing files** (#121). Writing to an existing
+  `out_path` fails unless `overwrite=true` is passed.
+- **Figures you pass with `ax=` keep their margins and layout** (#114).
+  Memes in subplots now sit inside the usual subplot margins; call
+  `fig.subplots_adjust(...)` yourself for a borderless grid.
+- **`Template.get_image()` returns a read-only array** (#109), because the
+  cache shares it. `.copy()` it before editing.
 
 ### Security
 
@@ -19,21 +38,9 @@ Fixes from a correctness, consistency and security review of 0.6.0.
 - Publishing workflows run with read-only tokens by default and no longer
   interpolate inputs into shell scripts (#119). Their third-party actions are
   pinned to exact commits (#124).
-- The MCP `meme` tool no longer replaces an existing file at `out_path`
-  unless `overwrite=true` is passed (#121).
 
 ### Changed
 
-- **Python 3.11 or later is required** (#123); 3.10 is past end of life.
-  Python 3.14 and 3.15 are now tested.
-- **Higher minimum versions** (#123): requests 2.32.4 (was 2.20), numpy
-  1.23.2 (was 1.16) and Pillow 10.3.0 (was 8.0). The release tests now also
-  run against exactly these minimums.
-- **Figures you pass with `ax=` keep their margins and layout** (#114).
-  Memes in subplots now sit inside the usual subplot margins; call
-  `fig.subplots_adjust(...)` yourself for a borderless grid.
-- **`Template.get_image()` returns a read-only array** (#109), because the
-  cache shares it. `.copy()` it before editing.
 - **Fonts resolve the same way in the Pillow and matplotlib backends**
   (#113), through matplotlib's font manager. Pillow now finds installed
   fonts on Linux, and both fall back to the bundled Anton font with a

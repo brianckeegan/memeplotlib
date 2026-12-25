@@ -117,7 +117,8 @@ latest *published* release, so update its requirements when releasing (v1 format
 not `matplotlib`).
 
 **Cutting a release** — bump `pyproject.toml::project.version` and
-`src/memeplotlib/__init__.py::__version__` together (they must match).
+`src/memeplotlib/__init__.py::__version__` together (they must match), and
+`conda-recipe/meta.yaml`.
 Dispatch the "Release tests" workflow on the release branch first.
 Add a CHANGELOG entry. Open a PR to `main`. After merge, the release
 workflow takes over via OIDC trusted publishing — no API token in
