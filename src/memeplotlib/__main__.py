@@ -6,7 +6,7 @@ import argparse
 import sys
 from typing import Any
 
-import requests
+from PIL import Image
 
 from memeplotlib import __version__
 from memeplotlib._template import TemplateNotFoundError
@@ -132,9 +132,9 @@ def main(argv: list[str] | None = None) -> int:
             return _cmd_meme(args)
     except (
         TemplateNotFoundError,
-        FileNotFoundError,
-        requests.RequestException,
+        OSError,  # includes requests' errors, missing files and non-images
         ValueError,
+        Image.DecompressionBombError,
     ) as exc:
         # Expected failures (bad template ID, missing file, network trouble,
         # invalid option) get one readable line on stderr, not a traceback.
@@ -202,8 +202,10 @@ def _cmd_meme(args: argparse.Namespace) -> int:
     matplotlib.use("Agg")
 
     from memeplotlib._api import meme
+    from memeplotlib._save import output_path
 
-    kwargs: dict[str, Any] = {"show": False, "savefig": args.out}
+    out = output_path(args.out)
+    kwargs: dict[str, Any] = {"show": False, "savefig": out}
     for key in (
         "font",
         "color",
@@ -228,7 +230,7 @@ def _cmd_meme(args: argparse.Namespace) -> int:
     from memeplotlib._alt import get_alt_text
 
     fig, _ = meme(args.template, *args.lines, **kwargs)
-    print(f"Saved to {args.out}")
+    print(f"Saved to {out}")
     alt = get_alt_text(fig)
     if alt:
         print(f"Alt text: {alt}")

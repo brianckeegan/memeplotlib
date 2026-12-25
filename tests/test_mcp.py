@@ -292,3 +292,68 @@ class TestWireFormat:
         assert result.content[0].mime_type == "image/jpeg"
         assert result.structured_content["path"] == str(out)
         assert "base64_png" not in result.structured_content
+
+
+class TestOutputFiles:
+    def test_non_image_formats_return_a_png_preview(self, sample_image_file, tmp_path):
+        out = tmp_path / "meme.pdf"
+        result = _mcp.render_meme_tool(template=sample_image_file, top="hi", out_path=str(out))
+        assert out.read_bytes().startswith(b"%PDF")
+        assert result.structured_content["path"] == str(out)
+        image = result.content[0]
+        assert image.mime_type == "image/png"
+        assert Image.open(io.BytesIO(base64.b64decode(image.data))).format == "PNG"
+
+    def test_path_without_a_suffix(self, sample_image_file, tmp_path):
+        out = str(tmp_path / "meme")
+        result = _mcp.render_meme_tool(template=sample_image_file, top="hi", out_path=out)
+        assert result.structured_content["path"] == out + ".png"
+        assert result.content[0].mime_type == "image/png"
+
+    def test_failed_render_leaves_no_temporary_file(self, tmp_path, monkeypatch):
+        monkeypatch.setattr(_mcp.tempfile, "tempdir", str(tmp_path))
+        with pytest.raises(FileNotFoundError):
+            _mcp.render_meme_tool(template="./missing.png", top="hi")
+        assert not list(tmp_path.glob("memeplotlib-*.png"))
+
+
+def test_concurrent_calls_do_not_close_each_others_figures(monkeypatch, tmp_path):
+    """The mcp SDK runs sync tools in worker threads."""
+    import threading
+    import time
+    from concurrent.futures import ThreadPoolExecutor
+
+    import matplotlib.pyplot as plt
+
+    barrier = threading.Barrier(4)
+    survived = []
+
+    def fake_meme(template, *lines, savefig, **kwargs):
+        fig, ax = plt.subplots()
+        fig.savefig(savefig)
+        # Let the other calls finish (and clean up) if they can run now.
+        time.sleep(0.01 * int(template))
+        survived.append(plt.fignum_exists(fig.number))
+        return fig, ax
+
+    def call(i):
+        barrier.wait(timeout=10)
+        _mcp.render_meme_tool(template=str(i), out_path=str(tmp_path / f"{i}.png"))
+
+    monkeypatch.setattr(_mcp, "_meme", fake_meme)
+    with ThreadPoolExecutor(4) as pool:
+        list(pool.map(call, range(4)))
+    assert survived == [True] * 4
+
+
+@pytest.mark.allow_network  # asyncio on Windows; see TestWireFormat
+@pytest.mark.allow_hosts(["127.0.0.1", "::1"])
+@pytest.mark.parametrize(
+    ("name", "read_only"),
+    [("meme", False), ("search_templates", True), ("list_templates", True)],
+)
+def test_tools_declare_whether_they_write(name, read_only):
+    import asyncio
+
+    tools = {tool.name: tool for tool in asyncio.run(_mcp.server.list_tools())}
+    assert tools[name].annotations.read_only_hint is read_only

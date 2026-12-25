@@ -8,10 +8,11 @@ from typing import TYPE_CHECKING, Any
 
 import matplotlib.pyplot as plt
 
-from memeplotlib._alt import default_meme_alt_text, savefig_metadata, set_alt_text
+from memeplotlib._alt import default_meme_alt_text, set_alt_text
 from memeplotlib._cache import default_cache
 from memeplotlib._config import config
 from memeplotlib._rendering import render_meme
+from memeplotlib._save import save_figure
 from memeplotlib._template import Template, TextPosition, _resolve_template
 from memeplotlib._url import OverlaySpec
 
@@ -197,7 +198,14 @@ class Meme:
         -------
         Meme
             Self, for method chaining.
+
+        Raises
+        ------
+        ValueError
+            If *index* is negative.
         """
+        if index < 0:
+            raise ValueError(f"index must be >= 0, got {index}")
         while len(self._lines) <= index:
             self._lines.append("")
         self._lines[index] = text
@@ -249,6 +257,11 @@ class Meme:
         -------
         Meme
             Self, for method chaining.
+
+        Raises
+        ------
+        ValueError
+            If *index* is negative.
         """
         self.text(index, text)
         override: dict[str, object] = {}
@@ -399,20 +412,13 @@ class Meme:
             Dots per inch for the saved image.
         **kwargs
             Additional keyword arguments passed to
-            :meth:`matplotlib.figure.Figure.savefig`. The alt text is
+            :meth:`matplotlib.figure.Figure.savefig`, overriding our
+            defaults (``bbox_inches="tight", pad_inches=0``). The alt text is
             embedded as PNG/SVG ``Description`` (PDF ``Subject``) metadata;
             entries in a ``metadata`` kwarg take precedence.
         """
         if self._fig is None:
             self.render(dpi=dpi)
         assert self._fig is not None  # render() always assigns self._fig
-        metadata = {**savefig_metadata(path, self.alt_text), **kwargs.pop("metadata", {})}
-        if metadata:
-            kwargs["metadata"] = metadata
-        self._fig.savefig(
-            str(path),
-            dpi=dpi if dpi is not None else config["dpi"],
-            bbox_inches="tight",
-            pad_inches=0,
-            **kwargs,
-        )
+        dpi = dpi if dpi is not None else config["dpi"]
+        save_figure(self._fig, path, self.alt_text, dpi=dpi, **kwargs)

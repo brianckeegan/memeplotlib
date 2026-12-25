@@ -5,9 +5,9 @@ from __future__ import annotations
 import os
 import threading
 from dataclasses import dataclass, field
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any
-from urllib.parse import quote
+from urllib.parse import quote, unquote, urlsplit
 
 import numpy as np
 import requests
@@ -60,6 +60,9 @@ def _get_session() -> requests.Session:
         total=config["max_retries"],
         backoff_factor=config["retry_backoff"],
         status_forcelist=[429, 500, 502, 503, 504],
+        # After the last retry, return the error response so callers get the
+        # usual HTTPError from raise_for_status() instead of a RetryError.
+        raise_on_status=False,
     )
     adapter = HTTPAdapter(max_retries=retry)
     session.mount("https://", adapter)
@@ -151,9 +154,9 @@ DEFAULT_TEXT_POSITIONS = [
 
 
 def _default_text_positions(lines_count: int) -> list[TextPosition]:
-    """Guess caption boxes: top/bottom for up to two lines, else equal bands."""
+    """Guess caption boxes: top, then bottom, for up to two lines, else equal bands."""
     if lines_count <= 2:
-        return list(DEFAULT_TEXT_POSITIONS)
+        return DEFAULT_TEXT_POSITIONS[:lines_count]
     slot_height = 1.0 / lines_count
     return [
         TextPosition(anchor_x=0.0, anchor_y=i * slot_height, scale_x=1.0, scale_y=slot_height)
@@ -342,31 +345,20 @@ class Template:
 
         if path_or_url.startswith(("http://", "https://")):
             image_url = path_or_url
-            template_id = Path(path_or_url).stem
+            # Only the path names the image. The query may hold access tokens,
+            # and this name ends up in alt text and saved files' metadata.
+            parts = urlsplit(path_or_url)
+            template_id = PurePosixPath(unquote(parts.path)).stem or parts.hostname or ""
         else:
             path = Path(path_or_url).expanduser().resolve()
             image_url = str(path)
             template_id = path.stem
 
-        if lines <= 2:
-            text_positions = list(DEFAULT_TEXT_POSITIONS[:lines])
-        else:
-            slot_height = 1.0 / lines
-            text_positions = [
-                TextPosition(
-                    anchor_x=0.0,
-                    anchor_y=i * slot_height,
-                    scale_x=1.0,
-                    scale_y=slot_height,
-                )
-                for i in range(lines)
-            ]
-
         return cls(
             id=template_id,
             name=name or template_id,
             image_url=image_url,
-            text_positions=text_positions,
+            text_positions=_default_text_positions(lines),
             lines_count=lines,
             is_memegen=False,
         )
@@ -583,7 +575,7 @@ def _resolve_template(
     # Check if it's a file path
     p = Path(template)
     if "/" in template or "\\" in template or p.suffix.lower() in IMAGE_EXTENSIONS:
-        if p.exists():
+        if p.expanduser().exists():
             return Template.from_image(template)
         raise FileNotFoundError(f"Template image file not found: {template}")
 

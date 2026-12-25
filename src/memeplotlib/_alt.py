@@ -135,9 +135,11 @@ def get_alt_text(artist: Figure | Axes) -> str | None:
     return None
 
 
-def savefig_metadata(path: str | Path, alt_text: str | None) -> dict[str, str]:
-    """Return ``savefig`` metadata embedding *alt_text* for *path*'s format."""
+def savefig_metadata(
+    path: str | Path, alt_text: str | None, fmt: str | None = None
+) -> dict[str, str]:
+    """Return ``savefig`` metadata embedding *alt_text* for *fmt* or *path*'s suffix."""
     if not alt_text:
         return {}
-    key = _METADATA_KEYS.get(Path(path).suffix.lower())
+    key = _METADATA_KEYS.get(f".{fmt.lower()}" if fmt else Path(path).suffix.lower())
     return {key: alt_text} if key else {}

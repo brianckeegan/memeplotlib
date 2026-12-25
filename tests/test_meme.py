@@ -191,3 +191,11 @@ class TestMemeForcesPillow:
     def test_plain_meme_does_not_force_pillow(self, captured, sample_template):
         Meme(sample_template, "a", "b", font="impact", color="yellow").render()
         assert captured[0]["force_pillow"] is False
+
+
+@pytest.mark.parametrize("method", ["text", "line"])
+def test_negative_index_is_rejected(method, sample_template):
+    m = Meme(sample_template, "a", "b")
+    with pytest.raises(ValueError, match="index must be >= 0"):
+        getattr(m, method)(-1, "z")
+    assert m._lines == ["a", "b"]

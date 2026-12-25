@@ -12,12 +12,12 @@ from memeplotlib._alt import (
     default_meme_alt_text,
     default_memify_alt_text,
     get_alt_text,
-    savefig_metadata,
     set_alt_text,
 )
 from memeplotlib._cache import default_cache
 from memeplotlib._config import config
 from memeplotlib._rendering import render_meme, render_memify
+from memeplotlib._save import save_figure
 from memeplotlib._template import _resolve_template
 from memeplotlib._url import OverlaySpec
 
@@ -126,7 +126,8 @@ def meme(
         memegen backend only.
     alt_text : str, optional
         Text alternative describing the meme for screen-reader users. If
-        omitted, one is generated from the template name and captions.
+        omitted, one is generated from the template name and captions; an
+        empty string marks the image as decorative.
         Retrieve it with :func:`get_alt_text`; it is also embedded in the
         file written by ``savefig`` (PNG/SVG ``Description``, PDF
         ``Subject``).
@@ -225,27 +226,17 @@ def meme(
         force_pillow=force_pillow,
         **text_kwargs,
     )
-    set_alt_text(ax_out, alt_text or default_meme_alt_text(tmpl, lines))
+    if alt_text is None:
+        alt_text = default_meme_alt_text(tmpl, lines)
+    set_alt_text(ax_out, alt_text)
 
     if savefig is not None:
-        fig.savefig(
-            str(savefig),
-            dpi=dpi if dpi is not None else config["dpi"],
-            bbox_inches="tight",
-            pad_inches=0,
-            **_metadata_kwargs(savefig, get_alt_text(ax_out)),
-        )
+        save_figure(fig, savefig, alt_text, dpi=dpi if dpi is not None else config["dpi"])
 
     if show:
         plt.show()
 
     return fig, ax_out
-
-
-def _metadata_kwargs(path: str | Path, alt: str | None) -> dict[str, Any]:
-    """``savefig`` kwargs embedding *alt* (empty for formats without metadata)."""
-    metadata = savefig_metadata(path, alt)
-    return {"metadata": metadata} if metadata else {}
 
 
 def memify(
@@ -342,13 +333,7 @@ def memify(
     set_alt_text(result, alt_text)
 
     if savefig is not None:
-        result.savefig(
-            str(savefig),
-            dpi=config["dpi"],
-            bbox_inches="tight",
-            pad_inches=0,
-            **_metadata_kwargs(savefig, alt_text),
-        )
+        save_figure(result, savefig, alt_text, dpi=config["dpi"])
 
     if show:
         plt.show()

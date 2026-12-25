@@ -290,3 +290,22 @@ class TestOutlineFlags:
         assert rc == 0
         assert captured["outline_color"] == "white"
         assert captured["outline_width"] == 3.0
+
+
+class TestOutputAndErrors:
+    def test_reports_the_file_actually_written(self, sample_image_file, tmp_path, capsys):
+        assert main(["meme", sample_image_file, "hi", "-o", str(tmp_path / "out")]) == 0
+        assert f"Saved to {tmp_path / 'out.png'}" in capsys.readouterr().out
+        assert (tmp_path / "out.png").exists()
+
+    def test_not_an_image(self, tmp_path, capsys):
+        notes = tmp_path / "notes.txt"
+        notes.write_text("hello")
+        assert main(["meme", str(notes), "hi"]) == 1
+        err = capsys.readouterr().err
+        assert err.startswith("memeplotlib: error: ") and err.count("\n") == 1
+
+    def test_output_is_a_directory(self, sample_image_file, tmp_path, capsys):
+        (tmp_path / "dir.png").mkdir()
+        assert main(["meme", sample_image_file, "hi", "-o", str(tmp_path / "dir.png")]) == 1
+        assert "memeplotlib: error: " in capsys.readouterr().err
