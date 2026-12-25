@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "memeplotlib"
-version = "0.7.0"
+version = "1.0.0"
 description = "Memes with Python's matplotlib"
 readme = "README.md"
 license = "MIT"
@@ -14,7 +14,7 @@ authors = [
 ]
 keywords = ["meme", "matplotlib", "memegen", "image-macro"]
 classifiers = [
-    "Development Status :: 3 - Alpha",
+    "Development Status :: 5 - Production/Stable",
     "Intended Audience :: Developers",
     "Intended Audience :: Science/Research",
     "License :: OSI Approved :: MIT License",

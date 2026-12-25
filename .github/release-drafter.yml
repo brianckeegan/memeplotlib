@@ -8,9 +8,7 @@ tag-template: 'v$RESOLVED_VERSION'
 # release-drafter v7 deprecates.
 categories:
   - title: '⚠️ Breaking changes'
-    # Before 1.0, a breaking change bumps the minor version (0.6 -> 0.7).
-    # Change this to 'major' once 1.0.0 is out.
-    semver-increment: 'minor'
+    semver-increment: 'major'
     when:
       labels:
         - 'breaking'
