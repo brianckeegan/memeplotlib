@@ -55,6 +55,15 @@ class TestCatalogCache:
         (cache._cache_dir / "catalog.json").write_text("not valid json{{{")
         assert cache.get_catalog() is None
 
+    @pytest.mark.parametrize(
+        "content",
+        [b"\xff\xfe\x00", b"[]", b'{"timestamp": "x", "templates": []}', b'{"templates": []}'],
+    )
+    def test_malformed_file_is_a_miss(self, cache, content):
+        cache._ensure_dirs()
+        (cache._cache_dir / "catalog.json").write_bytes(content)
+        assert cache.get_catalog() is None
+
 
 class TestImageCache:
     def test_miss_when_empty(self, cache):
@@ -108,6 +117,38 @@ class TestCacheClear:
 
         assert len(cache._memory) == 0
         assert not cache._cache_dir.exists()
+
+    def test_clear_keeps_files_it_did_not_write(self, tmp_path, sample_png_bytes):
+        shared = tmp_path / "shared"
+        (shared / "images").mkdir(parents=True)
+        mine = [shared / "thesis.txt", shared / "images" / "holiday.png"]
+        for path in mine:
+            path.write_text("precious")
+        cache = TemplateCache(shared)
+        cache.set_catalog([{"id": "a"}])
+        cache.set_catalog([{"id": "b"}], api_base="https://memes.example")
+        cache.set_image("https://example.com/a.png", sample_png_bytes)
+
+        cache.clear()
+
+        assert sorted(p for p in shared.rglob("*") if p.is_file()) == sorted(mine)
+
+    def test_clear_without_a_cache_directory(self, tmp_path):
+        TemplateCache(tmp_path / "never-created").clear()
+
+
+class TestAtomicWrites:
+    def test_failed_write_keeps_the_old_file(self, cache, mocker):
+        cache.set_catalog([{"id": "old"}])
+        mocker.patch("memeplotlib._cache.os.replace", side_effect=OSError("disk full"))
+        with pytest.raises(OSError, match="disk full"):
+            cache.set_catalog([{"id": "new"}])
+        assert cache.get_catalog() == [{"id": "old"}]
+        assert not list(cache._cache_dir.glob(".memeplotlib-tmp-*"))
+
+    def test_undecodable_downloads_are_not_stored(self, cache):
+        assert cache.set_image("https://example.com/bad.png", b"<html>") is None
+        assert not cache._images_dir.exists()
 
 
 class TestCacheDirCreation:

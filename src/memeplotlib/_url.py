@@ -237,7 +237,7 @@ def build_memegen_url(
     encoded = [_encode_segment(line) for line in lines]
     path = "/".join(encoded) if encoded else "_"
 
-    url = f"{base}/images/{template_id}/{path}.{ext}"
+    url = f"{base}/images/{quote(template_id, safe='')}/{path}.{ext}"
 
     # Build query string preserving insertion order (style, font, color first
     # to match the docs' usual presentation; remaining params follow).

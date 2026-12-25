@@ -1,10 +1,13 @@
-"""Disk and memory caching for template images and metadata."""
+"""Image decoding, plus disk and memory caching for images and metadata."""
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import io
 import json
+import os
+import tempfile
 import threading
 import time
 from collections import OrderedDict
@@ -13,13 +16,48 @@ from typing import Any, cast
 
 import numpy as np
 import platformdirs
-from PIL import Image
+from PIL import Image, ImageOps
 
 from memeplotlib._config import config
 
 
 def _default_cache_dir() -> Path:
     return Path(platformdirs.user_cache_dir("memeplotlib"))
+
+
+def decode_image(source: bytes | str | Path) -> np.ndarray:
+    """Decode an image file (path or raw bytes) into a read-only RGBA array.
+
+    Applies the EXIF orientation tag, which phone cameras use instead of
+    rotating the pixels. The array is read-only because the cache hands the
+    same one to every caller.
+    """
+    with Image.open(io.BytesIO(source) if isinstance(source, bytes) else source) as img:
+        arr = np.array(ImageOps.exif_transpose(img).convert("RGBA"))
+    arr.setflags(write=False)
+    return arr
+
+
+def _hash_key(text: str) -> str:
+    return hashlib.sha256(text.encode()).hexdigest()[:16]
+
+
+def _write_atomic(path: Path, data: bytes) -> None:
+    """Write *data* so that readers see the old file or the new one, never half."""
+    fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=_TMP_PREFIX)
+    try:
+        with os.fdopen(fd, "wb") as f:
+            f.write(data)
+        os.replace(tmp, path)
+    except BaseException:
+        with contextlib.suppress(OSError):
+            os.unlink(tmp)
+        raise
+
+
+# Names of files this module writes; `clear()` must not touch anything else.
+_TMP_PREFIX = ".memeplotlib-tmp-"
+_KEY_GLOB = "[0-9a-f]" * 16
 
 
 class TemplateCache:
@@ -48,6 +86,8 @@ class TemplateCache:
         self._explicit_dir = Path(cache_dir) if cache_dir is not None else None
         self._memory: OrderedDict[str, np.ndarray] = OrderedDict()
         self._max_memory = max_memory
+        # One cache is shared process-wide, so guard the LRU across threads.
+        self._lock = threading.RLock()
 
     @property
     def _cache_dir(self) -> Path:
@@ -76,51 +116,61 @@ class TemplateCache:
 
     # --- Catalog (template list) ---
 
-    def get_catalog(self, ttl: int = 86400) -> list[dict[str, Any]] | None:
+    def _catalog_path(self, api_base: str | None) -> Path:
+        # One file per server, so a self-hosted memegen's catalog is never
+        # confused with the public one.
+        name = "catalog.json" if api_base is None else f"catalog-{_hash_key(api_base)}.json"
+        return self._cache_dir / name
+
+    def get_catalog(
+        self, ttl: int = 86400, api_base: str | None = None
+    ) -> list[dict[str, Any]] | None:
         """Get cached template catalog if it exists and hasn't expired.
 
         Parameters
         ----------
         ttl : int, optional
             Time-to-live in seconds (default: 86400, i.e. 24 hours).
+        api_base : str or None, optional
+            The memegen server whose catalog to look up.
 
         Returns
         -------
         list of dict or None
-            List of template metadata dicts, or ``None`` on cache miss
-            or expiry.
+            List of template metadata dicts, or ``None`` on cache miss,
+            expiry, or an unreadable file.
         """
-        catalog_path = self._cache_dir / "catalog.json"
-        if not catalog_path.exists():
-            return None
-
         try:
-            data = json.loads(catalog_path.read_text())
-            if time.time() - data.get("timestamp", 0) > ttl:
-                return None
-            templates = data.get("templates")
-            if templates is None:
-                return None
-            return cast("list[dict[str, Any]]", templates)
-        except (json.JSONDecodeError, KeyError):
+            data = json.loads(self._catalog_path(api_base).read_text(encoding="utf-8"))
+        except (OSError, ValueError):  # missing, unreadable, or not JSON
             return None
+        if not isinstance(data, dict):
+            return None
+        timestamp, templates = data.get("timestamp"), data.get("templates")
+        if not isinstance(timestamp, (int, float)) or not isinstance(templates, list):
+            return None
+        if time.time() - timestamp > ttl:
+            return None
+        return cast("list[dict[str, Any]]", templates)
 
-    def set_catalog(self, templates: list[dict[str, Any]]) -> None:
+    def set_catalog(self, templates: list[dict[str, Any]], api_base: str | None = None) -> None:
         """Cache template catalog to disk with current timestamp.
 
         Parameters
         ----------
         templates : list of dict
             Template metadata dicts to cache.
+        api_base : str or None, optional
+            The memegen server the catalog came from.
         """
         self._ensure_dirs()
         data = {"timestamp": time.time(), "templates": templates}
-        (self._cache_dir / "catalog.json").write_text(json.dumps(data))
+        _write_atomic(self._catalog_path(api_base), json.dumps(data).encode())
 
     # --- Images ---
 
     def _image_key(self, url: str) -> str:
-        return hashlib.sha256(url.encode()).hexdigest()[:16]
+        return _hash_key(url)
 
     def get_image(self, url: str) -> np.ndarray | None:
         """Get cached template image as a NumPy array.
@@ -136,20 +186,21 @@ class TemplateCache:
         Returns
         -------
         numpy.ndarray or None
-            RGBA image array, or ``None`` on cache miss.
+            Read-only RGBA image array, or ``None`` on cache miss.
         """
         key = self._image_key(url)
 
         # Check memory
-        if key in self._memory:
-            self._memory.move_to_end(key)
-            return self._memory[key]
+        with self._lock:
+            if key in self._memory:
+                self._memory.move_to_end(key)
+                return self._memory[key]
 
         # Check disk
         disk_path = self._images_dir / f"{key}.png"
         if disk_path.exists():
             try:
-                img = np.array(Image.open(disk_path).convert("RGBA"))
+                img = decode_image(disk_path)
                 self._memory_put(key, img)
                 return img
             except (OSError, Image.DecompressionBombError):
@@ -170,41 +221,47 @@ class TemplateCache:
         Returns
         -------
         numpy.ndarray or None
-            The decoded RGBA array (decoded once, from memory), or ``None``
-            if the bytes are not a readable image. Callers should use it
+            The decoded read-only RGBA array (decoded once, from memory), or
+            ``None``, caching nothing, if the bytes are not a readable image. Callers should use it
             rather than decoding *image_bytes* a second time.
         """
-        self._ensure_dirs()
-        key = self._image_key(url)
-
-        # Write to disk
-        disk_path = self._images_dir / f"{key}.png"
-        disk_path.write_bytes(image_bytes)
-
         # Decode from the bytes already in memory, not by re-reading the file.
         try:
-            img = np.array(Image.open(io.BytesIO(image_bytes)).convert("RGBA"))
+            img = decode_image(image_bytes)
         except (OSError, Image.DecompressionBombError):
             return None
+        self._ensure_dirs()
+        key = self._image_key(url)
+        _write_atomic(self._images_dir / f"{key}.png", image_bytes)
         self._memory_put(key, img)
         return img
 
     def _memory_put(self, key: str, value: np.ndarray) -> None:
         """Add to in-memory LRU cache, evicting oldest if at capacity."""
-        if key in self._memory:
-            self._memory.move_to_end(key)
-        else:
-            if len(self._memory) >= self._max_memory:
-                self._memory.popitem(last=False)
+        with self._lock:
             self._memory[key] = value
+            self._memory.move_to_end(key)
+            while len(self._memory) > self._max_memory:
+                self._memory.popitem(last=False)
 
     def clear(self) -> None:
-        """Clear all caches (memory and disk)."""
-        self._memory.clear()
-        if self._cache_dir.exists():
-            import shutil
+        """Clear all caches (memory and disk).
 
-            shutil.rmtree(self._cache_dir)
+        Deletes only files this class wrote, then the cache directories if
+        that leaves them empty, so pointing ``config["cache_dir"]`` at a
+        directory with other content is safe.
+        """
+        with self._lock:
+            self._memory.clear()
+        for directory, patterns in (
+            (self._images_dir, (f"{_KEY_GLOB}.png", f"{_TMP_PREFIX}*")),
+            (self._cache_dir, ("catalog.json", f"catalog-{_KEY_GLOB}.json", f"{_TMP_PREFIX}*")),
+        ):
+            for pattern in patterns:
+                for path in directory.glob(pattern):
+                    path.unlink(missing_ok=True)
+            with contextlib.suppress(OSError):  # missing, or holds other files
+                directory.rmdir()
 
 
 _default_cache: TemplateCache | None = None

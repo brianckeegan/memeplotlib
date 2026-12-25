@@ -35,7 +35,7 @@ from matplotlib import patheffects
 from matplotlib.font_manager import FontProperties, findfont, fontManager
 from PIL import Image
 
-from memeplotlib._cache import TemplateCache
+from memeplotlib._cache import TemplateCache, decode_image
 from memeplotlib._config import DEFAULT_COLOR, DEFAULT_FIGSIZE_WIDTH, DEFAULT_FONT, config
 from memeplotlib._pillow import render_pillow, warn_unfittable
 from memeplotlib._template import (
@@ -449,7 +449,9 @@ def _still_frame(image_bytes: bytes) -> bytes:
     return buf.getvalue()
 
 
-def _fetch_rendered_image(url: str, cache: TemplateCache | None) -> np.ndarray:
+def _fetch_rendered_image(
+    url: str, cache: TemplateCache | None, api_base: str | None = None
+) -> np.ndarray:
     """Fetch a memegen-rendered image (PNG/JPG/GIF/WebP) as an RGBA array.
 
     Animated GIF/WebP responses are reduced to their last frame (see
@@ -460,7 +462,9 @@ def _fetch_rendered_image(url: str, cache: TemplateCache | None) -> np.ndarray:
         if cached is not None:
             return cached
 
-    resp = _get_session().get(url, timeout=config["image_timeout"], headers=_auth_headers(url))
+    resp = _get_session().get(
+        url, timeout=config["image_timeout"], headers=_auth_headers(url, api_base)
+    )
     resp.raise_for_status()
     image_bytes = _still_frame(resp.content)
 
@@ -469,7 +473,7 @@ def _fetch_rendered_image(url: str, cache: TemplateCache | None) -> np.ndarray:
         if decoded is not None:
             return decoded
 
-    return np.array(Image.open(io.BytesIO(image_bytes)).convert("RGBA"))
+    return decode_image(image_bytes)
 
 
 def _render_via_memegen(
@@ -508,10 +512,11 @@ def _render_via_memegen(
     # other ID it is silently ignored. A background replaces the template
     # image, so render it via "custom".
     template_id = "custom" if background else template.id
+    api_base = template.api_base or config["api_base"]
     url = build_memegen_url(
         template_id,
         transformed,
-        api_base=config["api_base"],
+        api_base=api_base,
         extension=extension,
         template_style=template_style,
         font=memegen_font,
@@ -525,7 +530,7 @@ def _render_via_memegen(
         watermark="none" if _api_key() else None,
     )
 
-    img = _fetch_rendered_image(url, cache)
+    img = _fetch_rendered_image(url, cache, api_base)
     return _figure_for_image(img, ax, figsize, dpi)
 
 
