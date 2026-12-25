@@ -28,7 +28,7 @@ jobs:
           while IFS='|' read -r name color description; do
             gh label create "$name" --color "$color" --description "$description" --force
           done <<'LABELS'
-          breaking|B60205|Breaking change; bumps the minor version before 1.0
+          breaking|B60205|Breaking change; bumps the major version
           feature|0E8A16|New feature; bumps the minor version
           fix|D93F0B|Bug fix; bumps the patch version
           docs|0075CA|Documentation only

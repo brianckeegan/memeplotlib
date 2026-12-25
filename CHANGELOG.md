@@ -4,9 +4,10 @@ All notable changes to memeplotlib are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.7.0] — 2026-12-25
+## [1.0.0] — 2026-12-25
 
-This release comes out of a correctness, consistency and security review of
+The first stable release: from here on, breaking changes bump the major
+version. It comes out of a correctness, consistency and security review of
 0.6.0. It fixes clipped captions in Pillow renders, stops the memegen API key
 from leaking on redirects, makes fonts, colors and options behave the same in
 every backend, and tightens what the MCP server may do. Upgrading is
