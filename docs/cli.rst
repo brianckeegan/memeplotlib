@@ -60,7 +60,7 @@ The server exposes three tools:
     inline. A text block and the structured result carry ``path`` (the
     saved file) and ``alt_text``. If ``out_path`` names a format that isn't
     a web image, such as PDF, the image returned is a PNG preview. An
-    existing file at ``out_path`` is replaced. Takes the template, ``top`` / ``bottom``
+    existing file at ``out_path`` is only replaced with ``overwrite``. Takes the template, ``top`` / ``bottom``
     (or ``lines``) captions, and the same styling options as
     :func:`~memeplotlib.meme`.
 ``search_templates``

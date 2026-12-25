@@ -18,6 +18,8 @@ Fixes from a correctness, consistency and security review of 0.6.0.
   delete everything in `config["cache_dir"]` (#109).
 - Publishing workflows run with read-only tokens by default and no longer
   interpolate inputs into shell scripts (#119).
+- The MCP `meme` tool no longer replaces an existing file at `out_path`
+  unless `overwrite=true` is passed (#121).
 
 ### Changed
 
@@ -62,6 +64,8 @@ Fixes from a correctness, consistency and security review of 0.6.0.
 - The CLI reports unreadable images and unwritable paths on one line (#115).
 - Concurrent MCP renders no longer close each other's figures; PDF and SVG
   output returns a PNG preview; failed renders leave no temp files (#116).
+- MCP clients see why a call failed (template not found, invalid option, ...)
+  instead of only "Error executing tool" (#121).
 - `config.clear()` no longer loops forever (#117).
 - `~` in template and output paths, `.` and `..` captions, `alt_text=""` in
   `meme()`, text kwarg aliases such as `weight=`, and axes inside subfigures
