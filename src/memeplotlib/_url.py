@@ -29,18 +29,18 @@ Query parameters cover:
 
 from __future__ import annotations
 
-import warnings
 from typing import TYPE_CHECKING, TypedDict
 from urllib.parse import quote
 
 from memeplotlib._text import encode_text_for_url
+from memeplotlib._warn import warn_user
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
 
 # memegen-side font names. Distinct from the matplotlib/Pillow font map in
-# `_rendering._FONT_MAP` because memegen accepts a specific set served by the
+# `_fonts._FONT_MAP` because memegen accepts a specific set served by the
 # upstream `/fonts/` endpoint: each font's ID plus its short alias. Keys are
 # the user-facing names accepted by memeplotlib; values are the strings sent
 # in the `font=` query. "default" maps to "" -- send no `font=` at all, so
@@ -120,7 +120,10 @@ def _encode_segment(line: str) -> str:
     """
     if not line:
         return "_"
-    return encode_text_for_url(line)
+    encoded = encode_text_for_url(line)
+    # A bare "." or ".." is a dot segment, which HTTP clients resolve away;
+    # a trailing space ("_") keeps the slot without changing the look.
+    return f"{encoded}_" if encoded in (".", "..") else encoded
 
 
 def _format_query_value(value: object) -> str:
@@ -226,11 +229,9 @@ def build_memegen_url(
         )
 
     if background is not None and template_id != "custom":
-        warnings.warn(
+        warn_user(
             f"memegen ignores background= except on the 'custom' template; "
             f"it will have no effect on {template_id!r}.",
-            UserWarning,
-            stacklevel=2,
         )
 
     base = api_base.rstrip("/")
@@ -248,11 +249,9 @@ def build_memegen_url(
     # applies `center`/`scale` to the first overlay only.
     overlay_urls = [ov["style"] for ov in overlays or [] if ov.get("style") is not None]
     if template_style is not None and overlay_urls:
-        warnings.warn(
+        warn_user(
             "memegen cannot combine template_style with overlay images; "
             f"using template_style={template_style!r} and ignoring the overlay URLs.",
-            UserWarning,
-            stacklevel=2,
         )
         overlay_urls = []
     if template_style is not None:
@@ -285,11 +284,9 @@ def build_memegen_url(
         if ov_scale is not None:
             params.append(("scale", str(ov_scale)))
         if any(ov.get("center") is not None or ov.get("scale") is not None for ov in rest):
-            warnings.warn(
+            warn_user(
                 "memegen applies center/scale to the first overlay only; "
                 "ignoring them on later overlays.",
-                UserWarning,
-                stacklevel=2,
             )
 
     if params:

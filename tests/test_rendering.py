@@ -12,27 +12,11 @@ from matplotlib import patheffects
 from memeplotlib._rendering import (
     _auto_fontsize,
     _draw_meme_text,
-    _resolve_font,
     _smart_wrap,
     render_meme,
     render_memify,
 )
 from memeplotlib._template import TextPosition
-
-
-class TestResolveFont:
-    def test_returns_string(self):
-        result = _resolve_font("impact")
-        assert isinstance(result, str)
-
-    def test_known_fonts_mapped(self):
-        # Even if Impact isn't installed, should return a string
-        result = _resolve_font("impact")
-        assert result in ("Impact", "Anton")
-
-    def test_unknown_font_warns(self):
-        with pytest.warns(UserWarning, match="not found"):
-            _resolve_font("ZZZNonexistentFont123")
 
 
 class TestAutoFontsize:
@@ -288,18 +272,11 @@ class TestDroppedLinesWarning:
 
 
 class TestPillowFontCaching:
-    def test_font_path_lookup_is_cached(self):
-        from memeplotlib._pillow import _resolve_font_path
-
-        _resolve_font_path.cache_clear()
-        first = _resolve_font_path("no-such-font-anywhere")
-        assert _resolve_font_path("no-such-font-anywhere") == first
-        assert _resolve_font_path.cache_info().hits == 1
-
     def test_loaded_fonts_are_reused(self):
-        from memeplotlib._pillow import _load_font, _resolve_font_path
+        from memeplotlib._fonts import resolve_font
+        from memeplotlib._pillow import _load_font
 
-        path = _resolve_font_path("anton")
+        _, path = resolve_font("anton")
         assert _load_font(path, 40) is _load_font(path, 40)
         assert _load_font(path, 40) is not _load_font(path, 41)
 
