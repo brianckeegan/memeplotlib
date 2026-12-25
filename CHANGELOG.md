@@ -39,6 +39,7 @@ Fixes from a correctness, consistency and security review of 0.6.0.
 
 - `Template.api_base`: the memegen server a template came from, which also
   renders it (#108).
+- memegen's Arabic font, `lalezar` (alias `ar`) (#125).
 - MCP tool annotations: the catalog tools are marked read-only (#116).
 
 ### Fixed

@@ -61,6 +61,8 @@ MEMEGEN_FONT_ALIASES: dict[str, str] = {
     "hgminchob": "hgminchob",
     "he": "he",
     "notosanshebrew": "notosanshebrew",
+    "ar": "ar",
+    "lalezar": "lalezar",
 }
 
 

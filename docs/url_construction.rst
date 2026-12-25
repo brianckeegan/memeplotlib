@@ -71,7 +71,7 @@ string when at least one parameter is supplied.
                   ``titilliumweb``/``thick``, ``titilliumweb-thin``/``thin``,
                   ``segoe``/``tiny``, ``kalam``/``comic``, ``impact``,
                   ``notosans``, ``hgminchob``/``jp``,
-                  ``notosanshebrew``/``he``. Sent only when you choose a
+                  ``notosanshebrew``/``he``, ``lalezar``/``ar``. Sent only when you choose a
                   font (per call, or by changing ``config["font"]``);
                   otherwise each template keeps its designed font.
                   ``font="default"`` forces that. Fonts outside the set
