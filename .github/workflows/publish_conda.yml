@@ -46,7 +46,8 @@ jobs:
       # only). Miniforge would also do this, but its installer always logs a
       # libmamba "Security Warning" that can't be turned off.
       - name: Set up Miniconda
-        uses: conda-incubator/setup-miniconda@v4
+        # Pinned to a commit: a later step in this job holds the Anaconda token.
+        uses: conda-incubator/setup-miniconda@be893c923ea9cf1cf7cd510fbdde27c7e18cbdcb # v4.1.0
         with:
           channels: conda-forge
           conda-remove-defaults: "true"

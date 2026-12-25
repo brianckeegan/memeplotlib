@@ -17,7 +17,8 @@ Fixes from a correctness, consistency and security review of 0.6.0.
 - `TemplateCache.clear()` deletes only files memeplotlib wrote. It used to
   delete everything in `config["cache_dir"]` (#109).
 - Publishing workflows run with read-only tokens by default and no longer
-  interpolate inputs into shell scripts (#119).
+  interpolate inputs into shell scripts (#119). Their third-party actions are
+  pinned to exact commits (#124).
 - The MCP `meme` tool no longer replaces an existing file at `out_path`
   unless `overwrite=true` is passed (#121).
 
