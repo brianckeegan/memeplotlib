@@ -92,8 +92,8 @@ re-exported from `memeplotlib/__init__.py`. The source lives under
   behavior `responses` cannot model, use `pytest-httpserver`.
 - Image-comparison tests use `pytest-mpl` with baselines under
   `tests/baseline/` (matplotlib >= 3.11) and
-  `tests/baseline/mpl-pre-3.11/` (older matplotlib, which Python 3.10 CI
-  still installs; text extents differ). Regenerate with
+  `tests/baseline/mpl-pre-3.11/` (older matplotlib, which the
+  oldest-dependencies release job installs; text extents differ). Regenerate with
   `pytest --mpl-generate-path=tests/baseline`, or
   `.../tests/baseline/mpl-pre-3.11` under matplotlib < 3.11.
 - Coverage gate: `fail_under = 85` (currently ~94%).
@@ -110,10 +110,11 @@ addition to `__init__.__all__` and re-export.
 before committing. If a baseline change is intentional, mention it in the
 commit body.
 
-**Bumping a runtime dependency** — update `pyproject.toml` and the conda
-recipe at `conda-recipe/meta.yaml`. If it's matplotlib, also update
-`packaging/conda-forge/recipe.yaml` (v1 format; uses `matplotlib-base`, not
-`matplotlib`).
+**Bumping a runtime dependency** — update `pyproject.toml`, the
+`oldest-dependencies` job in `release-tests.yml`, and the conda recipe at
+`conda-recipe/meta.yaml`. `packaging/conda-forge/recipe.yaml` describes the
+latest *published* release, so update its requirements when releasing (v1 format; uses `matplotlib-base`,
+not `matplotlib`).
 
 **Cutting a release** — bump `pyproject.toml::project.version` and
 `src/memeplotlib/__init__.py::__version__` together (they must match).
@@ -209,8 +210,8 @@ memeplotlib-mcp   # reads JSON-RPC on stdin
   the worktree was created with).
 - Open one PR per logical change. `ci.yml` runs lint only (ruff, black,
   `mypy --strict`) on every push/PR — run `pytest --cov --mpl` locally
-  before pushing. The full Python 3.10–3.13 × ubuntu/macos/windows matrix,
-  docs build and wheel check live in `release-tests.yml`: it gates every
+  before pushing. The full Python 3.11–3.15 × ubuntu/macos/windows matrix,
+  oldest-dependencies job, docs build and wheel check live in `release-tests.yml`: it gates every
   PyPI publish and can be run by hand (Actions → "Release tests" → Run
   workflow); run it on the release PR before merging.
 - Release-drafter (if configured) auto-builds the changelog from PR

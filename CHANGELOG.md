@@ -23,6 +23,11 @@ Fixes from a correctness, consistency and security review of 0.6.0.
 
 ### Changed
 
+- **Python 3.11 or later is required** (#123); 3.10 is past end of life.
+  Python 3.14 and 3.15 are now tested.
+- **Higher minimum versions** (#123): requests 2.32.4 (was 2.20), numpy
+  1.23.2 (was 1.16) and Pillow 10.3.0 (was 8.0). The release tests now also
+  run against exactly these minimums.
 - **Figures you pass with `ax=` keep their margins and layout** (#114).
   Memes in subplots now sit inside the usual subplot margins; call
   `fig.subplots_adjust(...)` yourself for a borderless grid.

@@ -8,9 +8,10 @@
 #   conda-smithy recipe-lint --conda-forge .
 #
 # python_min comes from conda-forge's global pinning (3.11 as of October 2026),
-# so the conda-forge package needs Python >= 3.11 even though PyPI supports
-# 3.10. To update for a new release, bump `version` and `sha256` (the PyPI
-# sdist hash); after the feedstock exists, conda-forge's bot does this.
+# which is also the oldest Python memeplotlib supports from 0.7.0 on. To update
+# for a new release, bump `version` and `sha256` (the PyPI sdist hash); after
+# the feedstock exists, conda-forge's bot does this. Also copy any changed
+# minimum versions from pyproject.toml: 0.7.0 raises numpy, pillow and requests.
 #
 # conda-recipe/ in this repo is separate: it builds the package published to
 # the brianckeegan anaconda.org channel by .github/workflows/publish_conda.yml.

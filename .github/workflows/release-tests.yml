@@ -1,6 +1,6 @@
 name: Release tests
 
-# The full test matrix (3 OSes x 4 Python versions, with image comparison
+# The full test matrix (3 OSes x 5 Python versions, with image comparison
 # and coverage), the Sphinx -W docs build and the wheel check. Too costly
 # for every push, so it runs:
 #   - before every PyPI publish (called from publish_pypi.yml, which waits
@@ -23,7 +23,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-24.04, macos-latest, windows-latest]
-        python-version: ["3.10", "3.11", "3.12", "3.13"]
+        python-version: ["3.11", "3.12", "3.13", "3.14", "3.15"]
     steps:
       - uses: actions/checkout@v7
 
@@ -53,6 +53,29 @@ jobs:
           fail_ci_if_error: false
         env:
           CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+
+  oldest-dependencies:
+    name: tests (oldest supported Python and dependencies)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      # Exactly the minimums declared in pyproject.toml.
+      - name: Install package with its minimum dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]" matplotlib==3.8.0 requests==2.32.4 numpy==1.23.2 platformdirs==2.0.0 Pillow==10.3.0
+
+      - name: Run pytest with image comparison
+        run: pytest --mpl
+        env:
+          MPLBACKEND: Agg
 
   docs:
     name: docs (sphinx -W)

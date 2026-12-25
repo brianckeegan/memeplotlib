@@ -20,7 +20,7 @@ def output_path(path: str | Path) -> Path:
     a name that has none.
     """
     out = Path(path).expanduser()
-    if out.suffix:
+    if out.suffix not in ("", "."):  # Python 3.14+ calls the "." of "out." a suffix
         return out
     return out.with_name(f"{out.name.rstrip('.')}.{mpl.rcParams['savefig.format']}")
 
