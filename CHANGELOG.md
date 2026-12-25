@@ -17,10 +17,18 @@ Fixes from a correctness, consistency and security review of 0.6.0.
 - `TemplateCache.clear()` deletes only files memeplotlib wrote. It used to
   delete everything in `config["cache_dir"]` (#109).
 - Publishing workflows run with read-only tokens by default and no longer
-  interpolate inputs into shell scripts (#119).
+  interpolate inputs into shell scripts (#119). Their third-party actions are
+  pinned to exact commits (#124).
+- The MCP `meme` tool no longer replaces an existing file at `out_path`
+  unless `overwrite=true` is passed (#121).
 
 ### Changed
 
+- **Python 3.11 or later is required** (#123); 3.10 is past end of life.
+  Python 3.14 and 3.15 are now tested.
+- **Higher minimum versions** (#123): requests 2.32.4 (was 2.20), numpy
+  1.23.2 (was 1.16) and Pillow 10.3.0 (was 8.0). The release tests now also
+  run against exactly these minimums.
 - **Figures you pass with `ax=` keep their margins and layout** (#114).
   Memes in subplots now sit inside the usual subplot margins; call
   `fig.subplots_adjust(...)` yourself for a borderless grid.
@@ -62,6 +70,8 @@ Fixes from a correctness, consistency and security review of 0.6.0.
 - The CLI reports unreadable images and unwritable paths on one line (#115).
 - Concurrent MCP renders no longer close each other's figures; PDF and SVG
   output returns a PNG preview; failed renders leave no temp files (#116).
+- MCP clients see why a call failed (template not found, invalid option, ...)
+  instead of only "Error executing tool" (#121).
 - `config.clear()` no longer loops forever (#117).
 - `~` in template and output paths, `.` and `..` captions, `alt_text=""` in
   `meme()`, text kwarg aliases such as `weight=`, and axes inside subfigures

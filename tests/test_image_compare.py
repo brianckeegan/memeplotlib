@@ -28,8 +28,8 @@ _BUNDLED_FONT = "Anton"
 
 # matplotlib 3.11 measures text extents differently, so auto-fit captions
 # come out slightly smaller than on earlier releases -- beyond _TOLERANCE.
-# Python 3.10 can't install 3.11, so CI exercises both; keep one baseline
-# set per behavior. Regenerate the legacy set under matplotlib < 3.11 with
+# The release matrix also tests the oldest supported matplotlib, so keep one
+# baseline set per behavior. Regenerate the legacy set under matplotlib < 3.11 with
 # ``pytest --mpl-generate-path=tests/baseline/mpl-pre-3.11``.
 _BASELINE_DIR = "baseline" if matplotlib.__version_info__ >= (3, 11) else "baseline/mpl-pre-3.11"
 

@@ -11,6 +11,7 @@ from urllib.parse import quote, unquote, urlsplit
 
 import numpy as np
 import requests
+from PIL import Image
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
@@ -99,6 +100,17 @@ class TemplateNotFoundError(LookupError):
     Subclasses :class:`LookupError`, so generic "not found" handling (and
     any existing ``except Exception``) catches it.
     """
+
+
+# Failures caused by the request rather than by a bug: a bad template ID or
+# option, a missing or unreadable file, network trouble. The CLI and the MCP
+# server report these as a short message.
+EXPECTED_ERRORS: tuple[type[Exception], ...] = (
+    TemplateNotFoundError,
+    OSError,  # includes requests' errors and images Pillow can't identify
+    ValueError,
+    Image.DecompressionBombError,
+)
 
 
 def _not_found(template_id: str) -> TemplateNotFoundError:

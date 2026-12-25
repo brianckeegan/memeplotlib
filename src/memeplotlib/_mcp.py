@@ -27,6 +27,7 @@ import os
 import sys
 import tempfile
 import threading
+from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
@@ -39,6 +40,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 
 try:
     from mcp.server.mcpserver import Image, MCPServer
+    from mcp.server.mcpserver.exceptions import ToolError
     from mcp.types import CallToolResult, TextContent, ToolAnnotations
 except ImportError as exc:  # pragma: no cover - exercised only without [mcp] extra
     raise ImportError(
@@ -49,7 +51,7 @@ except ImportError as exc:  # pragma: no cover - exercised only without [mcp] ex
 from memeplotlib import __version__, get_alt_text
 from memeplotlib import meme as _meme
 from memeplotlib._save import output_path
-from memeplotlib._template import TemplateRegistry
+from memeplotlib._template import EXPECTED_ERRORS, TemplateRegistry
 
 server = MCPServer(
     name="memeplotlib",
@@ -72,11 +74,24 @@ _WEB_IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".gif", ".webp"}
 _READ_ONLY = ToolAnnotations(read_only_hint=True, open_world_hint=True)
 
 
+@contextlib.contextmanager
+def _explain_errors() -> Iterator[None]:
+    """Turn expected failures into ``ToolError``.
+
+    It is the only exception whose message the SDK passes on to the model;
+    for any other, the model sees just "Error executing tool ...".
+    """
+    try:
+        yield
+    except EXPECTED_ERRORS as exc:
+        raise ToolError(str(exc)) from exc
+
+
 @server.tool(
     name="meme",
-    # Writes a file, replacing any existing one at out_path.
+    # Writes a file, and with overwrite=True can replace an existing one.
     annotations=ToolAnnotations(
-        read_only_hint=False, destructive_hint=True, idempotent_hint=True, open_world_hint=True
+        read_only_hint=False, destructive_hint=True, idempotent_hint=False, open_world_hint=True
     ),
     description=(
         "Render a meme image. Returns the image, plus the saved file path "
@@ -84,9 +99,11 @@ _READ_ONLY = ToolAnnotations(read_only_hint=True, open_world_hint=True)
         "when posting it). The template can be a memegen ID "
         "(e.g. 'buzz', 'drake', 'doge'), a local file path, or an "
         "HTTP(S) URL. Use 'top'/'bottom' for two-slot templates, or "
-        "'lines' for templates with three or more caption slots."
+        "'lines' for templates with three or more caption slots. An existing "
+        "file at 'out_path' is left alone unless 'overwrite' is true."
     ),
 )
+@_explain_errors()
 def render_meme_tool(
     template: str,
     top: str | None = None,
@@ -108,6 +125,7 @@ def render_meme_tool(
     style: str | None = None,
     dpi: int | None = None,
     alt_text: str | None = None,
+    overwrite: bool = False,
 ) -> CallToolResult:
     """Render a meme and return it as image content.
 
@@ -124,8 +142,7 @@ def render_meme_tool(
         ``top``/``bottom`` for templates with three or more slots.
     out_path : str, optional
         Where to save the image; the suffix picks the format (PNG if there
-        is none). Replaces an existing file. If None, a PNG tempfile is
-        used.
+        is none). If None, a PNG tempfile is used.
     backend : str, optional
         Override the renderer (``"auto"``, ``"memegen"``, ``"pillow"``,
         ``"matplotlib"``).
@@ -155,6 +172,9 @@ def render_meme_tool(
     alt_text : str, optional
         Description for screen-reader users. Generated from the template
         and captions when omitted.
+    overwrite : bool, optional
+        Replace an existing file at ``out_path``. By default the call fails
+        instead, so a model can't clobber a file by mistake.
 
     Returns
     -------
@@ -166,8 +186,10 @@ def render_meme_tool(
 
     Raises
     ------
-    ValueError
-        If ``lines`` is combined with ``top`` or ``bottom``.
+    ToolError
+        If ``lines`` is combined with ``top`` or ``bottom``, if ``out_path``
+        exists and *overwrite* is false, or if the meme can't be rendered or
+        saved.
     """
     if lines is not None:
         if top is not None or bottom is not None:
@@ -211,6 +233,12 @@ def render_meme_tool(
     kwargs.update(savefig=saved, show=False)
 
     with _render_lock:
+        # Checked under the lock, so two calls can't both claim a new path.
+        if not (is_temporary or overwrite) and saved.exists():
+            raise FileExistsError(
+                f"{saved} already exists. Choose another out_path, or pass "
+                f"overwrite=true to replace it."
+            )
         # The server is long-lived and pyplot keeps a reference to every
         # figure it creates, so release whatever this call opened -- even on
         # error.
@@ -251,6 +279,7 @@ def render_meme_tool(
         "preview_url fields."
     ),
 )
+@_explain_errors()
 def search_templates_tool(query: str) -> list[dict[str, Any]]:
     """Return template metadata matching the query."""
     registry = TemplateRegistry()
@@ -273,6 +302,7 @@ def search_templates_tool(query: str) -> list[dict[str, Any]]:
         "available templates by ID and name."
     ),
 )
+@_explain_errors()
 def list_templates_tool() -> list[dict[str, str]]:
     """Return every template's id and name."""
     registry = TemplateRegistry()

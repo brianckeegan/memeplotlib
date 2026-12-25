@@ -6,10 +6,8 @@ import argparse
 import sys
 from typing import Any
 
-from PIL import Image
-
 from memeplotlib import __version__
-from memeplotlib._template import TemplateNotFoundError
+from memeplotlib._template import EXPECTED_ERRORS
 
 
 def _build_parser() -> argparse.ArgumentParser:
@@ -130,14 +128,8 @@ def main(argv: list[str] | None = None) -> int:
             return _cmd_info(args.template_id)
         if args.command in ("meme", "create"):
             return _cmd_meme(args)
-    except (
-        TemplateNotFoundError,
-        OSError,  # includes requests' errors, missing files and non-images
-        ValueError,
-        Image.DecompressionBombError,
-    ) as exc:
-        # Expected failures (bad template ID, missing file, network trouble,
-        # invalid option) get one readable line on stderr, not a traceback.
+    except EXPECTED_ERRORS as exc:
+        # One readable line on stderr, not a traceback.
         print(f"memeplotlib: error: {exc}", file=sys.stderr)
         return 1
 

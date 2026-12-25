@@ -12,6 +12,8 @@ import responses
 from PIL import Image
 
 mcp = pytest.importorskip("mcp", reason="MCP extra not installed")
+from mcp.server.mcpserver.exceptions import ToolError  # noqa: E402
+
 from memeplotlib import _mcp  # noqa: E402  imported after mcp guard
 
 API_BASE = "https://api.memegen.link"
@@ -236,7 +238,7 @@ class TestRenderMemeToolForwarding:
         assert args == ("gru", "plan", "step 2", "uh oh", "uh oh")
 
     def test_lines_and_top_are_mutually_exclusive(self, spy, tmp_path):
-        with pytest.raises(ValueError, match="either 'lines'"):
+        with pytest.raises(ToolError, match="either 'lines'"):
             _mcp.render_meme_tool(template="buzz", top="a", lines=["b"])
 
     def test_styling_options_are_forwarded(self, spy, tmp_path):
@@ -310,9 +312,23 @@ class TestOutputFiles:
         assert result.structured_content["path"] == out + ".png"
         assert result.content[0].mime_type == "image/png"
 
+    def test_existing_file_is_kept_unless_overwrite(self, sample_image_file, tmp_path):
+        # The path is resolved first, so a missing suffix can't dodge the check.
+        existing = tmp_path / "report.png"
+        existing.write_bytes(b"precious")
+        for out in (existing, tmp_path / "report"):
+            with pytest.raises(ToolError, match=r"report\.png already exists.*overwrite=true"):
+                _mcp.render_meme_tool(template=sample_image_file, top="hi", out_path=str(out))
+            assert existing.read_bytes() == b"precious"
+
+        _mcp.render_meme_tool(
+            template=sample_image_file, top="hi", out_path=str(existing), overwrite=True
+        )
+        assert Image.open(existing).format == "PNG"
+
     def test_failed_render_leaves_no_temporary_file(self, tmp_path, monkeypatch):
         monkeypatch.setattr(_mcp.tempfile, "tempdir", str(tmp_path))
-        with pytest.raises(FileNotFoundError):
+        with pytest.raises(ToolError, match="missing.png"):
             _mcp.render_meme_tool(template="./missing.png", top="hi")
         assert not list(tmp_path.glob("memeplotlib-*.png"))
 
@@ -357,3 +373,21 @@ def test_tools_declare_whether_they_write(name, read_only):
 
     tools = {tool.name: tool for tool in asyncio.run(_mcp.server.list_tools())}
     assert tools[name].annotations.read_only_hint is read_only
+
+
+@pytest.mark.allow_network  # asyncio on Windows; see TestWireFormat
+@pytest.mark.allow_hosts(["127.0.0.1", "::1"])
+def test_clients_see_the_reason_for_a_failure():
+    """The SDK hides the message of anything that isn't a plain ToolError."""
+    import asyncio
+
+    with pytest.raises(ToolError, match="missing.png") as excinfo:
+        asyncio.run(_mcp.server.call_tool("meme", {"template": "./missing.png"}))
+    assert type(excinfo.value) is ToolError  # not the SDK's subclass for crashes
+
+
+def test_tool_schema_survives_error_handling():
+    import inspect
+
+    assert inspect.signature(_mcp.search_templates_tool).parameters.keys() == {"query"}
+    assert "overwrite" in inspect.signature(_mcp.render_meme_tool).parameters

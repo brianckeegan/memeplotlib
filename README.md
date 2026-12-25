@@ -192,7 +192,7 @@ sphinx-build -W docs docs/_build
 - `matplotlib >= 3.8`
 - `numpy`, `requests`, `Pillow`, `platformdirs`
 
-Requires Python 3.10+.
+Requires Python 3.11+.
 
 ## License
 
