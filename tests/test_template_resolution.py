@@ -2,6 +2,10 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
+import pytest
+
 from memeplotlib._template import Template, _resolve_template
 
 
@@ -19,3 +23,32 @@ def test_resolve_template_treats_https_url_without_suffix_as_url():
     assert isinstance(template, Template)
     assert template.image_url == "https://example.com/templates/buzz"
     assert template.id == "buzz"
+
+
+def test_home_directory_paths_are_expanded(sample_image_file, monkeypatch):
+    home = Path(sample_image_file).parent
+    monkeypatch.setenv("HOME", str(home))
+    monkeypatch.setenv("USERPROFILE", str(home))  # Windows
+    template = _resolve_template(f"~/{Path(sample_image_file).name}")
+    assert Path(template.image_url) == Path(sample_image_file).resolve()
+
+
+@pytest.mark.parametrize(
+    ("url", "name"),
+    [
+        ("https://example.com/my%20cat.jpg?token=eyJ.abc.def", "my cat"),
+        ("https://example.com/cat.png#top.half", "cat"),
+        ("https://example.com/?id=3", "example.com"),
+    ],
+)
+def test_url_names_leave_out_the_query(url, name):
+    template = Template.from_image(url)
+    assert template.name == name
+    assert template.image_url == url
+
+
+@pytest.mark.parametrize("lines", [1, 2, 3])
+def test_guessed_boxes_match_the_line_count(lines):
+    data = {"id": "not-in-the-geometry-table", "lines": lines}
+    template = Template._from_api_data(data, "https://api.memegen.link")
+    assert len(template.text_positions) == lines

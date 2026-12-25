@@ -80,3 +80,14 @@ def test_timeout_respected(httpserver):
         pytest.raises((requests.Timeout, requests.ConnectionError)),
     ):
         Template.from_memegen("slow")
+
+
+def test_persistent_server_error_raises_http_error(httpserver, offline_api_base):
+    import requests
+
+    httpserver.expect_request("/templates/buzz").respond_with_data("down", status=503)
+    with pytest.raises(requests.HTTPError, match="503"):
+        Template.from_memegen("buzz")
+    # The shared server may still log a request from the slow-handler test.
+    attempts = [req for req, _ in httpserver.log if req.path == "/templates/buzz"]
+    assert len(attempts) == 4  # the first attempt plus max_retries=3

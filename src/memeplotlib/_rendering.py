@@ -23,20 +23,28 @@ from __future__ import annotations
 
 import io
 import textwrap
-import threading
-import warnings
-from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
 
 import matplotlib.pyplot as plt
 import numpy as np
 import requests
 from matplotlib import patheffects
-from matplotlib.font_manager import FontProperties, findfont, fontManager
-from PIL import Image
+from matplotlib.cbook import normalize_kwargs
+from matplotlib.colors import to_hex
+from matplotlib.text import Text
+from PIL import Image, ImageColor
 
-from memeplotlib._cache import TemplateCache
-from memeplotlib._config import DEFAULT_COLOR, DEFAULT_FIGSIZE_WIDTH, DEFAULT_FONT, config
+from memeplotlib._cache import TemplateCache, decode_image
+from memeplotlib._config import (
+    DEFAULT_COLOR,
+    DEFAULT_EXTENSION,
+    DEFAULT_FIGSIZE_WIDTH,
+    DEFAULT_FONT,
+    DEFAULT_OUTLINE_COLOR,
+    DEFAULT_OUTLINE_WIDTH,
+    config,
+)
+from memeplotlib._fonts import resolve_font
 from memeplotlib._pillow import render_pillow, warn_unfittable
 from memeplotlib._template import (
     DEFAULT_TEXT_POSITIONS,
@@ -48,6 +56,7 @@ from memeplotlib._template import (
 )
 from memeplotlib._text import apply_style
 from memeplotlib._url import OverlaySpec, build_memegen_url, memegen_font_for
+from memeplotlib._warn import warn_user
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -55,7 +64,6 @@ if TYPE_CHECKING:
     from matplotlib.axes import Axes
     from matplotlib.backend_bases import RendererBase
     from matplotlib.figure import Figure, SubFigure
-    from matplotlib.text import Text
 
 # --- Constants ---
 
@@ -65,79 +73,6 @@ _FIT_TOLERANCE = 1.1  # allow text to exceed box by 10% before shrinking
 _FIT_MAX_ITERATIONS = 20  # maximum iterations for text-fitting loop
 _FIT_SHRINK_FACTOR = 0.95  # multiply by this when shrinking font to fit
 _MIN_TEXT_EXTENT = 0.01  # guard against near-zero text dimensions
-
-# --- Font handling ---
-
-_FONTS_DIR = Path(__file__).parent / "fonts"
-
-_FONT_MAP = {
-    "impact": "Impact",
-    "arial": "Arial",
-    "comic": "Comic Sans MS",
-    "times": "Times New Roman",
-    "courier": "Courier New",
-}
-
-_bundled_font_registered = False
-_font_lock = threading.Lock()
-
-
-def _register_bundled_fonts() -> None:
-    """Register bundled fonts with matplotlib's font manager (once)."""
-    global _bundled_font_registered
-    if _bundled_font_registered:
-        return
-    with _font_lock:
-        if _bundled_font_registered:
-            return
-        _bundled_font_registered = True
-
-        if _FONTS_DIR.is_dir():
-            for font_path in _FONTS_DIR.glob("*.ttf"):
-                fontManager.addfont(str(font_path))
-
-
-def _resolve_font(font: str) -> str:
-    """Map a friendly font name to a system font family name.
-
-    Falls back to the bundled Anton font (Impact-like), then to DejaVu Sans
-    if neither the requested font nor the bundled font is available.
-
-    Parameters
-    ----------
-    font : str
-        Friendly font name (e.g., ``"impact"``, ``"comic"``).
-
-    Returns
-    -------
-    str
-        Resolved font family name suitable for matplotlib.
-    """
-    _register_bundled_fonts()
-
-    name = _FONT_MAP.get(font.lower(), font)
-
-    # Check if the requested font is available
-    fp = FontProperties(family=name)
-    path = findfont(fp, fallback_to_default=True)
-
-    if "dejavu" in path.lower() and name.lower() not in ("dejavu", "dejavu sans"):
-        # Requested font not found — try bundled Anton as Impact substitute
-        if font.lower() in ("impact", _FONT_MAP.get("impact", "").lower()):
-            anton_fp = FontProperties(family="Anton")
-            anton_path = findfont(anton_fp, fallback_to_default=True)
-            if "dejavu" not in anton_path.lower():
-                return "Anton"
-
-        warnings.warn(
-            f"Font '{font}' not found. Using fallback font. "
-            f"Install '{font}' for best results.",
-            UserWarning,
-            stacklevel=3,
-        )
-
-    return name
-
 
 # --- Auto font sizing ---
 
@@ -334,7 +269,7 @@ def _draw_meme_text(
             display_text, pos.scale_x, pos.scale_y, base_size=config["fontsize"]
         )
 
-    font_family = _resolve_font(font)
+    font_family, _ = resolve_font(font)
 
     text_call_kwargs: dict[str, Any] = dict(
         transform=ax.transAxes,
@@ -350,7 +285,12 @@ def _draw_meme_text(
             patheffects.Normal(),
         ],
     )
-    text_call_kwargs.update(text_kwargs)
+    # Expand aliases ("ha", "weight", ...) on both sides so that the user's
+    # value replaces ours instead of clashing with it.
+    text_call_kwargs = {
+        **normalize_kwargs(text_call_kwargs, Text),
+        **normalize_kwargs(text_kwargs, Text),
+    }
 
     txt = ax.text(x, y, display_text, **text_call_kwargs)
 
@@ -386,7 +326,8 @@ def _smart_wrap(text: str, box_width_frac: float) -> str:
     if len(text) <= chars_per_line:
         return text
 
-    return "\n".join(textwrap.wrap(text, width=chars_per_line))
+    # Keep long words whole; the fitting step shrinks the font instead.
+    return "\n".join(textwrap.wrap(text, width=chars_per_line, break_long_words=False))
 
 
 # --- Main rendering functions ---
@@ -396,12 +337,17 @@ def _warn_dropped_lines(lines: Sequence[str], capacity: int, where: str) -> None
     """Warn when non-empty caption lines have no slot to render into."""
     dropped = [line for line in lines[capacity:] if line]
     if dropped:
-        warnings.warn(
+        warn_user(
             f"{where} has {capacity} caption slot(s); ignoring extra text: "
-            f"{', '.join(repr(line) for line in dropped)}",
-            UserWarning,
-            stacklevel=4,
+            f"{', '.join(repr(line) for line in dropped)}"
         )
+
+
+def _warn_ignored_options(options: dict[str, bool], backend: str) -> None:
+    """Warn about options (name -> whether set) that *backend* can't apply."""
+    ignored = [name for name, is_set in options.items() if is_set]
+    if ignored:
+        warn_user(f"{', '.join(ignored)} ignored: not supported by backend={backend!r}.")
 
 
 def _figure_for_image(
@@ -420,15 +366,17 @@ def _figure_for_image(
             fig_h = fig_w / aspect
             figsize = (fig_w, fig_h)
         fig, ax = plt.subplots(figsize=figsize, dpi=dpi)
+        # Only for figures we create; a caller's layout is theirs to manage.
+        fig.subplots_adjust(left=0, right=1, top=1, bottom=0)
     else:
         parent_fig = ax.get_figure()
         if parent_fig is None:
             raise RuntimeError("Provided ax has no associated Figure")
-        fig = cast("Figure", parent_fig)
+        # For an axes in a SubFigure, `.figure` is the root Figure.
+        fig = parent_fig.figure
 
     ax.imshow(img, aspect="auto")
     ax.axis("off")
-    fig.subplots_adjust(left=0, right=1, top=1, bottom=0)
     return fig, ax
 
 
@@ -449,7 +397,9 @@ def _still_frame(image_bytes: bytes) -> bytes:
     return buf.getvalue()
 
 
-def _fetch_rendered_image(url: str, cache: TemplateCache | None) -> np.ndarray:
+def _fetch_rendered_image(
+    url: str, cache: TemplateCache | None, api_base: str | None = None
+) -> np.ndarray:
     """Fetch a memegen-rendered image (PNG/JPG/GIF/WebP) as an RGBA array.
 
     Animated GIF/WebP responses are reduced to their last frame (see
@@ -460,7 +410,9 @@ def _fetch_rendered_image(url: str, cache: TemplateCache | None) -> np.ndarray:
         if cached is not None:
             return cached
 
-    resp = _get_session().get(url, timeout=config["image_timeout"], headers=_auth_headers(url))
+    resp = _get_session().get(
+        url, timeout=config["image_timeout"], headers=_auth_headers(url, api_base)
+    )
     resp.raise_for_status()
     image_bytes = _still_frame(resp.content)
 
@@ -469,7 +421,29 @@ def _fetch_rendered_image(url: str, cache: TemplateCache | None) -> np.ndarray:
         if decoded is not None:
             return decoded
 
-    return np.array(Image.open(io.BytesIO(image_bytes)).convert("RGBA"))
+    return decode_image(image_bytes)
+
+
+def _memegen_color(color: Any) -> str:
+    """Convert matplotlib-only color specs ("tab:blue", "C0", tuples) to hex.
+
+    memegen understands HTML names and hex. Anything unrecognized passes
+    through, so memegen reports it.
+    """
+
+    def convert(spec: Any) -> str:
+        try:
+            ImageColor.getrgb(spec)
+        except (ValueError, AttributeError):  # AttributeError: not a string
+            try:
+                return to_hex(spec)
+            except ValueError:
+                pass
+        return str(spec)
+
+    if isinstance(color, str):
+        return ",".join(convert(part) for part in color.split(","))
+    return convert(color)
 
 
 def _render_via_memegen(
@@ -499,8 +473,10 @@ def _render_via_memegen(
     # memegen's `color=` is one value per line, so a single color would only
     # paint line 1. memeplotlib's `color` means "all captions", as on the
     # Pillow/matplotlib backends; repeat it. Comma lists pass through as-is.
-    if color and "," not in color:
-        color = ",".join([color] * max(1, len(lines)))
+    if color:
+        color = _memegen_color(color)
+        if "," not in color:
+            color = ",".join([color] * max(1, len(lines)))
 
     # "" means "template default": omit the parameter entirely.
     memegen_font = memegen_font_for(font) or None
@@ -508,10 +484,11 @@ def _render_via_memegen(
     # other ID it is silently ignored. A background replaces the template
     # image, so render it via "custom".
     template_id = "custom" if background else template.id
+    api_base = template.api_base or config["api_base"]
     url = build_memegen_url(
         template_id,
         transformed,
-        api_base=config["api_base"],
+        api_base=api_base,
         extension=extension,
         template_style=template_style,
         font=memegen_font,
@@ -525,7 +502,7 @@ def _render_via_memegen(
         watermark="none" if _api_key() else None,
     )
 
-    img = _fetch_rendered_image(url, cache)
+    img = _fetch_rendered_image(url, cache, api_base)
     return _figure_for_image(img, ax, figsize, dpi)
 
 
@@ -714,11 +691,16 @@ def render_meme(
     if backend_input == "auto":
         backend_input = config["backend"]
 
+    # memegen always draws its own black outline.
+    custom_outline = (
+        outline_color_val != DEFAULT_OUTLINE_COLOR or outline_width_val != DEFAULT_OUTLINE_WIDTH
+    )
+
     chosen = _select_backend(
         backend_input,
         template,
         font=font_val,
-        force_pillow=force_pillow,
+        force_pillow=force_pillow or custom_outline,
         text_kwargs=text_kwargs,
         per_line_overrides=per_line_overrides,
         style=style_val,
@@ -727,7 +709,30 @@ def render_meme(
     capacity = template.lines_count if chosen == "memegen" else len(template.text_positions)
     _warn_dropped_lines(lines, capacity, f"Template {template.id!r}")
 
+    # Options passed for this call (not config defaults) that only the
+    # memegen service can apply.
+    memegen_only = {
+        "extension": extension is not None and extension != DEFAULT_EXTENSION,
+        "width": width is not None,
+        "height": height is not None,
+        "layout": layout is not None,
+        "background": background is not None,
+        "overlays": bool(overlays),
+        "template_style": template_style is not None,
+    }
+
     if chosen == "memegen":
+        _warn_ignored_options(
+            {
+                "fontsize": fontsize is not None,
+                "outline_color": outline_color is not None
+                and outline_color != DEFAULT_OUTLINE_COLOR,
+                "outline_width": outline_width is not None
+                and outline_width != DEFAULT_OUTLINE_WIDTH,
+                "per-line overrides": bool(per_line_overrides),
+            },
+            chosen,
+        )
         # memegen's `color=` sets per-line text colors, and templates define
         # their own (some captions are black). Only send it when the caller
         # chose a color, per call or by changing config["color"].
@@ -762,13 +767,19 @@ def render_meme(
             # render. Render it client-side instead of failing outright.
             if exc.response is None or exc.response.status_code != 422:
                 raise
-            warnings.warn(
+            warn_user(
                 f"memegen rejected the request ({exc.response.url}) with 422 "
-                f"Unprocessable Entity; rendering with the Pillow backend instead.",
-                UserWarning,
-                stacklevel=3,
+                f"Unprocessable Entity; rendering with the Pillow backend instead."
             )
             chosen = "pillow"
+
+    _warn_ignored_options(
+        {
+            **memegen_only,
+            "per-line overrides": chosen == "matplotlib" and bool(per_line_overrides),
+        },
+        chosen,
+    )
 
     if chosen == "pillow":
         return _render_via_pillow(
@@ -819,12 +830,10 @@ def _select_backend(
         if requested == "memegen" and style != "upper":
             # memegen re-applies each template line's own casing (mostly
             # upper) after our transform; there is no query parameter for it.
-            warnings.warn(
+            warn_user(
                 f"style={style!r} may have no effect on backend='memegen': "
                 f"memegen applies each template's own text casing. Use "
-                f"backend='pillow' (or 'auto') to control it.",
-                UserWarning,
-                stacklevel=3,
+                f"backend='pillow' (or 'auto') to control it."
             )
         if requested not in {"memegen", "pillow", "matplotlib"}:
             raise ValueError(
@@ -832,19 +841,15 @@ def _select_backend(
                 f"'auto', 'memegen', 'pillow', 'matplotlib'."
             )
         if text_kwargs and requested in {"memegen", "pillow"}:
-            warnings.warn(
+            warn_user(
                 f"Axes.text keyword arguments {sorted(text_kwargs)} are ignored by "
                 f"backend={requested!r}; use backend='matplotlib' (or 'auto') "
-                f"to apply them.",
-                UserWarning,
-                stacklevel=3,
+                f"to apply them."
             )
         if requested == "memegen" and not template.is_memegen:
-            warnings.warn(
+            warn_user(
                 "backend='memegen' requested but template is not from the "
-                "memegen catalog; falling back to 'pillow'.",
-                UserWarning,
-                stacklevel=3,
+                "memegen catalog; falling back to 'pillow'."
             )
             return "pillow"
         return requested

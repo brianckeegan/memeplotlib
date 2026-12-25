@@ -2,23 +2,40 @@
 
 from __future__ import annotations
 
-import io
 import os
 import threading
 from dataclasses import dataclass, field
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any
+from urllib.parse import quote, unquote, urlsplit
 
 import numpy as np
 import requests
-from PIL import Image
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
-from memeplotlib._cache import TemplateCache, default_cache
+from memeplotlib._cache import TemplateCache, decode_image, default_cache
 from memeplotlib._config import IMAGE_EXTENSIONS, config
 
 _session_local = threading.local()
+
+_API_KEY_HEADER = "X-API-KEY"
+
+
+class _Session(requests.Session):
+    """Session that never forwards the memegen API key to another host.
+
+    On a redirect, requests drops ``Authorization`` when the host changes
+    (or https becomes http) but keeps custom headers such as ours.
+    """
+
+    def rebuild_auth(
+        self, prepared_request: requests.PreparedRequest, response: requests.Response
+    ) -> None:
+        parent: Any = super()  # types-requests leaves these methods untyped
+        parent.rebuild_auth(prepared_request, response)
+        if parent.should_strip_auth(response.request.url, prepared_request.url):
+            prepared_request.headers.pop(_API_KEY_HEADER, None)
 
 
 def _get_session() -> requests.Session:
@@ -38,11 +55,14 @@ def _get_session() -> requests.Session:
     if cached is not None:
         cached[1].close()
 
-    session = requests.Session()
+    session = _Session()
     retry = Retry(
         total=config["max_retries"],
         backoff_factor=config["retry_backoff"],
         status_forcelist=[429, 500, 502, 503, 504],
+        # After the last retry, return the error response so callers get the
+        # usual HTTPError from raise_for_status() instead of a RetryError.
+        raise_on_status=False,
     )
     adapter = HTTPAdapter(max_retries=retry)
     session.mount("https://", adapter)
@@ -56,6 +76,11 @@ def _api_key() -> str | None:
     return config["api_key"] or os.environ.get("MEMEPLOTLIB_API_KEY") or None
 
 
+def _normalize_base(api_base: str | None) -> str:
+    """*api_base* (default ``config["api_base"]``) without a trailing slash."""
+    return str(api_base or config["api_base"]).rstrip("/")
+
+
 def _auth_headers(url: str, api_base: str | None = None) -> dict[str, str]:
     """``X-API-KEY`` header for requests to the memegen API, else nothing.
 
@@ -63,9 +88,8 @@ def _auth_headers(url: str, api_base: str | None = None) -> dict[str, str]:
     never to arbitrary template or background image hosts.
     """
     key = _api_key()
-    base = (api_base or config["api_base"]).rstrip("/") + "/"
-    if key and url.startswith(base):
-        return {"X-API-KEY": key}
+    if key and url.startswith(_normalize_base(api_base) + "/"):
+        return {_API_KEY_HEADER: key}
     return {}
 
 
@@ -130,9 +154,9 @@ DEFAULT_TEXT_POSITIONS = [
 
 
 def _default_text_positions(lines_count: int) -> list[TextPosition]:
-    """Guess caption boxes: top/bottom for up to two lines, else equal bands."""
+    """Guess caption boxes: top, then bottom, for up to two lines, else equal bands."""
     if lines_count <= 2:
-        return list(DEFAULT_TEXT_POSITIONS)
+        return DEFAULT_TEXT_POSITIONS[:lines_count]
     slot_height = 1.0 / lines_count
     return [
         TextPosition(anchor_x=0.0, anchor_y=i * slot_height, scale_x=1.0, scale_y=slot_height)
@@ -173,6 +197,9 @@ class Template:
         metadata; ``False`` for custom local files / arbitrary URLs.
         Used by the rendering dispatcher to decide whether the memegen
         backend is even reachable.
+    api_base : str or None, optional
+        The memegen server this template came from, which also renders it.
+        ``None`` means ``config["api_base"]``.
     """
 
     id: str
@@ -187,6 +214,7 @@ class Template:
     overlays_count: int = 0
     styles: list[str] = field(default_factory=list)
     is_memegen: bool = False
+    api_base: str | None = None
 
     def __post_init__(self) -> None:
         # Lazy-loaded image cache; not a public dataclass field.
@@ -223,8 +251,8 @@ class Template:
         >>> t.name  # doctest: +SKIP
         'Buzz Lightyear'
         """
-        base = api_base or config["api_base"]
-        url = f"{base}/templates/{template_id}"
+        base = _normalize_base(api_base)
+        url = f"{base}/templates/{quote(template_id, safe='')}"
         resp = _get_session().get(
             url, timeout=config["api_timeout"], headers=_auth_headers(url, base)
         )
@@ -280,6 +308,7 @@ class Template:
             overlays_count=overlays_count,
             styles=styles,
             is_memegen=True,
+            api_base=api_base,
         )
 
     @classmethod
@@ -316,31 +345,20 @@ class Template:
 
         if path_or_url.startswith(("http://", "https://")):
             image_url = path_or_url
-            template_id = Path(path_or_url).stem
+            # Only the path names the image. The query may hold access tokens,
+            # and this name ends up in alt text and saved files' metadata.
+            parts = urlsplit(path_or_url)
+            template_id = PurePosixPath(unquote(parts.path)).stem or parts.hostname or ""
         else:
             path = Path(path_or_url).expanduser().resolve()
             image_url = str(path)
             template_id = path.stem
 
-        if lines <= 2:
-            text_positions = list(DEFAULT_TEXT_POSITIONS[:lines])
-        else:
-            slot_height = 1.0 / lines
-            text_positions = [
-                TextPosition(
-                    anchor_x=0.0,
-                    anchor_y=i * slot_height,
-                    scale_x=1.0,
-                    scale_y=slot_height,
-                )
-                for i in range(lines)
-            ]
-
         return cls(
             id=template_id,
             name=name or template_id,
             image_url=image_url,
-            text_positions=text_positions,
+            text_positions=_default_text_positions(lines),
             lines_count=lines,
             is_memegen=False,
         )
@@ -358,7 +376,10 @@ class Template:
         Returns
         -------
         numpy.ndarray
-            RGBA image array with shape ``(height, width, 4)``.
+            RGBA image array with shape ``(height, width, 4)``, upright
+            according to the file's EXIF orientation. The array is
+            read-only because the cache shares it between templates;
+            ``.copy()`` it before editing.
         """
         if self._image_array is not None:
             return self._image_array
@@ -377,7 +398,7 @@ class Template:
             resp = _get_session().get(
                 self.image_url,
                 timeout=config["image_timeout"],
-                headers=_auth_headers(self.image_url),
+                headers=_auth_headers(self.image_url, self.api_base),
             )
             resp.raise_for_status()
             image_bytes = resp.content
@@ -387,10 +408,10 @@ class Template:
             if cache is not None and cache_enabled:
                 decoded = cache.set_image(self.image_url, image_bytes)
             if decoded is None:
-                decoded = np.array(Image.open(io.BytesIO(image_bytes)).convert("RGBA"))
+                decoded = decode_image(image_bytes)
             self._image_array = decoded
         else:
-            self._image_array = np.array(Image.open(self.image_url).convert("RGBA"))
+            self._image_array = decode_image(self.image_url)
 
         return self._image_array
 
@@ -418,7 +439,7 @@ class TemplateRegistry:
         api_base: str | None = None,
         cache: TemplateCache | None = None,
     ):
-        self._api_base = api_base or config["api_base"]
+        self._api_base = _normalize_base(api_base)
         self._cache = cache or default_cache()
         self._catalog: list[dict[str, Any]] | None = None
 
@@ -429,23 +450,27 @@ class TemplateRegistry:
 
         # Try disk cache
         if config["cache_enabled"]:
-            cached = self._cache.get_catalog()
+            cached = self._cache.get_catalog(api_base=self._api_base)
             if cached is not None:
                 self._catalog = cached
                 return cached
 
-        # Fetch from API
+        return self._download_catalog()
+
+    def _download_catalog(self) -> list[dict[str, Any]]:
+        """Fetch the catalog from the API and cache it."""
         url = f"{self._api_base}/templates/"
         resp = _get_session().get(
             url, timeout=config["api_timeout"], headers=_auth_headers(url, self._api_base)
         )
         resp.raise_for_status()
-        self._catalog = resp.json()
+        catalog: list[dict[str, Any]] = resp.json()
+        self._catalog = catalog
 
         if config["cache_enabled"]:
-            self._cache.set_catalog(self._catalog)
+            self._cache.set_catalog(catalog, api_base=self._api_base)
 
-        return self._catalog
+        return catalog
 
     def get(self, template_id: str) -> Template:
         """Get a template by ID, fetching from the API if needed.
@@ -515,15 +540,7 @@ class TemplateRegistry:
 
     def refresh(self) -> None:
         """Force re-fetch of the template catalog from the API."""
-        self._catalog = None
-        url = f"{self._api_base}/templates/"
-        resp = _get_session().get(
-            url, timeout=config["api_timeout"], headers=_auth_headers(url, self._api_base)
-        )
-        resp.raise_for_status()
-        self._catalog = resp.json()
-        if config["cache_enabled"]:
-            self._cache.set_catalog(self._catalog)
+        self._download_catalog()
 
 
 def _resolve_template(
@@ -558,7 +575,7 @@ def _resolve_template(
     # Check if it's a file path
     p = Path(template)
     if "/" in template or "\\" in template or p.suffix.lower() in IMAGE_EXTENSIONS:
-        if p.exists():
+        if p.expanduser().exists():
             return Template.from_image(template)
         raise FileNotFoundError(f"Template image file not found: {template}")
 
@@ -573,10 +590,9 @@ _registry_lock = threading.Lock()
 
 
 def _default_registry() -> TemplateRegistry:
+    """Shared registry, rebuilt when ``config["api_base"]`` changes."""
     global _registry
-    if _registry is not None:
-        return _registry
     with _registry_lock:
-        if _registry is None:
+        if _registry is None or _registry._api_base != _normalize_base(None):
             _registry = TemplateRegistry()
         return _registry

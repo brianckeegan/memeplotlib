@@ -182,3 +182,10 @@ class TestSingletonClass:
         cfg2["font"] = "comic"
         assert cfg2["font"] == "comic"
         assert config["font"] == _DEFAULTS["font"]
+
+
+def test_clear_resets_to_defaults():
+    # The inherited MutableMapping.clear() would loop forever here.
+    config["font"] = "comic"
+    config.clear()
+    assert dict(config) == _DEFAULTS

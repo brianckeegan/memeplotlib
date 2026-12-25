@@ -18,45 +18,21 @@ in matplotlib via ``ax.imshow``.
 from __future__ import annotations
 
 import functools
-import os
-import sys
+import math
 import textwrap
-import warnings
 from pathlib import Path
+from typing import Any
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from matplotlib.colors import to_rgba
+from PIL import Image, ImageColor, ImageDraw, ImageFont
 
+from memeplotlib._fonts import resolve_font
 from memeplotlib._template import TextPosition
 from memeplotlib._text import apply_style
-
-_FONTS_DIR = Path(__file__).parent / "fonts"
-
-# User-friendly font name → expected TTF filenames searched in `_FONTS_DIR`
-# and on standard system paths. The lookup falls back gracefully if a font
-# is missing; the bundled Anton font is the final fallback.
-_PILLOW_FONT_FILES: dict[str, list[str]] = {
-    "impact": ["Impact.ttf", "impact.ttf", "Anton-Regular.ttf"],
-    "anton": ["Anton-Regular.ttf"],
-    "arial": ["Arial.ttf", "arial.ttf"],
-    "comic": ["Comic Sans MS.ttf", "comic.ttf", "ComicSansMS.ttf"],
-    "times": ["Times New Roman.ttf", "times.ttf"],
-    "courier": ["Courier New.ttf", "courier.ttf", "cour.ttf"],
-}
-
-_SYSTEM_FONT_DIRS = [
-    Path("/Library/Fonts"),
-    Path("/System/Library/Fonts"),
-    Path("/System/Library/Fonts/Supplemental"),
-    Path("/usr/share/fonts"),
-    Path("/usr/local/share/fonts"),
-    Path("C:/Windows/Fonts"),
-    Path.home() / ".fonts",
-    Path.home() / "Library/Fonts",
-]
+from memeplotlib._warn import warn_user
 
 _FIT_MIN_FONTSIZE = 8
-_FIT_MAX_ITERATIONS = 24
 _FIT_SHRINK_FACTOR = 0.92
 
 # Stroke width scales with the fitted font size: each unit of
@@ -66,52 +42,6 @@ _FIT_SHRINK_FACTOR = 0.92
 # legible outline instead of a fixed-pixel hairline.
 _OUTLINE_FONTSIZE_DIVISOR = 24.0
 _WRAP_BASE_CHARS = 28
-
-
-@functools.lru_cache(maxsize=64)
-def _resolve_font_path(font: str) -> Path:
-    """Find a TTF file for *font*. Falls back to the bundled Anton font.
-
-    Cached: an unknown font otherwise re-walks every system font directory
-    (with a one-level glob) for every caption drawn.
-
-    Parameters
-    ----------
-    font : str
-        User-facing font name (case-insensitive).
-
-    Returns
-    -------
-    pathlib.Path
-        Path to a TTF file. Always succeeds — the bundled Anton font is
-        the final fallback.
-    """
-    candidates = _PILLOW_FONT_FILES.get(font.lower(), [f"{font}.ttf"])
-
-    search_dirs: list[Path] = [_FONTS_DIR, *_SYSTEM_FONT_DIRS]
-    for fname in candidates:
-        for dirpath in search_dirs:
-            if not dirpath.is_dir():
-                continue
-            candidate = dirpath / fname
-            if candidate.is_file():
-                return candidate
-            # Recursive search one level deep on Linux/macOS where fonts
-            # are organised into subdirectories.
-            for nested in dirpath.glob(f"*/{fname}"):
-                if nested.is_file():
-                    return nested
-
-    # Final fallback: bundled Anton.
-    bundled = _FONTS_DIR / "Anton-Regular.ttf"
-    if bundled.is_file():
-        return bundled
-
-    raise FileNotFoundError(
-        f"Could not find a TTF for font {font!r}. The bundled Anton font is "
-        f"missing from {_FONTS_DIR}; this typically means the wheel was built "
-        f"without `force-include` of the fonts directory."
-    )
 
 
 @functools.lru_cache(maxsize=256)
@@ -125,27 +55,54 @@ def _load_font(font_path: Path, size: int) -> ImageFont.FreeTypeFont:
 _MEASURE_DRAW = ImageDraw.Draw(Image.new("RGBA", (1, 1)))
 
 
-def _measure(font: ImageFont.FreeTypeFont, text: str) -> tuple[int, int]:
+def _text_bbox(
+    font: ImageFont.FreeTypeFont, text: str, *, stroke: int = 0, align: str = "center"
+) -> tuple[int, int, int, int]:
+    """Pixel box ``(left, top, right, bottom)`` of *text*, outline included.
+
+    ``left`` and ``top`` are offsets from the drawing origin and usually
+    aren't zero: Pillow places the origin at the font's ascender line, above
+    the visible glyphs.
+    """
+    left, top, right, bottom = _MEASURE_DRAW.multiline_textbbox(
+        (0, 0), text, font=font, align=align, stroke_width=stroke
+    )
+    return math.floor(left), math.floor(top), math.ceil(right), math.ceil(bottom)
+
+
+def _measure(font: ImageFont.FreeTypeFont, text: str, stroke: int = 0) -> tuple[int, int]:
     """Return ``(width, height)`` of *text* rendered with *font*."""
-    bbox = _MEASURE_DRAW.multiline_textbbox((0, 0), text, font=font, align="center")
-    return int(bbox[2] - bbox[0]), int(bbox[3] - bbox[1])
+    left, top, right, bottom = _text_bbox(font, text, stroke=stroke)
+    return right - left, bottom - top
 
 
-def _wrap_for_box(text: str, font: ImageFont.FreeTypeFont, box_width: int) -> str:
-    """Word-wrap *text* greedily to fit *box_width* in pixels."""
+def _wrap_for_box(
+    text: str,
+    font: ImageFont.FreeTypeFont,
+    box_width: int,
+    stroke: int = 0,
+    break_words: bool = False,
+) -> str:
+    """Word-wrap *text* greedily to fit *box_width* in pixels.
+
+    Words wider than the box are kept whole unless *break_words* is set.
+    """
     if "\n" in text:
         return text
 
     # Estimate average char width to pick a starting wrap width, then refine.
     avg_w = max(1, _measure(font, "abcdefghijklmnopqrstuvwxyz")[0] // 26)
-    chars_per_line = max(_WRAP_BASE_CHARS // 4, box_width // max(1, avg_w))
+    chars_per_line = max(_WRAP_BASE_CHARS // 4, box_width // avg_w)
 
-    wrapped = textwrap.fill(text, width=chars_per_line)
+    def fill() -> str:
+        return textwrap.fill(text, width=chars_per_line, break_long_words=break_words)
+
+    wrapped = fill()
 
     # If still too wide, shrink wrap width until it fits.
-    while chars_per_line > 4 and _measure(font, wrapped)[0] > box_width:
+    while chars_per_line > 4 and _measure(font, wrapped, stroke)[0] > box_width:
         chars_per_line = max(4, chars_per_line - 2)
-        wrapped = textwrap.fill(text, width=chars_per_line)
+        wrapped = fill()
 
     return wrapped
 
@@ -155,66 +112,61 @@ def _fit_font_to_box(
     font_path: Path,
     box: tuple[int, int],
     initial: int,
+    outline_width: float = 0.0,
 ) -> tuple[ImageFont.FreeTypeFont, str]:
-    """Iteratively shrink the font size until *text* fits in *box*.
+    """Shrink the font size until *text*, outline included, fits in *box*.
 
     Parameters
     ----------
     text : str
         Text to render (already style-transformed).
     font_path : pathlib.Path
-        Path to the TTF file.
+        Path to the font file.
     box : tuple of (int, int)
         Available ``(width, height)`` in pixels.
     initial : int
         Starting font size in pixels.
+    outline_width : float, optional
+        Outline width setting (see :func:`_stroke_width`).
 
     Returns
     -------
     tuple
-        ``(font, wrapped_text)``.
+        ``(font, wrapped_text)``. The text may overflow *box* only at the
+        minimum font size.
     """
     box_w, box_h = box
     size = max(_FIT_MIN_FONTSIZE, int(initial))
-    font = _load_font(font_path, size)
-    wrapped = _wrap_for_box(text, font, box_w)
-
-    for _ in range(_FIT_MAX_ITERATIONS):
-        w, h = _measure(font, wrapped)
-        if w <= box_w and h <= box_h:
-            return font, wrapped
-        if size <= _FIT_MIN_FONTSIZE:
+    while True:
+        font = _load_font(font_path, size)
+        stroke = _stroke_width(size, outline_width)
+        # Shrink rather than split a long word, until shrinking runs out.
+        at_minimum = size <= _FIT_MIN_FONTSIZE
+        wrapped = _wrap_for_box(text, font, box_w, stroke, break_words=at_minimum)
+        w, h = _measure(font, wrapped, stroke)
+        if at_minimum or (w <= box_w and h <= box_h):
             return font, wrapped
         size = max(_FIT_MIN_FONTSIZE, int(size * _FIT_SHRINK_FACTOR))
-        font = _load_font(font_path, size)
-        wrapped = _wrap_for_box(text, font, box_w)
-
-    return font, wrapped
-
-
-_PACKAGE_DIR = os.path.join(str(Path(__file__).parent), "")
 
 
 def warn_unfittable(text: str) -> None:
-    """Warn that caption *text* overflows its box even at the minimum font size.
-
-    The warning is attributed to the first stack frame outside memeplotlib,
-    so it points at the user's ``meme()`` / ``Meme.render()`` call however
-    deep the rendering pipeline is.
-    """
-    stacklevel = 2  # level 2 is our caller, i.e. sys._getframe(1)
-    frame = sys._getframe(1)
-    while frame is not None and frame.f_code.co_filename.startswith(_PACKAGE_DIR):
-        frame = frame.f_back  # type: ignore[assignment]
-        stacklevel += 1
+    """Warn that caption *text* overflows its box even at the minimum font size."""
     preview = text if len(text) <= 40 else text[:37] + "..."
-    warnings.warn(
+    warn_user(
         f"Caption {preview!r} does not fit its text box even at the minimum "
         f"font size; it may be unreadable. Shorten the text or use a template "
-        f"with more room.",
-        UserWarning,
-        stacklevel=stacklevel,
+        f"with more room."
     )
+
+
+def _to_rgba(color: Any) -> tuple[int, ...]:
+    """Resolve any matplotlib or Pillow color spec to an 8-bit RGBA tuple."""
+    try:
+        return tuple(round(255 * channel) for channel in to_rgba(color))
+    except ValueError:
+        # Forms only Pillow knows, such as "rgb(...)" and "hsl(...)".
+        rgba = ImageColor.getcolor(str(color), "RGBA")
+        return rgba if isinstance(rgba, tuple) else (rgba,)
 
 
 def _stroke_width(font_size: float, outline_width: float) -> int:
@@ -230,8 +182,8 @@ def _draw_caption(
     pos: TextPosition,
     *,
     font: str,
-    color: str,
-    outline_color: str,
+    color: Any,
+    outline_color: Any,
     outline_width: float,
     fontsize: float | None,
     style: str,
@@ -252,36 +204,35 @@ def _draw_caption(
         int(round(fontsize)) if fontsize is not None else max(_FIT_MIN_FONTSIZE, box_h // 2)
     )
 
-    font_path = _resolve_font_path(font)
+    _, font_path = resolve_font(font)
     pil_font, wrapped = _fit_font_to_box(
-        display_text, font_path, (box_w, box_h), initial=initial_size
+        display_text, font_path, (box_w, box_h), initial=initial_size, outline_width=outline_width
     )
 
-    text_w, text_h = _measure(pil_font, wrapped)
+    align = pos.align if pos.align in ("left", "right") else "center"
+    stroke = _stroke_width(pil_font.size, outline_width)
+    left, top, right, bottom = _text_bbox(pil_font, wrapped, stroke=stroke, align=align)
+    text_w, text_h = right - left, bottom - top
     if text_w > box_w or text_h > box_h:
         warn_unfittable(text)
 
-    if pos.align == "left":
-        anchor_x = box_x
-        align = "left"
-    elif pos.align == "right":
-        anchor_x = box_x + box_w - text_w
-        align = "right"
+    if align == "left":
+        text_x = box_x
+    elif align == "right":
+        text_x = box_x + box_w - text_w
     else:
-        anchor_x = box_x + (box_w - text_w) // 2
-        align = "center"
-    anchor_y = box_y + (box_h - text_h) // 2
-
-    stroke = _stroke_width(pil_font.size, outline_width)
+        text_x = box_x + (box_w - text_w) // 2
+    text_y = box_y + (box_h - text_h) // 2
 
     draw = ImageDraw.Draw(img)
     draw.multiline_text(
-        (anchor_x, anchor_y),
+        # Drawing starts at the origin, not at the visible text's corner.
+        (text_x - left, text_y - top),
         wrapped,
         font=pil_font,
-        fill=color,
+        fill=_to_rgba(color),
         stroke_width=stroke,
-        stroke_fill=outline_color,
+        stroke_fill=_to_rgba(outline_color),
         align=align,
     )
 
@@ -333,12 +284,12 @@ def render_pillow(
 
         line_override = overrides.get(i, {})
         eff_font = str(line_override.get("font", font))
-        eff_color = str(line_override.get("color", color))
+        eff_color = line_override.get("color", color)
         raw_fs = line_override.get("fontsize", fontsize)
         eff_fontsize: float | None = None if raw_fs is None else float(raw_fs)  # type: ignore[arg-type]
         pos_override = line_override.get("position")
         eff_pos = pos_override if isinstance(pos_override, TextPosition) else positions[i]
-        eff_outline_color = str(line_override.get("outline_color", outline_color))
+        eff_outline_color = line_override.get("outline_color", outline_color)
         raw_ow = line_override.get("outline_width", outline_width)
         eff_outline_width = float(raw_ow)  # type: ignore[arg-type]
         eff_style = str(line_override.get("style", style))

@@ -41,9 +41,12 @@ jobs:
 
       - name: Commit and push updated images
         if: steps.changes.outputs.changed == 'true'
+        env:
+          # A variable, because `${{ }}` inside the script would run as shell.
+          TRIGGER: ${{ github.event.release.tag_name || 'manual run' }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add docs/_static/examples/
-          git commit -m "Regenerate example images for ${{ github.event.release.tag_name || 'manual run' }}"
+          git commit -m "Regenerate example images for $TRIGGER"
           git push origin main

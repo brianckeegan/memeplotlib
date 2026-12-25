@@ -4,6 +4,71 @@ All notable changes to memeplotlib are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+Fixes from a correctness, consistency and security review of 0.6.0.
+
+### Security
+
+- The memegen API key is no longer forwarded when the server redirects to
+  another host (#106).
+- URL query strings, which can hold access tokens, no longer end up in
+  template names, generated alt text and saved files' metadata (#118).
+- `TemplateCache.clear()` deletes only files memeplotlib wrote. It used to
+  delete everything in `config["cache_dir"]` (#109).
+- Publishing workflows run with read-only tokens by default and no longer
+  interpolate inputs into shell scripts (#119).
+
+### Changed
+
+- **Figures you pass with `ax=` keep their margins and layout** (#114).
+  Memes in subplots now sit inside the usual subplot margins; call
+  `fig.subplots_adjust(...)` yourself for a borderless grid.
+- **`Template.get_image()` returns a read-only array** (#109), because the
+  cache shares it. `.copy()` it before editing.
+- **Fonts resolve the same way in the Pillow and matplotlib backends**
+  (#113), through matplotlib's font manager. Pillow now finds installed
+  fonts on Linux, and both fall back to the bundled Anton font with a
+  warning. The matplotlib backend used to fall back to DejaVu Sans.
+- A custom outline set through `config` selects the Pillow backend under
+  `"auto"`, as it already did when passed as an argument (#111).
+- Options the chosen backend can't apply emit a `UserWarning` (#111).
+- `Meme.text` and `Meme.line` raise `ValueError` for a negative index (#118).
+
+### Added
+
+- `Template.api_base`: the memegen server a template came from, which also
+  renders it (#108).
+- memegen's Arabic font, `lalezar` (alias `ar`) (#125).
+- MCP tool annotations: the catalog tools are marked read-only (#116).
+
+### Fixed
+
+- Pillow captions were drawn too low, cutting off bottom captions. They are
+  now centered in their box with the outline included (#107).
+- Long captions shrink until they fit, and words are no longer split when a
+  smaller font would do (#107).
+- Caption boxes are up to date with upstream memegen: 23 more templates
+  have their own, and 15 moved (#125).
+- Photos with an EXIF orientation tag are no longer sideways (#110).
+- The Pillow and memegen backends accept matplotlib colors such as
+  `"tab:blue"` (#112).
+- Custom `api_base` servers no longer share the public server's cached
+  catalog, and changing `config["api_base"]` takes effect immediately (#108).
+- Malformed catalog files are ignored, cache writes are atomic, and the
+  in-memory cache is thread-safe (#109).
+- `Meme.save` accepts `bbox_inches`, `pad_inches` and `metadata=None`; output
+  names without a suffix embed alt text and are reported correctly (#115).
+- The CLI reports unreadable images and unwritable paths on one line (#115).
+- Concurrent MCP renders no longer close each other's figures; PDF and SVG
+  output returns a PNG preview; failed renders leave no temp files (#116).
+- `config.clear()` no longer loops forever (#117).
+- `~` in template and output paths, `.` and `..` captions, `alt_text=""` in
+  `meme()`, text kwarg aliases such as `weight=`, and axes inside subfigures
+  (#114, #118).
+- A server error that outlasts the retries raises the documented
+  `requests.HTTPError` instead of `RetryError` (#118).
+
 ## [0.6.0] — 2026-10-26
 
 This release comes out of a full accessibility, consistency, documentation

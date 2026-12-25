@@ -55,6 +55,7 @@ dev = [
     "mypy>=1.10",
     "numpydoc>=1.7",
     "types-requests",
+    "pyyaml",
     "build>=1.0",
 ]
 mcp = [

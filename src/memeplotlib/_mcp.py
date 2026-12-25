@@ -20,10 +20,14 @@ This module is gated behind the optional ``[mcp]`` extra::
 
 from __future__ import annotations
 
+import contextlib
+import io
 import json
 import os
 import sys
 import tempfile
+import threading
+from pathlib import Path
 from typing import Any
 
 import matplotlib
@@ -35,7 +39,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 
 try:
     from mcp.server.mcpserver import Image, MCPServer
-    from mcp.types import CallToolResult, TextContent
+    from mcp.types import CallToolResult, TextContent, ToolAnnotations
 except ImportError as exc:  # pragma: no cover - exercised only without [mcp] extra
     raise ImportError(
         "memeplotlib-mcp requires the [mcp] extra (mcp>=2,<3). "
@@ -44,6 +48,7 @@ except ImportError as exc:  # pragma: no cover - exercised only without [mcp] ex
 
 from memeplotlib import __version__, get_alt_text
 from memeplotlib import meme as _meme
+from memeplotlib._save import output_path
 from memeplotlib._template import TemplateRegistry
 
 server = MCPServer(
@@ -57,8 +62,22 @@ server = MCPServer(
 )
 
 
+# Sync tools run in worker threads, but pyplot isn't thread-safe and each call
+# closes the figures opened since it started, so renders take turns.
+_render_lock = threading.Lock()
+
+# Formats MCP clients can show inline; anything else gets a PNG preview.
+_WEB_IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".gif", ".webp"}
+
+_READ_ONLY = ToolAnnotations(read_only_hint=True, open_world_hint=True)
+
+
 @server.tool(
     name="meme",
+    # Writes a file, replacing any existing one at out_path.
+    annotations=ToolAnnotations(
+        read_only_hint=False, destructive_hint=True, idempotent_hint=True, open_world_hint=True
+    ),
     description=(
         "Render a meme image. Returns the image, plus the saved file path "
         "and alt_text describing the image (use it as the image's alt text "
@@ -104,8 +123,9 @@ def render_meme_tool(
         Caption text for every slot, in order. Use instead of
         ``top``/``bottom`` for templates with three or more slots.
     out_path : str, optional
-        Where to save the image; the suffix picks the format. If None, a
-        PNG tempfile is used.
+        Where to save the image; the suffix picks the format (PNG if there
+        is none). Replaces an existing file. If None, a PNG tempfile is
+        used.
     backend : str, optional
         Override the renderer (``"auto"``, ``"memegen"``, ``"pillow"``,
         ``"matplotlib"``).
@@ -139,7 +159,8 @@ def render_meme_tool(
     Returns
     -------
     mcp.types.CallToolResult
-        ``content`` holds an image block (the rendered meme) and a text
+        ``content`` holds an image block (the rendered meme, as PNG if the
+        saved format isn't a web image, e.g. PDF) and a text
         block with JSON ``{"path": ..., "alt_text": ...}``;
         ``structured_content`` holds the same dict.
 
@@ -159,9 +180,13 @@ def render_meme_tool(
         if bottom is not None:
             captions.append(bottom)
 
+    is_temporary = out_path is None
     if out_path is None:
-        fd, out_path = tempfile.mkstemp(prefix="memeplotlib-", suffix=".png")
+        fd, temp_path = tempfile.mkstemp(prefix="memeplotlib-", suffix=".png")
         os.close(fd)
+        saved = Path(temp_path)
+    else:
+        saved = output_path(out_path)
 
     options = {
         "backend": backend,
@@ -183,21 +208,34 @@ def render_meme_tool(
     # Only forward what the client set so meme()'s sentinel defaults (which
     # drive backend selection) stay intact.
     kwargs: dict[str, Any] = {k: v for k, v in options.items() if v is not None}
-    kwargs.update(savefig=out_path, show=False)
+    kwargs.update(savefig=saved, show=False)
 
-    # The server is long-lived and pyplot keeps a reference to every figure
-    # it creates, so release whatever this call opened -- even on error.
-    open_before = set(plt.get_fignums())
-    try:
-        fig, _ = _meme(template, *captions, **kwargs)
-        alt_text_out = get_alt_text(fig) or ""
-    finally:
-        for num in set(plt.get_fignums()) - open_before:
-            plt.close(num)
-    info = {"path": out_path, "alt_text": alt_text_out}
+    with _render_lock:
+        # The server is long-lived and pyplot keeps a reference to every
+        # figure it creates, so release whatever this call opened -- even on
+        # error.
+        open_before = set(plt.get_fignums())
+        try:
+            fig, _ = _meme(template, *captions, **kwargs)
+            alt_text_out = get_alt_text(fig) or ""
+            if saved.suffix.lower() in _WEB_IMAGE_SUFFIXES:
+                image = Image(path=saved)
+            else:
+                preview = io.BytesIO()
+                fig.savefig(preview, format="png", bbox_inches="tight", pad_inches=0)
+                image = Image(data=preview.getvalue(), format="png")
+        except BaseException:
+            if is_temporary:
+                with contextlib.suppress(OSError):
+                    saved.unlink()
+            raise
+        finally:
+            for num in set(plt.get_fignums()) - open_before:
+                plt.close(num)
+    info = {"path": str(saved), "alt_text": alt_text_out}
     return CallToolResult(
         content=[
-            Image(path=out_path).to_image_content(),
+            image.to_image_content(),
             TextContent(type="text", text=json.dumps(info)),
         ],
         structured_content=info,
@@ -206,6 +244,7 @@ def render_meme_tool(
 
 @server.tool(
     name="search_templates",
+    annotations=_READ_ONLY,
     description=(
         "Search the memegen template catalog by ID, name, or keyword. "
         "Returns a list of template metadata dicts with id, name, and "
@@ -228,6 +267,7 @@ def search_templates_tool(query: str) -> list[dict[str, Any]]:
 
 @server.tool(
     name="list_templates",
+    annotations=_READ_ONLY,
     description=(
         "Return the full memegen template catalog. Useful for browsing "
         "available templates by ID and name."

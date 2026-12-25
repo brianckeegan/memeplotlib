@@ -433,7 +433,10 @@ class TestMemegen422Fallback:
             body=fake_png_bytes,
             content_type="image/png",
         )
-        with pytest.warns(UserWarning, match="422") as record:
+        with (
+            pytest.warns(UserWarning, match="template_style ignored"),
+            pytest.warns(UserWarning, match="422") as record,
+        ):
             fig, ax = meme("buzz", "a", "b", backend="memegen", template_style="nope")
         assert record[0].filename == __file__
         # The blank was fetched for the client-side render.

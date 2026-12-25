@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+import warnings
 
 import matplotlib
 import numpy as np
@@ -50,6 +51,14 @@ def memegen_rendered_pattern(template_id: str = ".+") -> re.Pattern[str]:
     return re.compile(
         rf"https://api\.memegen\.link/images/{template_id}/[^?]+\.(png|jpg|gif|webp)(\?.*)?"
     )
+
+
+def user_warnings(record) -> list[warnings.WarningMessage]:
+    """The plain ``UserWarning``s in *record*, which is all memeplotlib emits.
+
+    Older matplotlib releases also trigger pyparsing's own subclass of it.
+    """
+    return [w for w in record if w.category is UserWarning]
 
 
 @pytest.fixture

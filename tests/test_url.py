@@ -197,3 +197,12 @@ class TestOverlayStyleJoining:
             "pigeon", ["a"], api_base=API_BASE, overlays=[{"center": (0.4, 0.6)}]
         )
         assert "style=" not in url and "center=0.4,0.6" in url
+
+
+@pytest.mark.parametrize(("caption", "segment"), [(".", "._"), ("..", ".._"), ("...", "...")])
+def test_dot_captions_are_not_resolved_away(caption, segment):
+    import requests
+
+    url = build_memegen_url("buzz", [caption, "hi"], api_base="https://api.memegen.link")
+    sent = requests.Request("GET", url).prepare().url
+    assert sent == f"https://api.memegen.link/images/buzz/{segment}/hi.png"

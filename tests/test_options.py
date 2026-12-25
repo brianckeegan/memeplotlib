@@ -1,0 +1,102 @@
+"""Tests for options a backend can't apply, and for rendering into existing axes."""
+
+from __future__ import annotations
+
+import matplotlib.pyplot as plt
+import pytest
+
+from memeplotlib import Meme, Template, meme, rc_context
+from memeplotlib import _rendering as rendering
+from tests.conftest import user_warnings
+
+pytestmark = pytest.mark.uses_default_backend
+
+
+@pytest.fixture
+def buzz(sample_image):
+    tmpl = Template(id="buzz", name="Buzz", image_url="unused", is_memegen=True)
+    tmpl._image_array = sample_image
+    return tmpl
+
+
+@pytest.fixture
+def used_backend(monkeypatch):
+    """Record which backend draws, without any network access."""
+    used = []
+    for name in ("memegen", "pillow", "matplotlib"):
+
+        def fake(*args, _name=name, **kwargs):
+            used.append(_name)
+            return plt.subplots()
+
+        monkeypatch.setattr(rendering, f"_render_via_{name}", fake)
+    return used
+
+
+class TestConfiguredOutline:
+    @pytest.mark.parametrize("rc", [{"outline_color": "red"}, {"outline_width": 5.0}])
+    def test_selects_pillow_under_auto(self, buzz, used_backend, rc):
+        with rc_context(rc):
+            Meme(buzz, "hi").render()
+        assert used_backend == ["pillow"]
+
+    def test_default_outline_keeps_memegen(self, buzz, used_backend, recwarn):
+        Meme(buzz, "hi").render()
+        assert used_backend == ["memegen"]
+        assert not user_warnings(recwarn)
+
+
+class TestIgnoredOptions:
+    def test_memegen_only_options_warn_elsewhere(self, sample_image_file):
+        with pytest.warns(UserWarning, match=r"width, template_style ignored.*'pillow'") as rec:
+            meme(sample_image_file, "hi", width=300, template_style="maga")
+        assert user_warnings(rec)[0].filename == __file__
+
+    def test_client_side_options_warn_under_memegen(self, buzz, used_backend):
+        m = Meme(buzz, fontsize=40, outline_color="red", backend="memegen").line(
+            0, "a", color="red"
+        )
+        expected = r"fontsize, outline_color, per-line overrides ignored.*'memegen'"
+        with pytest.warns(UserWarning, match=expected):
+            m.render()
+
+    def test_per_line_overrides_warn_under_matplotlib(self, buzz, used_backend):
+        with pytest.warns(UserWarning, match=r"per-line overrides ignored.*'matplotlib'"):
+            Meme(buzz, backend="matplotlib").line(0, "a", color="red").render()
+
+    def test_config_defaults_and_no_op_values_do_not_warn(self, sample_image_file, recwarn):
+        with rc_context({"width": 300, "layout": "top"}):
+            meme(sample_image_file, "hi", extension="png")
+        assert not user_warnings(recwarn)
+
+
+class TestExistingAxes:
+    def test_neighboring_plots_keep_their_layout(self, sample_image_file):
+        fig, (left, right) = plt.subplots(1, 2)
+        before = left.get_position().bounds, right.get_position().bounds
+        meme(sample_image_file, "hi", ax=left)
+        assert (left.get_position().bounds, right.get_position().bounds) == before
+
+    def test_constrained_layout_is_respected(self, sample_image_file, recwarn):
+        _, axes = plt.subplots(1, 2, layout="constrained")
+        meme(sample_image_file, "hi", ax=axes[0])
+        assert not user_warnings(recwarn)
+
+    def test_new_figures_are_still_borderless(self, sample_image_file):
+        _, ax = meme(sample_image_file, "hi")
+        assert ax.get_position().bounds == (0, 0, 1, 1)
+
+    def test_subfigure_axes_return_and_save_the_root_figure(self, sample_image_file, tmp_path):
+        root = plt.figure()
+        ax = root.subfigures(1, 2)[0].subplots()
+        fig, _ = meme(sample_image_file, "hi", ax=ax, savefig=tmp_path / "out.png")
+        assert fig is root
+        assert (tmp_path / "out.png").exists()
+
+
+class TestTextKwargAliases:
+    def test_alias_overrides_the_default(self, sample_image_file):
+        _, ax = meme(sample_image_file, "hi", weight="normal", ha="left")
+        (text,) = ax.texts
+        assert text.get_fontweight() == "normal"
+        assert text.get_horizontalalignment() == "left"

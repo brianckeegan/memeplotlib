@@ -49,7 +49,9 @@ space       ``_``
 newline     ``~n``
 ==========  =========
 
-Empty caption slots become a single ``_`` rather than the empty string.
+Empty caption slots become a single ``_`` rather than the empty string. A
+caption of just ``.`` or ``..`` gets a trailing ``_``, because HTTP clients
+resolve those path segments away.
 Emoji and HTML aliases (``:thumbsup:``, ``:fire:``) are passed through
 verbatim — memegen resolves them server-side.
 
@@ -69,7 +71,7 @@ string when at least one parameter is supplied.
                   ``titilliumweb``/``thick``, ``titilliumweb-thin``/``thin``,
                   ``segoe``/``tiny``, ``kalam``/``comic``, ``impact``,
                   ``notosans``, ``hgminchob``/``jp``,
-                  ``notosanshebrew``/``he``. Sent only when you choose a
+                  ``notosanshebrew``/``he``, ``lalezar``/``ar``. Sent only when you choose a
                   font (per call, or by changing ``config["font"]``);
                   otherwise each template keeps its designed font.
                   ``font="default"`` forces that. Fonts outside the set

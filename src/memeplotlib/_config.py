@@ -232,6 +232,14 @@ class MemeplotlibConfig(MutableMapping[str, Any]):
         """Restore every key to its default value."""
         self._data = dict(_DEFAULTS)
 
+    def clear(self) -> None:
+        """Restore every key to its default value (same as :meth:`reset`).
+
+        Deleting a key resets it rather than removing it, so the inherited
+        ``clear()``, which deletes until the mapping is empty, never ends.
+        """
+        self.reset()
+
 
 config = MemeplotlibConfig()
 
