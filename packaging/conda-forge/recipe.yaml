@@ -1,17 +1,17 @@
 # conda-forge recipe (v1 / rattler-build format) for submission to
 # https://github.com/conda-forge/staged-recipes as recipes/memeplotlib/recipe.yaml.
 #
-# Tested with rattler-build 0.77 against conda-forge's global pinning
-# (conda-forge-pinning 2026.10.25): builds memeplotlib-0.6.0-pyh*_0.conda and
+# Tested with rattler-build 0.82 against conda-forge's global pinning
+# (conda-forge-pinning 2026.12.25): builds memeplotlib-1.0.0-pyh*_0.conda and
 # passes the import, pip check and CLI tests on Python 3.11 and 3.15.
 #   rattler-build build -r recipe.yaml -m <conda-forge-pinning>/conda_build_config.yaml
 #   conda-smithy recipe-lint --conda-forge .
 #
-# python_min comes from conda-forge's global pinning (3.11 as of October 2026),
+# python_min comes from conda-forge's global pinning (3.11 as of December 2026),
 # which is also the oldest Python memeplotlib supports from 1.0.0 on. To update
 # for a new release, bump `version` and `sha256` (the PyPI sdist hash); after
 # the feedstock exists, conda-forge's bot does this. Also copy any changed
-# minimum versions from pyproject.toml: 1.0.0 raises numpy, pillow and requests.
+# minimum versions from pyproject.toml.
 #
 # conda-recipe/ in this repo is separate: it builds the package published to
 # the brianckeegan anaconda.org channel by .github/workflows/publish_conda.yml.
@@ -20,7 +20,7 @@ schema_version: 1
 
 context:
   name: memeplotlib
-  version: "0.6.0"
+  version: "1.0.0"
 
 package:
   name: ${{ name }}
@@ -28,7 +28,7 @@ package:
 
 source:
   url: https://pypi.org/packages/source/${{ name[0] }}/${{ name }}/${{ name }}-${{ version }}.tar.gz
-  sha256: c6ad269105035e2c0e0a636054e4310ec6d387b5859026c55f8df3a4776d931c
+  sha256: 75a2cb1c836e0f83f3ad1292abd69aad379108d43930843f62f123c68a1e224c
 
 build:
   number: 0
@@ -47,10 +47,10 @@ requirements:
   run:
     - python >=${{ python_min }}
     - matplotlib-base >=3.8.0
-    - numpy >=1.16.0
-    - pillow >=8.0.0
+    - numpy >=1.23.2
+    - pillow >=10.3.0
     - platformdirs >=2.0.0
-    - requests >=2.20.0
+    - requests >=2.32.4
   run_constraints:
     # The MCP server (`memeplotlib-mcp`) is an optional extra; if mcp is
     # installed it must be the 2.x API the server is written against.
