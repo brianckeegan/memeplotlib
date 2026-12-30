@@ -20,21 +20,20 @@ memes.meme(
     font="impact",
     color="yellow",
     style="upper",
-    show=False,
 )
 
 # %%
 # Font Size
 # ----------
 #
-# Use ``fontsize`` to set the text size in points.
+# Use ``fontsize`` to set the text size in pixels of the template image. A
+# caption that does not fit its space is drawn smaller.
 
 memes.meme(
     "buzz",
     "big text",
     "big memes",
     fontsize=120,
-    show=False,
 )
 
 # %%
@@ -50,5 +49,4 @@ memes.meme(
     color="white",
     outline_color="black",
     outline_width=3.0,
-    show=False,
 )

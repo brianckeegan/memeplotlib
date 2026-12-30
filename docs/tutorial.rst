@@ -29,7 +29,7 @@ function:
 
    import memeplotlib as memes
 
-   memes.meme("buzz", "memes", "memes everywhere")
+   memes.meme("buzz", "memes", "memes everywhere", show=True)
 
 .. image:: _static/examples/tutorial_first_meme.png
    :alt: Buzz Lightyear "memes / memes everywhere"
@@ -37,8 +37,12 @@ function:
 
 This fetches the "Buzz Lightyear" template from the `memegen API
 <https://api.memegen.link>`_, renders "MEMES" at the top and
-"MEMES EVERYWHERE" at the bottom, and displays the result with
+"MEMES EVERYWHERE" at the bottom, and ``show=True`` displays the result with
 ``matplotlib.pyplot.show()``.
+
+By default (``show=False``), a script creates the meme without opening a
+window; most notebooks display it either way. The examples below leave
+``show`` out, so in a script, add ``show=True`` or save the meme to a file.
 
 The first positional argument is the template identifier, and subsequent
 positional arguments are text lines placed at the template's text positions
@@ -47,13 +51,11 @@ positional arguments are text lines placed at the template's text positions
 Saving to a File
 -----------------
 
-Pass ``savefig`` to write the meme to disk. Set ``show=False`` if you do not
-want an interactive window:
+Pass ``savefig`` to write the meme to disk:
 
 .. code-block:: python
 
-   memes.meme("doge", "such code", "very bug",
-              savefig="meme.png", show=False)
+   memes.meme("doge", "such code", "very bug", savefig="meme.png")
 
 .. image:: _static/examples/tutorial_save_to_file.png
    :alt: Doge "such code / very bug"
@@ -89,18 +91,16 @@ on your system.
 Font Size
 ~~~~~~~~~~
 
-Use ``fontsize`` to set the text size in points. When omitted, font size is
-auto-calculated from the default base size (``config["fontsize"]``, 72 pt):
+When you leave out ``fontsize``, the caption size is chosen for you. Use
+``fontsize`` to set it yourself, in pixels of the template image (the "buzz"
+image is 600 pixels tall). A caption that does not fit its space is drawn
+smaller than the size you ask for:
 
 .. code-block:: python
 
    memes.meme("buzz", "big text", fontsize=120)
 
-You can also change the default base size globally:
-
-.. code-block:: python
-
-   memes.config["fontsize"] = 120
+With ``backend="matplotlib"``, ``fontsize`` is in points instead.
 
 Controlling Outline
 ~~~~~~~~~~~~~~~~~~~~
@@ -111,8 +111,7 @@ both:
 .. code-block:: python
 
    memes.meme("buzz", "white on black", "the classic",
-              color="white", outline_color="black", outline_width=3.0,
-              show=False)
+              color="white", outline_color="black", outline_width=3.0)
 
 .. image:: _static/examples/tutorial_outline.png
    :alt: Buzz Lightyear meme, white text with a black outline: "white on black" / "the classic"
@@ -141,7 +140,7 @@ continue to modify the plot before saving or showing:
 
 .. code-block:: python
 
-   fig, ax = memes.meme("buzz", "memes", "memes everywhere", show=False)
+   fig, ax = memes.meme("buzz", "memes", "memes everywhere")
    fig.savefig("custom_meme.png", dpi=300)
 
 .. image:: _static/examples/tutorial_figure_back.png

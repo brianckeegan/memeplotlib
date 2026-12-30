@@ -17,12 +17,11 @@ It returns a ``(Figure, Axes)`` tuple so you can continue to modify the plot:
 
    import memeplotlib as memes
 
-   fig, ax = memes.meme("distracted", "my project", "new framework", "me",
-                         show=False)
+   fig, ax = memes.meme("db", "new framework", "me", "my project")
    fig.savefig("distracted.png", dpi=200)
 
 .. image:: _static/examples/ug_functional_distracted.png
-   :alt: Distracted boyfriend "my project / new framework / me"
+   :alt: Distracted Boyfriend meme: the boyfriend, "me", looks back at a woman in red, "new framework", while his girlfriend, "my project", glares at him
    :width: 400px
 
 All text styling parameters are available as keyword arguments:
@@ -31,7 +30,7 @@ All text styling parameters are available as keyword arguments:
 
    memes.meme("drake", "writing tests", "shipping to prod",
               font="impact", color="yellow", outline_color="blue",
-              outline_width=3.0, style="none", show=False)
+              outline_width=3.0, style="none")
 
 .. image:: _static/examples/ug_functional_drake_styled.png
    :alt: Drake meme in yellow, blue-outlined, mixed-case text: "writing tests" / "shipping to prod"
@@ -71,7 +70,7 @@ which is useful for templates with more than two text positions:
 
 .. code-block:: python
 
-   m = Meme("expanding-brain")
+   m = Meme("gb")
    m.text(0, "using print()")
    m.text(1, "using logging")
    m.text(2, "using a debugger")
@@ -79,7 +78,7 @@ which is useful for templates with more than two text positions:
    m.show()
 
 .. image:: _static/examples/ug_oo_expanding_brain.png
-   :alt: Expanding brain meme, four panels: "using print()", "using logging", "using a debugger", "reading the source"
+   :alt: Galaxy Brain meme, four panels with an ever brighter brain: "using print()", "using logging", "using a debugger", "reading the source"
    :width: 400px
 
 You can also pass initial text lines directly to the constructor:
@@ -107,10 +106,11 @@ existing matplotlib figure:
    fig, ax = plt.subplots()
    ax.plot([1, 2, 3], [1, 4, 9])
    ax.set_title("Quadratic growth")
+   fig.subplots_adjust(top=0.75)  # leave room for the caption
    memes.memify(fig, "stonks")
 
 .. image:: _static/examples/ug_memify_basic.png
-   :alt: Line chart titled "Quadratic growth" with the meme caption "STONKS" across the top
+   :alt: Line chart titled "Quadratic growth" with the meme caption "STONKS" above the title
    :width: 400px
 
 The ``position`` parameter controls text layout:
@@ -419,8 +419,8 @@ axes, which is useful for creating subplot layouts:
 
    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(16, 6))
 
-   memes.meme("buzz", "memes", "memes everywhere", ax=ax1, show=False)
-   memes.meme("doge", "such code", "very bug", ax=ax2, show=False)
+   memes.meme("buzz", "memes", "memes everywhere", ax=ax1)
+   memes.meme("doge", "such code", "very bug", ax=ax2)
 
    plt.tight_layout()
    plt.show()

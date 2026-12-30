@@ -90,6 +90,9 @@ re-exported from `memeplotlib/__init__.py`. The source lives under
   `@pytest.mark.allow_network`.
 - HTTP responses are mocked with `responses`. For retry / timeout
   behavior `responses` cannot model, use `pytest-httpserver`.
+- `tests/test_docs_templates.py` checks the template IDs in the README, docs,
+  examples and lessons against `tests/memegen_template_ids.txt`. Refresh that
+  list with `python scripts/update_template_geometry.py`; never hand-edit.
 - Image-comparison tests use `pytest-mpl` with baselines under
   `tests/baseline/` (matplotlib >= 3.11) and
   `tests/baseline/mpl-pre-3.11/` (older matplotlib, which the

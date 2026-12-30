@@ -21,7 +21,6 @@ memes.meme(
     "shipping to prod",
     font="impact",
     color="yellow",
-    show=False,
 )
 
 # %%

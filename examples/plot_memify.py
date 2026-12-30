@@ -19,6 +19,7 @@ import memeplotlib as memes
 fig, ax = plt.subplots()
 ax.plot([1, 2, 3], [1, 4, 9])
 ax.set_title("Quadratic growth")
+fig.subplots_adjust(top=0.75)  # leave room for the caption
 memes.memify(fig, "stonks")
 
 # %%
