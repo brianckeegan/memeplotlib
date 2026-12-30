@@ -133,6 +133,111 @@ Every public function uses NumPy-format docstrings:
 The docs use :mod:`numpydoc` (not ``napoleon``). Run
 ``numpydoc validate`` to check.
 
+Writing for beginners
+----------------------
+
+These rules cover the lessons in ``lessons/`` and the beginner pages of the
+user guide.
+
+* **Reader.** A student who has run notebook cells and used variables, lists
+  and functions, but not matplotlib. Error messages can stop them.
+* **Goal.** Make a good meme. Explain a Python idea only when the next step
+  needs it, in a sentence or two.
+* **Voice.** A calm textbook: "In this section you will create an image macro.
+  The ``meme()`` function takes a template name followed by the text for each
+  caption."
+* **One new idea per code block.** Each block runs as written. Its result
+  follows, and then a sentence on what changed.
+* **Define a term where it first appears**: template, caption, argument, file
+  path, figure, axes.
+* **Notebooks first.** Then say what differs in a script.
+* **Leave out** backends, caching, API keys, ``rc_context`` and URL building.
+  Link to the advanced pages instead.
+* **Memes for a classroom**, on subjects any student knows. No software jokes.
+* **Alt text on every image**, and no exercises.
+
+Writing a lesson
+-----------------
+
+A lesson is a Python file, ``lessons/plot_<number>_<name>.py``. sphinx-gallery
+runs it and builds a page, a notebook and a script from it. Lessons appear in
+file name order. ``lessons/plot_1_first_meme.py`` shows everything below.
+
+Give every lesson this outline:
+
+1. What you will make, with the finished picture
+2. What you need
+3. The steps, one section each
+4. The complete code, in one block
+5. If something went wrong
+6. Next
+
+**Text and code.** The docstring at the top holds the title and the first
+section. After it, a ``# %%`` line starts a block of text, written as comments,
+and the code below the comments is the next cell. "The complete code" repeats
+the imports, so that a reader can copy that block alone.
+
+**Formatting.** Notebooks understand only part of reStructuredText: headings,
+bold, italics, lists, links, ``code`` in double backticks, and the
+``code-block``, ``note``, ``warning`` and ``image`` directives. Roles such as ``:func:`` and ``:doc:``
+show up as raw text, so write a plain ``meme()`` instead.
+
+**Links to other pages.** Write the full address on one line, without an
+``#anchor``, and with a single underscore at the end:
+
+.. code-block:: rst
+
+   # Read the `user guide <https://brianckeegan.github.io/memeplotlib/user_guide.html>`_
+
+It works in the notebook. On the site it becomes an internal link, and the build
+fails if the page doesn't exist.
+
+**The finished picture.** Make "The complete code" the last block that draws
+anything, and put ``# sphinx_gallery_thumbnail_number = -1`` inside it. Then
+show the small version of that picture in the docstring:
+
+.. code-block:: rst
+
+   .. image:: /lessons/images/thumb/sphx_glr_plot_1_first_meme_thumb.png
+      :alt: Describe the picture here, on one line and without double quotes.
+
+**Other pictures.** The build adds the figure that each code block draws, so
+draw one figure per block and don't commit pictures of the results. Assign the
+result, as in ``fig, ax = memes.meme(...)``, or the page and the notebook also
+print it as text.
+
+**Alt text.** Memes use the description that memeplotlib generates, or the
+``alt_text`` you pass. A plain matplotlib chart has none, and that fails the
+build. Add a comment inside its code block; readers of the page and the notebook
+don't see it. The comment also replaces a generated description that says too
+little, for example after :func:`~memeplotlib.memify`:
+
+.. code-block:: python
+
+   # sphinx_gallery_alt_text = "Bar chart of hours slept. Friday is the lowest, at 4 hours."
+   bars = ax.bar(days, hours)
+
+**Notebook and script.** Write the main text for a notebook. Put what differs in
+a script in a ``note`` that begins with ``**In a script:**``. Every notebook
+starts with a cell that installs memeplotlib, so don't add one.
+
+**Saved files.** Code runs inside ``lessons/``. Save pictures there as ``.png``,
+which git ignores.
+
+**Preview one lesson**, in a few seconds, without running the others:
+
+.. code-block:: bash
+
+   sphinx-build -D sphinx_gallery_conf.filename_pattern=plot_2 docs docs/_build
+
+Then open ``docs/_build/lessons/`` in a browser. Before committing, run the full
+build, ``sphinx-build -W docs docs/_build``. It skips lessons that haven't
+changed; delete ``docs/lessons/`` to run them all again. Run the lesson as a script as well, and open its notebook,
+``docs/lessons/plot_<number>_<name>.ipynb``.
+
+**Failures.** Lessons use the live memegen service, and any error in a lesson or
+example fails the build. ``docs/conf.py`` says what to do during an outage.
+
 Test conventions
 -----------------
 

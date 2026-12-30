@@ -35,6 +35,7 @@ Contents
    :caption: Contents
 
    tutorial
+   lessons/index
    user_guide
    cli
    url_construction

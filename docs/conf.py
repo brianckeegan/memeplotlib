@@ -8,6 +8,7 @@ import sys
 
 # Make sure the source directory is importable for autodoc
 sys.path.insert(0, os.path.abspath("../src"))
+sys.path.insert(0, os.path.abspath("."))  # for lesson_tools
 
 # -- Project information -----------------------------------------------------
 
@@ -43,6 +44,7 @@ extensions = [
     "sphinx.ext.viewcode",
     "numpydoc",
     "sphinx_gallery.gen_gallery",
+    "lesson_tools",
 ]
 
 # numpydoc handles NumPy-format docstrings and renders typed signatures;
@@ -63,23 +65,32 @@ autosummary_imported_members = False
 
 # -- Sphinx-Gallery configuration -------------------------------------------
 
+# examples/ is a gallery for developers; lessons/ holds the beginner lessons.
+# "Writing a lesson" in conventions.rst explains the format.
+#
+# Every example and lesson runs against the live memegen service. If one fails
+# for any reason, a memegen outage included, the build fails, so a page never
+# goes online with an error message where its picture should be. memeplotlib
+# already retries short interruptions. In a longer outage the published site
+# stays as it was; re-run the failed "Deploy Docs" or "Release tests" job when
+# https://api.memegen.link is back. Don't turn on `only_warn_on_example_error`
+# or suppress sphinx-gallery's warnings to get past it.
 sphinx_gallery_conf = {
-    "examples_dirs": ["../examples"],
-    "gallery_dirs": ["auto_examples"],
+    "examples_dirs": ["../lessons", "../examples"],
+    "gallery_dirs": ["lessons", "auto_examples"],
     "filename_pattern": r"/plot_",
+    "within_subsection_order": "lesson_tools.GallerySortKey",
     "matplotlib_animations": True,
-    "image_scrapers": ("matplotlib",),
+    "image_scrapers": ("lesson_tools.scrape_figures",),
     "remove_config_comments": True,
     "plot_gallery": "True",
-    "abort_on_example_error": False,
-    "only_warn_on_example_error": True,
+    "only_warn_on_example_error": False,
+    # Notebooks: install memeplotlib first, and embed pictures from the text.
+    "first_notebook_cell": (
+        "# Install memeplotlib. You only need to run this cell once.\n%pip install memeplotlib"
+    ),
+    "notebook_images": True,
 }
-
-# Sphinx-gallery emits a non-fatal warning when an example exits non-zero
-# (for example, a network blip during the live memegen API fetch). The
-# build still succeeds; suppress just the gallery's own warning category
-# so `-W` doesn't elevate transient network issues into fatal errors.
-suppress_warnings = ["sphinx_gallery"]
 
 # Intersphinx links to external projects
 intersphinx_mapping = {

@@ -105,6 +105,11 @@ re-exported from `memeplotlib/__init__.py`. The source lives under
 including a `**kwargs` forward test if applicable; entry in `docs/api.rst`;
 addition to `__init__.__all__` and re-export.
 
+**Adding or editing a lesson or beginner page** — `lessons/plot_*.py` become
+pages and notebooks under `docs/lessons/` (generated, not committed). Follow
+"Writing for beginners" and "Writing a lesson" in
+[docs/conventions.rst](docs/conventions.rst).
+
 **Changing the rendering pipeline** — regenerate `tests/baseline/` with
 `pytest --mpl-generate-path=tests/baseline` and visually inspect the diffs
 before committing. If a baseline change is intentional, mention it in the
@@ -143,6 +148,8 @@ pytest --mpl-generate-path=tests/baseline
 
 # Docs (warnings as errors)
 sphinx-build -W docs docs/_build
+# Preview one lesson
+sphinx-build -D sphinx_gallery_conf.filename_pattern=plot_2 docs docs/_build
 
 # numpydoc validation (uses [tool.numpydoc_validation] from pyproject.toml)
 python -c "from numpydoc.validate import validate; \
@@ -173,9 +180,9 @@ memeplotlib-mcp   # reads JSON-RPC on stdin
   `meme` (function) collide as autosummary stub filenames. Use direct
   `.. autoclass::` / `.. autofunction::` blocks in `docs/api.rst`
   instead of `.. autosummary:: :toctree: generated`.
-- **Sphinx-gallery hits the live memegen API** when building docs. We
-  set `suppress_warnings = ["sphinx_gallery"]` in `docs/conf.py` so
-  transient network blips don't fail `-W` builds.
+- **Sphinx-gallery hits the live memegen API** when building docs. Any
+  failed lesson or example fails the build, memegen outages included;
+  `docs/conf.py` explains why and what to do.
 - **`pydata-sphinx-theme`** must be in the `docs` extras of
   `pyproject.toml`. It's referenced from `docs/conf.py::html_theme` and
   `sphinx-build` will hard-fail without it.
