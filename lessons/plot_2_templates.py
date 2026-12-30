@@ -1,0 +1,192 @@
+"""
+Find a template and fill in every caption
+=========================================
+
+In this lesson you will search for a template, find out where each of its
+captions goes, and fill them all in.
+
+.. image:: /lessons/images/thumb/sphx_glr_plot_2_templates_thumb.png
+   :alt: Four brains, each glowing more than the last. The captions beside them say 'read the book', 'take notes', 'teach a friend' and 'make a meme'.
+"""
+
+# %%
+# What you need
+# -------------
+#
+# You need Python 3.11 or later, an internet connection, and memeplotlib. The
+# notebook version of this lesson installs memeplotlib in its first cell. To
+# install it in a terminal instead, run:
+#
+# .. code-block:: bash
+#
+#    pip install memeplotlib
+
+# %%
+# Search for a template
+# ---------------------
+#
+# A *template* is a picture that people reuse with new words. You can search
+# for one by a word in its name. This code looks for the meme in which a man
+# turns to look at another woman while his girlfriend watches.
+
+import memeplotlib as memes
+
+registry = memes.TemplateRegistry()
+
+for template in registry.search("boyfriend"):
+    print(template["id"], "-", template["name"])
+
+# %%
+# ``TemplateRegistry()`` gives you the collection of templates, and its
+# ``search()`` method returns a list of matches. Each match is a *dictionary*,
+# which stores values under names. The loop prints two of those values.
+#
+# The first value is the template's *ID*, a short name that belongs to that
+# template alone. The ID of Distracted Boyfriend is ``db``. Always give
+# ``meme()`` the ID. The full name does not work.
+
+# %%
+# Count the captions
+# ------------------
+#
+# A *caption* is a piece of text on the picture. Some templates have one
+# caption, and others have several. The ``get()`` method takes an ID and
+# returns that template. Its ``lines_count`` is the number of captions.
+
+template = registry.get("db")
+print(template.lines_count)
+
+# %%
+# Distracted Boyfriend has a caption for each of the three people.
+
+# %%
+# See where each caption goes
+# ---------------------------
+#
+# The count does not tell you which caption belongs to which person. To find
+# out, make a test meme that uses numbers as captions.
+
+# sphinx_gallery_alt_text = "Distracted Boyfriend with 1 on the woman in red, 2 on the boyfriend and 3 on the girlfriend."
+fig, ax = memes.meme("db", "1", "2", "3")
+
+# %%
+# The numbers show the order. The first caption goes on the woman in red, the
+# second on the boyfriend, and the third on the girlfriend.
+#
+# The numbers are in quotation marks because a caption must be text.
+#
+# .. note::
+#
+#    **In a script:** a script does not show the picture by itself. Add
+#    ``show=True`` to open it in a window:
+#
+#    .. code-block:: python
+#
+#       fig, ax = memes.meme("db", "1", "2", "3", show=True)
+
+# %%
+# Replace the numbers with words
+# ------------------------------
+#
+# Now write a caption for each person, in the same order. The woman in red is
+# the temptation, and the girlfriend is what the boyfriend should be paying
+# attention to.
+
+fig, ax = memes.meme("db", "a nap", "me", "my essay")
+
+# %%
+# Each caption is on the right person. Short captions work best here, because
+# long ones are drawn in smaller letters to make them fit.
+
+# %%
+# Repeat the steps with another template
+# --------------------------------------
+#
+# The same steps work for any template. Galaxy Brain shows ideas that become
+# grander, or sillier, from one picture to the next. First, search for its ID.
+
+for template in registry.search("galaxy"):
+    print(template["id"], "-", template["name"])
+
+# %%
+# The ID is ``gb``. Next, count its captions.
+
+template = registry.get("gb")
+print(template.lines_count)
+
+# %%
+# Then make a test meme with that many numbers.
+
+# sphinx_gallery_alt_text = "Galaxy Brain with the numbers 1 to 4 from top to bottom, one beside each brain."
+fig, ax = memes.meme("gb", "1", "2", "3", "4")
+
+# %%
+# The captions go from top to bottom, one beside each brain. You will replace
+# these numbers with words in the complete code below.
+
+# %%
+# Browse the templates with pictures
+# ----------------------------------
+#
+# When you do not have a template in mind, look through the
+# `memegen examples page <https://api.memegen.link/examples>`_. Memegen is the
+# service that supplies the templates. The page shows a finished meme for each
+# one. It is not written for classrooms, and a few of the jokes are for adults.
+#
+# Click a picture to open it in an online meme editor. The address of the
+# editor page contains the word ``images``, and the ID comes right after it.
+# In this address, the ID is ``db``:
+#
+# .. code-block:: text
+#
+#    https://memecomplete.com/edit/images/db/...
+
+# %%
+# The complete code
+# -----------------
+#
+# This block searches for Galaxy Brain, counts its captions, fills in all four,
+# and saves the meme in a file.
+
+# sphinx_gallery_thumbnail_number = -1
+import memeplotlib as memes
+
+registry = memes.TemplateRegistry()
+
+for template in registry.search("galaxy"):
+    print(template["id"], "-", template["name"])
+
+template = registry.get("gb")
+print(template.lines_count)
+
+fig, ax = memes.meme(
+    "gb",
+    "read the book",
+    "take notes",
+    "teach a friend",
+    "make a meme",
+    savefig="my_brain_meme.png",
+)
+
+# %%
+# If something went wrong
+# -----------------------
+#
+# * **The search prints nothing.** No template matches your word. Try a shorter
+#   word, or another word from the name.
+# * **The last line of the error says** ``TemplateNotFoundError``. Check that you
+#   gave ``meme()`` the ID, such as ``"db"``, and not the full name. IDs are
+#   written in small letters.
+# * **A warning says** ``ignoring extra text``. You wrote more captions than the
+#   template has, and the last ones were left out.
+# * **The error says** ``'int' object has no attribute 'upper'``. Put quotation
+#   marks around each number, as in ``"1"``.
+#
+# The page `Fixing Common Errors <https://brianckeegan.github.io/memeplotlib/common_errors.html>`_
+# explains the last three under "Template 'distracted boyfriend' not found",
+# "Ignoring extra text" and "'int' object has no attribute 'upper'".
+#
+# Next
+# ----
+#
+# The next lesson, "Use your own photo", puts captions on a picture of your own.
