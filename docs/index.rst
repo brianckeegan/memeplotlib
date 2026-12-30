@@ -25,7 +25,7 @@ Install from PyPI:
 
    pip install memeplotlib
 
-Then head to the :doc:`tutorial` for a hands-on introduction.
+Then follow the first lesson, :doc:`lessons/plot_1_first_meme`.
 
 Contents
 --------
@@ -34,7 +34,6 @@ Contents
    :maxdepth: 2
    :caption: Contents
 
-   tutorial
    lessons/index
    user_guide
    common_errors
