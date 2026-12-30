@@ -25,6 +25,25 @@ picks for you:
     ``rotation`` or ``alpha``; passing one selects this backend.
     :func:`~memeplotlib.memify` always draws this way.
 
+For example, with the default ``"auto"``:
+
+.. code-block:: python
+
+   import memeplotlib as memes
+
+   # memegen draws this one.
+   memes.meme("buzz", "memes", "memes everywhere", font="impact", width=600)
+
+   # Your own image, and options memegen doesn't have, select Pillow.
+   memes.meme("my_photo.jpg", "top", "bottom", fontsize=48,
+              outline_color="red", outline_width=4)
+
+   # So does styling a single line.
+   memes.Meme("buzz").top("hi").line(1, "world", fontsize=72, color="yellow").render()
+
+   # A keyword argument of Axes.text selects matplotlib.
+   memes.meme("buzz", "rotated", rotation=15, alpha=0.8)
+
 Pass ``backend=...`` to force one, or set ``config["backend"]`` to change
 the default. ``"memegen"`` can only draw memegen templates; with your own
 image it warns and uses Pillow. Options you pass that the chosen backend

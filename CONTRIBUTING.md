@@ -41,6 +41,18 @@ pytest --cov=memeplotlib
 pytest -m "not slow"
 ```
 
+## Building the Docs
+
+```bash
+pip install -e ".[docs]"
+sphinx-build -W docs docs/_build
+```
+
+Then open `docs/_build/index.html` in a browser. The build needs an internet
+connection, because it runs the lessons and examples. See
+[docs/conventions.rst](docs/conventions.rst) for how to write lessons and other
+beginner pages.
+
 ## Pull Request Process
 
 1. Create a feature branch from `main`.

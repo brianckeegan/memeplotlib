@@ -3,6 +3,8 @@ API Reference
 
 .. currentmodule:: memeplotlib
 
+For every name in alphabetical order, see the :ref:`genindex`.
+
 Top-level functions
 --------------------
 

@@ -5,6 +5,8 @@ Global Configuration
 Set project-wide defaults via the :data:`~memeplotlib.config` mapping so
 every meme inherits the same look. The mapping behaves like
 :data:`matplotlib.rcParams` -- treat it as a validated key-value store.
+
+For anyone who wants every meme in a project to look the same.
 """
 
 # %%

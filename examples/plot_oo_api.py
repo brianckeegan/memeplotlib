@@ -4,6 +4,8 @@ Object-Oriented API
 
 Build memes step-by-step or with method chaining using the
 :class:`~memeplotlib.Meme` class.
+
+For anyone who wants to add captions one at a time.
 """
 
 # %%

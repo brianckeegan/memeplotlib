@@ -1,49 +1,53 @@
 memeplotlib
 ===========
 
-**Memes with Python's matplotlib.**
-
-Create image macro memes using matplotlib for rendering and the
-`memegen <https://github.com/jacebrowning/memegen>`_ API for template discovery.
+memeplotlib puts your words on a picture to make a meme, using a well-known
+template, your own photo, or a chart you made in Python.
 
 .. code-block:: python
 
    import memeplotlib as memes
 
-   fig, ax = memes.meme("buzz", "memes", "memes everywhere")
+   fig, ax = memes.meme(
+       "buzz",
+       "homework",
+       "homework everywhere",
+       savefig="my_meme.png",
+   )
 
-.. image:: _static/examples/tutorial_first_meme.png
-   :alt: Buzz Lightyear "memes / memes everywhere"
+.. image:: _static/examples/first_meme.png
+   :alt: Buzz Lightyear stands beside a worried Woody and points into the distance. The captions say "homework" and "homework everywhere"
    :width: 400px
 
-Getting Started
----------------
+New here?
+---------
 
-Install from PyPI:
+:doc:`Start with lesson 1 <lessons/plot_1_first_meme>`. You will install
+memeplotlib, make a meme and save it. You need a few weeks of Python, and no
+experience with matplotlib. Three more :doc:`lessons <lessons/index>` cover
+templates, your own photos and your own charts.
 
-.. code-block:: bash
+Look something up
+-----------------
 
-   pip install memeplotlib
+The :doc:`user guide <user_guide>` shows how to do one thing at a time, such as
+changing the color or saving a meme. If you get an error message, find it in
+:doc:`common_errors`.
 
-Then follow the first lesson, :doc:`lessons/plot_1_first_meme`.
+Advanced guides and reference
+-----------------------------
 
-Contents
---------
+If you already know matplotlib, the :doc:`advanced guides <advanced/index>`
+explain how memes are drawn, every setting, the command line and the MCP server
+for AI assistants. The :doc:`example gallery <auto_examples/index>` shows code
+next to its result, and the :doc:`API reference <api>` describes every function.
 
 .. toctree::
-   :maxdepth: 2
-   :caption: Contents
+   :hidden:
 
-   lessons/index
-   user_guide
-   common_errors
-   advanced/index
-   api
-   auto_examples/index
-
-Indices and tables
-==================
-
-* :ref:`genindex`
-* :ref:`modindex`
-* :ref:`search`
+   Tutorials <lessons/index>
+   User guide <user_guide>
+   Fixing common errors <common_errors>
+   Advanced guides <advanced/index>
+   Example gallery <auto_examples/index>
+   Reference <api>

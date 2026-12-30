@@ -1,5 +1,7 @@
-Gallery of Examples
-===================
+Example Gallery
+===============
 
-A collection of examples demonstrating memeplotlib's features.
-Each example shows the code and its rendered output.
+These examples are for people who already use matplotlib and want to see a
+feature's code next to its result. The explanations are short. If you are new to
+memeplotlib or matplotlib, start with the :doc:`lessons </lessons/index>`
+instead.

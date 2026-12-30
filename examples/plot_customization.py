@@ -3,6 +3,9 @@ Text Customization
 ==================
 
 Control font, color, outline, and case style for meme text.
+
+For anyone who can already make a meme and wants to change how the captions
+look.
 """
 
 # %%

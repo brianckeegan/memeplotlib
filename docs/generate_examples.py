@@ -32,7 +32,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
 import memeplotlib as memes  # noqa: E402
-from memeplotlib._rendering import render_meme, render_memify  # noqa: E402
+from memeplotlib._rendering import render_meme  # noqa: E402
 from memeplotlib._template import Template, _resolve_template  # noqa: E402
 
 OUTPUT_DIR = Path(__file__).resolve().parent / "_static" / "examples"
@@ -59,62 +59,20 @@ def _save(fig: plt.Figure, name: str, dpi: int = 150) -> None:
 
 
 # --------------------------------------------------------------------------- #
-#  README images
+#  Home page and README image
 # --------------------------------------------------------------------------- #
 
 
-def generate_readme_images() -> None:
-    print("README images")
+def generate_first_meme_image() -> None:
+    """Run the first example in docs/index.rst and the README.
 
-    # Quick Start – buzz
-    tmpl = _get_template("buzz")
-    fig, _ = render_meme(tmpl, ["memes", "memes everywhere"])
-    _save(fig, "readme_buzz_basic")
+    The README also shows ``ug_own_picture`` and ``ug_chart_top``, by full web
+    address. Keep all three file names, or PyPI pages lose their pictures.
+    """
+    print("Home page and README image")
 
-    # Functional API – drake
-    tmpl = _get_template("drake")
-    fig, _ = render_meme(
-        tmpl,
-        ["writing tests", "shipping to prod"],
-        font="impact",
-        color="yellow",
-    )
-    _save(fig, "readme_drake_functional")
-
-    # OO API – buzz chained
-    tmpl = _get_template("buzz")
-    fig, _ = render_meme(tmpl, ["python", "python everywhere"])
-    _save(fig, "readme_buzz_oo_chained")
-
-    # Global Configuration
-    tmpl = _get_template("buzz")
-    fig, _ = render_meme(
-        tmpl,
-        ["custom defaults", "applied everywhere"],
-        font="comic",
-        color="yellow",
-        style="none",
-    )
-    _save(fig, "readme_config")
-
-    # Memify existing plot
-    fig, ax = plt.subplots()
-    ax.plot([1, 2, 3], [1, 4, 9])
-    render_memify(fig, ["stonks"])
-    _save(fig, "readme_memify_stonks")
-
-
-# --------------------------------------------------------------------------- #
-#  Home page images
-# --------------------------------------------------------------------------- #
-
-
-def generate_home_page_images() -> None:
-    print("Home page images")
-
-    tmpl = _get_template("buzz")
-    fig, _ = render_meme(tmpl, ["memes", "memes everywhere"])
-    _save(fig, "tutorial_first_meme")
+    fig, _ = memes.meme("buzz", "homework", "homework everywhere")
+    _save(fig, "first_meme")
 
 
 # --------------------------------------------------------------------------- #
@@ -259,8 +217,7 @@ def main() -> None:
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     print(f"Writing images to {OUTPUT_DIR}\n")
 
-    generate_readme_images()
-    generate_home_page_images()
+    generate_first_meme_image()
     generate_user_guide_images()
     generate_advanced_images()
 

@@ -3,6 +3,8 @@ Rendering onto Existing Axes
 =============================
 
 Render memes side-by-side using matplotlib's subplot system.
+
+For matplotlib users who want a meme inside a larger figure.
 """
 
 # %%
