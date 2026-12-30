@@ -189,4 +189,5 @@ fig, ax = memes.meme(
 # Next
 # ----
 #
-# The next lesson, "Use your own photo", puts captions on a picture of your own.
+# The next lesson puts captions on a picture of your own:
+# `Caption your own photo <https://brianckeegan.github.io/memeplotlib/lessons/plot_3_your_photo.html>`_

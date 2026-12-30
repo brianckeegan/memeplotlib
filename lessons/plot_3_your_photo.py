@@ -203,5 +203,5 @@ fig, ax = memes.meme(
 # Next
 # ----
 #
-# The next lesson, "Caption your own chart", puts captions on a chart that you draw
-# with Python.
+# The next lesson puts captions on a chart that you draw with Python:
+# `Add a caption to your own chart <https://brianckeegan.github.io/memeplotlib/lessons/plot_4_your_chart.html>`_

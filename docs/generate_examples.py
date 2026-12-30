@@ -27,7 +27,6 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
-from matplotlib import cbook  # noqa: E402
 
 # Ensure the local source tree is importable
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
@@ -155,11 +154,9 @@ def generate_user_guide_images() -> None:
     )
     _save(fig, "ug_outline_size")
 
-    # Use your own picture: the U.S. Navy portrait of Grace Hopper (public
-    # domain) that comes with matplotlib stands in for "my_photo.jpg".
-    with cbook.get_sample_data("grace_hopper.jpg") as photo:
-        my_photo = photo.name
-    fig, _ = memes.meme(my_photo, "first day of class", "already read chapter one")
+    # Use your own picture: the sample photo of the photo lesson (CC0)
+    my_photo = Path(__file__).resolve().parent.parent / "lessons" / "my_photo.jpg"
+    fig, _ = memes.meme(str(my_photo), "did you say", "exam tomorrow")
     _save(fig, "ug_own_picture")
 
     # Caption a chart

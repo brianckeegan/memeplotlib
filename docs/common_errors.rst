@@ -500,4 +500,4 @@ Pass ``fig`` instead of ``ax``:
 
    fig, ax = plt.subplots()
    ax.bar(["Mon", "Tue", "Wed"], [2, 3, 7])
-   memes.memify(fig, "coffee this week")
+   fig = memes.memify(fig, "coffee this week")

@@ -2,7 +2,8 @@ User Guide
 ==========
 
 Use this guide to look up how to do one thing. Each section is short, and you
-can read them in any order. If you get an error message, see
+can read them in any order. If you are new to memeplotlib, start with the first
+lesson, :doc:`lessons/plot_1_first_meme`. If you get an error message, see
 :doc:`common_errors`.
 
 .. contents:: On this page
@@ -70,7 +71,9 @@ supplies them. In the address of each picture, the ID comes right after
 ``/images/``. The page is not written for classrooms, and a few of the jokes are
 for adults.
 
-For more ways to search, see :doc:`advanced/templates`.
+If Python says that a template was not found, see
+:ref:`err-template-not-found`. For more ways to search, see
+:doc:`advanced/templates`.
 
 Write the captions
 ------------------
@@ -86,7 +89,8 @@ prints ``3``, the number for ``db``:
    print(memes.TemplateRegistry().get("db").lines_count)
 
 If you are not sure which caption goes where, make a test meme with the
-captions ``"1"``, ``"2"`` and ``"3"``.
+captions ``"1"``, ``"2"`` and ``"3"``. The lesson
+:doc:`lessons/plot_2_templates` shows how.
 
 Skip a caption
 ~~~~~~~~~~~~~~
@@ -180,7 +184,7 @@ different way, and the font can change too.
 
 Most fonts must be installed on your computer. If memeplotlib cannot find the
 one you asked for, it shows a warning and uses its own font, Anton. The meme is
-still made.
+still made. See :ref:`err-font-not-found`.
 
 Use your own picture
 --------------------
@@ -190,15 +194,13 @@ the same folder as your notebook or script first:
 
 .. code-block:: python
 
-   fig, ax = memes.meme("my_photo.jpg", "first day of class",
-                        "already read chapter one")
+   fig, ax = memes.meme("my_photo.jpg", "did you say", "exam tomorrow")
 
 .. image:: _static/examples/ug_own_picture.png
-   :alt: Portrait of computer scientist Grace Hopper in Navy uniform with the captions "first day of class" and "already read chapter one"
+   :alt: A tabby cat stares to one side with wide eyes. The captions say "did you say" and "exam tomorrow"
    :width: 300px
 
-Here, ``my_photo.jpg`` is a portrait of the computer scientist Grace Hopper.
-Use the full name of your own file, including the ending, such as ``.jpg`` or
+Here, ``my_photo.jpg`` is a photo of a cat named Chelsea. Use the full name of your own file, including the ending, such as ``.jpg`` or
 ``.png``.
 
 If the picture is on a website, write its address instead, starting with
@@ -206,6 +208,9 @@ If the picture is on a website, write its address instead, starting with
 
 Your own picture takes two captions, one at the top and one at the bottom. To
 use more, see :doc:`advanced/templates`.
+
+The lesson :doc:`lessons/plot_3_your_photo` goes through this step by step. If
+Python cannot find your picture, see :ref:`err-photo-not-found`.
 
 .. _memifying-existing-figures:
 
@@ -258,6 +263,8 @@ that begins ``findfont: Failed to find font weight bold``. It is harmless.
 
 If your chart was made with ``plt.bar()`` or with pandas, you may not have a
 ``fig``. Write ``fig = plt.gcf()`` in the same cell, after the chart, to get it.
+
+The lesson :doc:`lessons/plot_4_your_chart` goes through this step by step.
 
 .. _rendering-onto-existing-axes:
 
@@ -371,7 +378,8 @@ Add ``savefig=`` with a file name:
 
 **Where the file goes.** It is saved in the folder your notebook is in. For a
 script, it is the folder you ran the script from. A file that already has the
-same name is replaced without asking.
+same name is replaced without asking. If Python says there is no such file or
+directory, see :ref:`err-save-folder`.
 
 **File types.** The ending of the name decides the type. ``.png`` suits almost
 everything. You can also use ``.jpg``, or ``.pdf`` for printing.

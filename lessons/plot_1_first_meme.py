@@ -244,4 +244,5 @@ fig, ax = memes.meme(
 # ----
 #
 # You used three templates in this lesson. The next lesson shows how to search for
-# others, and how to find out where each caption goes.
+# others, and how to find out where each caption goes:
+# `Find a template and fill in every caption <https://brianckeegan.github.io/memeplotlib/lessons/plot_2_templates.html>`_
