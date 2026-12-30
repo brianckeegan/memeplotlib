@@ -29,6 +29,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import requests
 from matplotlib import patheffects
+from matplotlib.backends.backend_agg import RendererAgg
 from matplotlib.cbook import normalize_kwargs
 from matplotlib.colors import to_hex
 from matplotlib.text import Text
@@ -118,7 +119,11 @@ def _auto_fontsize(
 
 
 def _get_renderer(fig: Figure | SubFigure) -> RendererBase:
-    """Get a renderer from a figure, handling API differences across versions.
+    """Get a renderer for measuring text on a figure.
+
+    A closed figure may have no canvas that can render: matplotlib 3.11 gives
+    it a plain ``FigureCanvasBase``. Notebooks close each figure when its cell
+    ends, so this is common. A separate Agg renderer measures text there.
 
     Parameters
     ----------
@@ -131,18 +136,15 @@ def _get_renderer(fig: Figure | SubFigure) -> RendererBase:
     matplotlib.backend_bases.RendererBase
         The figure's renderer.
     """
-    canvas = fig.canvas
-    get_renderer = getattr(canvas, "get_renderer", None)
+    get_renderer = getattr(fig.canvas, "get_renderer", None)
     if get_renderer is not None:
         try:
             return cast("RendererBase", get_renderer())
         except (RuntimeError, AttributeError):
             pass
-    # Fallback: draw to create renderer
-    canvas.draw()
-    # mypy: get_renderer is documented on Agg/PDF/SVG canvases but not on
-    # FigureCanvasBase; rely on duck typing here.
-    return cast("RendererBase", canvas.get_renderer())  # type: ignore[attr-defined]
+    root = fig.canvas.figure
+    # RendererAgg has no type annotations in matplotlib.
+    return RendererAgg(root.bbox.width, root.bbox.height, root.dpi)  # type: ignore[no-untyped-call]
 
 
 def _fit_text_to_box(

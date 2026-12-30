@@ -8,6 +8,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import pytest
 from matplotlib import patheffects
+from matplotlib.backend_bases import FigureCanvasBase
 
 from memeplotlib._rendering import (
     _auto_fontsize,
@@ -198,6 +199,29 @@ class TestRenderMemify:
         fig, ax = plt.subplots()
         with pytest.raises(ValueError, match="Invalid position"):
             render_memify(fig, ["text"], position="diagonal")
+
+    @pytest.mark.parametrize("close", [plt.close, FigureCanvasBase])
+    def test_closed_figure_matches_open_figure(self, close):
+        """Notebooks close a figure when its cell ends; caption it in the next.
+
+        matplotlib 3.11 leaves a closed figure with a plain canvas that can't
+        render. ``FigureCanvasBase(fig)`` attaches one on any version.
+        """
+        sizes = []
+        for prepare in (lambda fig: None, close):
+            fig, ax = plt.subplots()
+            ax.bar(["Mon", "Tue"], [1, 7])
+            prepare(fig)
+            render_memify(fig, ["a caption that has to shrink to fit"], fontsize=90)
+            sizes.append(fig.axes[-1].texts[0].get_fontsize())
+        assert sizes[0] == sizes[1] < 90
+
+    def test_subfigure_of_closed_figure(self, sample_template):
+        fig = plt.figure()
+        ax = fig.subfigures(1, 2)[0].subplots()
+        FigureCanvasBase(fig)
+        render_meme(sample_template, ["top"], ax=ax, backend="matplotlib")
+        assert len(ax.texts) == 1
 
 
 class TestAnimatedMemegenResponses:

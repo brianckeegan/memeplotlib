@@ -30,6 +30,9 @@ experience with matplotlib (#131).
 
 ### Fixed
 
+- `memify` and the matplotlib backend no longer crash on a closed figure with
+  matplotlib 3.11 (`'FigureCanvasBase' object has no attribute 'get_renderer'`).
+  In a notebook, that was any chart drawn in an earlier cell.
 - Examples in the docs that crashed, showed nothing or put captions on the wrong
   part of a template (#132).
 

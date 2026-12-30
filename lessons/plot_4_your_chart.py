@@ -84,9 +84,10 @@ fig = memes.memify(fig, "I can stop anytime")
 # - **Begin the line with** ``fig =``. If you write only ``memes.memify(...)`` as
 #   the last line of a cell, the notebook shows the chart twice.
 # - **Draw the chart and add the caption in the same cell.** A notebook closes
-#   each picture when its cell ends. If you add the caption in a later cell, you
-#   may get an error or see no picture. ``plt.show()`` closes the picture too, so
-#   if your own code has that line, remove it.
+#   each picture when its cell ends, and it does not show that picture again by
+#   itself. If you add the caption in a later cell, write ``fig`` on a line of its
+#   own at the end of that cell to see the result. ``plt.show()`` closes the
+#   picture too, so if your own code has that line, remove it.
 #
 # matplotlib may print this message once or twice when you add captions:
 #
@@ -274,9 +275,12 @@ fig = memes.memify(
 #
 # - ``'Axes' object has no attribute 'add_axes'``: ``memify()`` was given ``ax``.
 #   Give it ``fig`` instead.
-# - ``'FigureCanvasBase' object has no attribute 'get_renderer'``: the picture was
-#   already closed. Draw the chart and add the caption in the same cell, and
-#   remove ``plt.show()``.
+# - ``'FigureCanvasBase' object has no attribute 'get_renderer'``: your memeplotlib
+#   is version 1.0.0, which cannot add a caption to a picture from an earlier
+#   cell. Install a newer version with ``%pip install --upgrade memeplotlib`` and
+#   restart the notebook.
+# - **No picture appears:** the chart was drawn in an earlier cell. Write ``fig``
+#   on a line of its own at the end of the cell.
 # - **The caption is on an empty picture:** ``plt.gcf()`` ran in a different cell
 #   from the chart. Put both in one cell.
 # - **The caption still covers part of the chart:** make the ``top`` number
