@@ -1,4 +1,10 @@
-"""Regenerate ``src/memeplotlib/_geometry.py`` from upstream memegen.
+"""Regenerate memeplotlib's snapshots of the upstream memegen catalog.
+
+Two files are written:
+
+- ``src/memeplotlib/_geometry.py``, the caption boxes of some templates.
+- ``tests/memegen_template_ids.txt``, every template ID, which
+  ``tests/test_docs_templates.py`` checks the documentation against.
 
 memegen's API does not expose caption box geometry, only the line count.
 The geometry lives in each template's ``templates/<id>/config.yml`` in the
@@ -29,6 +35,7 @@ from memeplotlib._template import TextPosition, _default_text_positions
 API = "https://api.memegen.link/templates/"
 RAW = "https://raw.githubusercontent.com/jacebrowning/memegen/main/templates/{id}/config.yml"
 OUT = Path(__file__).resolve().parent.parent / "src" / "memeplotlib" / "_geometry.py"
+IDS_OUT = Path(__file__).resolve().parent.parent / "tests" / "memegen_template_ids.txt"
 FIELDS = ("anchor_x", "anchor_y", "scale_x", "scale_y")
 
 HEADER = '''"""Caption box geometry for memegen templates (generated; do not edit).
@@ -93,6 +100,9 @@ def _render(pos: TextPosition) -> str:
 def main() -> int:
     catalog = requests.get(API, timeout=30).json()
     lines = {t["id"]: int(t.get("lines", 2)) for t in catalog}
+    IDS_OUT.write_text("".join(f"{template_id}\n" for template_id in sorted(lines)))
+    print(f"wrote {IDS_OUT.name}: {len(lines)} templates", file=sys.stderr)
+
     with ThreadPoolExecutor(max_workers=8) as pool:
         fetched = dict(pool.map(_fetch, sorted(lines)))
 

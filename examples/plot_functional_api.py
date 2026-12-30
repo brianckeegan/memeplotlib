@@ -4,6 +4,9 @@ Functional API
 
 Create memes using the :func:`~memeplotlib.meme` function with text styling
 options and figure access.
+
+For matplotlib users who want to keep working with the figure that
+:func:`~memeplotlib.meme` returns.
 """
 
 # %%
@@ -21,7 +24,6 @@ memes.meme(
     "shipping to prod",
     font="impact",
     color="yellow",
-    show=False,
 )
 
 # %%

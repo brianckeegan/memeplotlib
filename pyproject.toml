@@ -88,6 +88,7 @@ include = [
     "tests/**",
     "docs/**",
     "examples/**",
+    "lessons/**",
     "README.md",
     "LICENSE",
     "CHANGELOG.md",
@@ -98,6 +99,7 @@ exclude = [
     "docs/_build/**",
     "docs/_build_baseline/**",
     "docs/auto_examples/**",
+    "docs/lessons/**",
     "docs/_internal/**",
 ]
 
@@ -132,7 +134,7 @@ skip_covered = false
 [tool.ruff]
 target-version = "py311"
 line-length = 99
-extend-exclude = ["docs/_build", "docs/auto_examples", "docs/_internal"]
+extend-exclude = ["docs/_build", "docs/auto_examples", "docs/lessons", "docs/_internal"]
 
 [tool.ruff.lint]
 select = [
@@ -153,6 +155,7 @@ ignore = [
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["B011"]  # assert False in tests is fine
 "docs/conf.py" = ["E402"]  # late imports for path setup
+"lessons/**" = ["E402", "F811"]  # each lesson repeats its imports in "The complete code"
 
 [tool.black]
 target-version = ["py311", "py312", "py313", "py314", "py315"]

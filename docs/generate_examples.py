@@ -1,17 +1,13 @@
 #!/usr/bin/env python3
 """Generate static example images for the README and documentation.
 
-This script produces PNG images for every code example in the README,
-tutorial, user guide, and API reference.
+This script produces PNG images for the code examples in the README, home
+page, user guide, and advanced guides. The build draws the lesson images.
 
-Template images are resolved with a three-tier fallback:
-
-1. **memegen API** -- the canonical source (``api.memegen.link``).
-2. **GitHub raw** -- blank template images from the ``jacebrowning/memegen``
-   repository on ``raw.githubusercontent.com``.
-3. **Synthetic gradient** -- a coloured placeholder used only when neither
-   network source is reachable (e.g. ``expanding-brain``, which is not
-   stored in the memegen GitHub repo).
+It needs the memegen API (``api.memegen.link``) and stops with an error if a
+template ID does not exist or the API cannot be reached. The release workflow
+then commits nothing, so the published images stay as they were; run it again
+from the Actions tab once the cause is fixed.
 
 Usage
 -----
@@ -24,28 +20,20 @@ Images are written to ``docs/_static/examples/``.
 
 from __future__ import annotations
 
-import io
 import sys
-import urllib.request
 from pathlib import Path
 
 import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
-import numpy as np  # noqa: E402
-from PIL import Image  # noqa: E402
 
 # Ensure the local source tree is importable
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
-from memeplotlib._rendering import render_meme, render_memify  # noqa: E402
-from memeplotlib._template import (  # noqa: E402
-    DEFAULT_TEXT_POSITIONS,
-    Template,
-    TextPosition,
-    _resolve_template,
-)
+import memeplotlib as memes  # noqa: E402
+from memeplotlib._rendering import render_meme  # noqa: E402
+from memeplotlib._template import Template, _resolve_template  # noqa: E402
 
 OUTPUT_DIR = Path(__file__).resolve().parent / "_static" / "examples"
 
@@ -53,131 +41,14 @@ OUTPUT_DIR = Path(__file__).resolve().parent / "_static" / "examples"
 #  Template helpers
 # --------------------------------------------------------------------------- #
 
-# Blank template images hosted in the memegen GitHub repository.
-# Used as a fallback when api.memegen.link is unreachable.
-_GITHUB_RAW_URLS: dict[str, str] = {
-    "buzz": "https://raw.githubusercontent.com/jacebrowning/memegen/main/templates/buzz/default.jpg",
-    "doge": "https://raw.githubusercontent.com/jacebrowning/memegen/main/templates/doge/default.jpg",
-    "drake": "https://raw.githubusercontent.com/jacebrowning/memegen/main/templates/drake/default.png",
-    "distracted": "https://raw.githubusercontent.com/jacebrowning/memegen/main/templates/db/default.jpg",
-}
-
-# Text positions taken from memegen config.yml for templates that need
-# non-default layouts.  Templates not listed here use DEFAULT_TEXT_POSITIONS.
-_CUSTOM_POSITIONS: dict[str, list[TextPosition]] = {
-    "distracted": [
-        TextPosition(anchor_x=0.12, anchor_y=0.70, scale_x=0.325, scale_y=0.10),
-        TextPosition(anchor_x=0.55, anchor_y=0.45, scale_x=0.175, scale_y=0.10),
-        TextPosition(anchor_x=0.74, anchor_y=0.66, scale_x=0.200, scale_y=0.10),
-    ],
-}
-
-# Templates with more than two text positions (used for gradient fallback).
-_MULTI_LINE_TEMPLATES: dict[str, int] = {
-    "distracted": 3,
-    "expanding-brain": 4,
-}
-
-# Palette used for synthetic gradient backgrounds as a last resort.
-_COLORS: dict[str, tuple[tuple[int, ...], tuple[int, ...]]] = {
-    "buzz": ((50, 80, 180), (100, 160, 220)),
-    "doge": ((200, 170, 80), (240, 210, 130)),
-    "drake": ((120, 60, 40), (200, 140, 100)),
-    "distracted": ((60, 130, 80), (140, 200, 140)),
-    "expanding-brain": ((80, 60, 120), (160, 130, 200)),
-    "default": ((70, 70, 90), (140, 140, 160)),
-}
-
-
-def _gradient(h: int, w: int, top: tuple[int, ...], bot: tuple[int, ...]) -> np.ndarray:
-    """Return an RGBA gradient image transitioning from *top* to *bot*."""
-    img = np.zeros((h, w, 4), dtype=np.uint8)
-    for y in range(h):
-        t = y / max(h - 1, 1)
-        for c in range(3):
-            img[y, :, c] = int(top[c] * (1 - t) + bot[c] * t)
-    img[:, :, 3] = 255
-    return img
-
-
-def _download_from_github(template_id: str) -> Template | None:
-    """Download a blank template image from the memegen GitHub repo."""
-    url = _GITHUB_RAW_URLS.get(template_id)
-    if url is None:
-        return None
-
-    try:
-        with urllib.request.urlopen(url, timeout=30) as resp:
-            data = resp.read()
-    except Exception:
-        return None
-
-    img = Image.open(io.BytesIO(data)).convert("RGBA")
-    img_array = np.array(img)
-
-    positions = _CUSTOM_POSITIONS.get(template_id, list(DEFAULT_TEXT_POSITIONS))
-
-    tmpl = Template(
-        id=template_id,
-        name=template_id.replace("-", " ").title(),
-        image_url=url,
-        text_positions=positions,
-    )
-    tmpl._image_array = img_array
-    return tmpl
-
-
-def _make_synthetic(template_id: str) -> Template:
-    """Build a synthetic gradient template as a last resort."""
-    lines_count = _MULTI_LINE_TEMPLATES.get(template_id, 2)
-    colors = _COLORS.get(template_id, _COLORS["default"])
-    bg = _gradient(600, 800, *colors)
-
-    if template_id in _CUSTOM_POSITIONS:
-        positions = _CUSTOM_POSITIONS[template_id]
-    elif lines_count <= 2:
-        positions = list(DEFAULT_TEXT_POSITIONS)
-    else:
-        slot = 1.0 / lines_count
-        positions = [
-            TextPosition(anchor_x=0.0, anchor_y=i * slot, scale_x=1.0, scale_y=slot)
-            for i in range(lines_count)
-        ]
-
-    tmpl = Template(
-        id=template_id,
-        name=template_id.replace("-", " ").title(),
-        image_url="synthetic",
-        text_positions=positions,
-    )
-    tmpl._image_array = bg
-    return tmpl
-
 
 def _get_template(template_id: str) -> Template:
-    """Resolve a template image with a three-tier fallback.
+    """Fetch a memegen template, or fail.
 
-    1. memegen API  (real template + API-provided positions)
-    2. GitHub raw    (real image  + positions from config.yml)
-    3. Synthetic gradient (coloured placeholder)
+    There is no substitute image on purpose: a placeholder would hide an
+    example that does not work for readers either.
     """
-    # --- tier 1: memegen API ---
-    try:
-        tmpl = _resolve_template(template_id)
-        tmpl.get_image()
-        return tmpl
-    except Exception:
-        pass
-
-    # --- tier 2: GitHub raw content ---
-    tmpl = _download_from_github(template_id)
-    if tmpl is not None:
-        print(f"    (fetched {template_id!r} from GitHub)")
-        return tmpl
-
-    # --- tier 3: synthetic gradient ---
-    print(f"    (using synthetic gradient for {template_id!r})")
-    return _make_synthetic(template_id)
+    return _resolve_template(template_id)
 
 
 def _save(fig: plt.Figure, name: str, dpi: int = 150) -> None:
@@ -188,113 +59,20 @@ def _save(fig: plt.Figure, name: str, dpi: int = 150) -> None:
 
 
 # --------------------------------------------------------------------------- #
-#  README images
+#  Home page and README image
 # --------------------------------------------------------------------------- #
 
 
-def generate_readme_images() -> None:
-    print("README images")
+def generate_first_meme_image() -> None:
+    """Run the first example in docs/index.rst and the README.
 
-    # Quick Start – buzz
-    tmpl = _get_template("buzz")
-    fig, _ = render_meme(tmpl, ["memes", "memes everywhere"])
-    _save(fig, "readme_buzz_basic")
+    The README also shows ``ug_own_picture`` and ``ug_chart_top``, by full web
+    address. Keep all three file names, or PyPI pages lose their pictures.
+    """
+    print("Home page and README image")
 
-    # Quick Start – doge
-    tmpl = _get_template("doge")
-    fig, _ = render_meme(tmpl, ["such code", "very bug"])
-    _save(fig, "readme_doge_savefig")
-
-    # Functional API – drake
-    tmpl = _get_template("drake")
-    fig, _ = render_meme(
-        tmpl,
-        ["writing tests", "shipping to prod"],
-        font="impact",
-        color="yellow",
-    )
-    _save(fig, "readme_drake_functional")
-
-    # Functional API – distracted
-    tmpl = _get_template("distracted")
-    fig, _ = render_meme(
-        tmpl,
-        ["my project", "new framework", "me"],
-    )
-    _save(fig, "readme_distracted_functional")
-
-    # OO API – drake step-by-step
-    tmpl = _get_template("drake")
-    fig, _ = render_meme(tmpl, ["reading docs", "guessing until it works"])
-    _save(fig, "readme_drake_oo")
-
-    # OO API – buzz chained
-    tmpl = _get_template("buzz")
-    fig, _ = render_meme(tmpl, ["python", "python everywhere"])
-    _save(fig, "readme_buzz_oo_chained")
-
-    # Global Configuration
-    tmpl = _get_template("buzz")
-    fig, _ = render_meme(
-        tmpl,
-        ["custom defaults", "applied everywhere"],
-        font="comic",
-        color="yellow",
-        style="none",
-    )
-    _save(fig, "readme_config")
-
-    # Memify existing plot
-    fig, ax = plt.subplots()
-    ax.plot([1, 2, 3], [1, 4, 9])
-    render_memify(fig, ["stonks"])
-    _save(fig, "readme_memify_stonks")
-
-
-# --------------------------------------------------------------------------- #
-#  Tutorial images
-# --------------------------------------------------------------------------- #
-
-
-def generate_tutorial_images() -> None:
-    print("Tutorial images")
-
-    # Your First Meme
-    tmpl = _get_template("buzz")
-    fig, _ = render_meme(tmpl, ["memes", "memes everywhere"])
-    _save(fig, "tutorial_first_meme")
-
-    # Saving to a File
-    tmpl = _get_template("doge")
-    fig, _ = render_meme(tmpl, ["such code", "very bug"])
-    _save(fig, "tutorial_save_to_file")
-
-    # Customizing Text
-    tmpl = _get_template("drake")
-    fig, _ = render_meme(
-        tmpl,
-        ["writing tests", "shipping to prod"],
-        font="impact",
-        color="yellow",
-        style="upper",
-    )
-    _save(fig, "tutorial_custom_text")
-
-    # Controlling Outline
-    tmpl = _get_template("buzz")
-    fig, _ = render_meme(
-        tmpl,
-        ["white on black", "the classic"],
-        color="white",
-        outline_color="black",
-        outline_width=3.0,
-    )
-    _save(fig, "tutorial_outline")
-
-    # Getting the Figure Back
-    tmpl = _get_template("buzz")
-    fig, _ = render_meme(tmpl, ["memes", "memes everywhere"])
-    _save(fig, "tutorial_figure_back")
+    fig, _ = memes.meme("buzz", "homework", "homework everywhere")
+    _save(fig, "first_meme")
 
 
 # --------------------------------------------------------------------------- #
@@ -303,106 +81,131 @@ def generate_tutorial_images() -> None:
 
 
 def generate_user_guide_images() -> None:
+    """Run the examples in docs/user_guide.rst. Keep the code there and here the same."""
     print("User guide images")
 
-    # Functional API – distracted
-    tmpl = _get_template("distracted")
-    fig, _ = render_meme(tmpl, ["my project", "new framework", "me"])
-    _save(fig, "ug_functional_distracted")
+    # Choose a template
+    fig, _ = memes.meme("db", "a new hobby", "me", "my homework")
+    _save(fig, "ug_template")
 
-    # Functional API – drake styled
-    tmpl = _get_template("drake")
-    fig, _ = render_meme(
-        tmpl,
-        ["writing tests", "shipping to prod"],
-        font="impact",
+    # Write the captions
+    fig, _ = memes.meme("fine", "", "exam week")
+    _save(fig, "ug_skip_caption")
+
+    fig, _ = memes.meme(
+        "fry", "Not sure if the class is easy", "Or if I missed something", style="none"
+    )
+    _save(fig, "ug_own_capitals")
+
+    # Change the font, color, outline and size
+    captions = ["thought it was due today", "it is due next week"]
+    fig, _ = memes.meme("success", *captions, color="yellow", font="comic")
+    _save(fig, "ug_color_font")
+
+    fig, _ = memes.meme(
+        "success",
+        *captions,
         color="yellow",
         outline_color="blue",
-        outline_width=3.0,
-        style="none",
+        outline_width=4,
+        fontsize=40,
     )
-    _save(fig, "ug_functional_drake_styled")
+    _save(fig, "ug_outline_size")
 
-    # OO API – doge chained
+    # Use your own picture: the sample photo of the photo lesson (CC0)
+    my_photo = Path(__file__).resolve().parent.parent / "lessons" / "my_photo.jpg"
+    fig, _ = memes.meme(str(my_photo), "did you say", "exam tomorrow")
+    _save(fig, "ug_own_picture")
+
+    # Caption a chart
+    days = ["Mon", "Tue", "Wed", "Thu", "Fri"]
+    cups = [1, 2, 2, 4, 7]
+
+    fig, ax = plt.subplots()
+    ax.bar(days, cups)
+    ax.set_title("Cups of coffee this week")
+    fig.subplots_adjust(top=0.75)
+    memes.memify(fig, "exam week")
+    _save(fig, "ug_chart_top")
+
+    fig, ax = plt.subplots()
+    ax.bar(days, cups)
+    ax.set_title("Cups of coffee this week")
+    fig.subplots_adjust(bottom=0.25)
+    memes.memify(fig, "exam week", position="bottom")
+    _save(fig, "ug_chart_bottom")
+
+    # Put several memes side by side
+    fig, (left, right) = plt.subplots(1, 2, figsize=(12, 5))
+    memes.meme("buzz", "homework", "homework everywhere", ax=left)
+    memes.meme("doge", "such study", "very tired", ax=right)
+    fig.tight_layout()
+    _save(fig, "ug_side_by_side")
+
+    # Use the same style for every meme
+    with memes.rc_context({"color": "yellow"}):
+        fig, _ = memes.meme("morpheus", "what if I told you", "the answer is in the syllabus")
+    _save(fig, "ug_same_style")
+
+    # Build a meme one step at a time
+    my_meme = memes.Meme("buzz")
+    my_meme.top("homework")
+    my_meme.line(1, "homework everywhere", color="yellow")
+    fig, _ = my_meme.render()
+    _save(fig, "ug_step_by_step")
+
+    # Save and share
+    fig, _ = memes.meme("doge", "such study", "very tired")
+    _save(fig, "ug_saved")
+
+    # Write a good description
+    fig, _ = memes.meme("grumpycat", "surprise group project", "no")
+    _save(fig, "ug_alt_text")
+
+
+# --------------------------------------------------------------------------- #
+#  Advanced guide images
+# --------------------------------------------------------------------------- #
+
+
+def generate_advanced_images() -> None:
+    print("Advanced guide images")
+
+    # meme_class.rst: doge chained
     tmpl = _get_template("doge")
     fig, _ = render_meme(tmpl, ["such code", "very bug"])
     _save(fig, "ug_oo_doge")
 
-    # OO API – buzz step-by-step
+    # meme_class.rst: buzz step-by-step
     tmpl = _get_template("buzz")
     fig, _ = render_meme(tmpl, ["memes", "memes everywhere"])
     _save(fig, "ug_oo_buzz")
 
-    # OO API – expanding brain
-    tmpl = _get_template("expanding-brain")
+    # meme_class.rst: galaxy brain
+    tmpl = _get_template("gb")
     fig, _ = render_meme(
         tmpl,
         ["using print()", "using logging", "using a debugger", "reading the source"],
     )
     _save(fig, "ug_oo_expanding_brain")
 
-    # OO API – buzz constructor shorthand
+    # meme_class.rst: buzz constructor shorthand
     tmpl = _get_template("buzz")
     fig, _ = render_meme(tmpl, ["memes", "memes everywhere"])
     _save(fig, "ug_oo_buzz_constructor")
 
-    # Memify – basic
-    fig, ax = plt.subplots()
-    ax.plot([1, 2, 3], [1, 4, 9])
-    ax.set_title("Quadratic growth")
-    render_memify(fig, ["stonks"])
-    _save(fig, "ug_memify_basic")
-
-    # Memify – bottom
-    fig, ax = plt.subplots()
-    ax.bar(["A", "B", "C"], [3, 7, 5])
-    render_memify(fig, ["not stonks"], position="bottom")
-    _save(fig, "ug_memify_bottom")
-
-    # Global Configuration
+    # configuration.rst
     tmpl = _get_template("buzz")
     fig, _ = render_meme(
         tmpl,
         ["custom defaults", "applied everywhere"],
-        font="comic",
+        font="DejaVu Sans",
         color="yellow",
+        outline_color="blue",
+        outline_width=3.0,
         style="none",
     )
     _save(fig, "ug_config")
-
-    # Rendering onto existing axes
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(16, 6))
-    tmpl_buzz = _get_template("buzz")
-    render_meme(tmpl_buzz, ["memes", "memes everywhere"], ax=ax1)
-    tmpl_doge = _get_template("doge")
-    render_meme(tmpl_doge, ["such code", "very bug"], ax=ax2)
-    fig.subplots_adjust(wspace=0.05)
-    _save(fig, "ug_subplots")
-
-
-# --------------------------------------------------------------------------- #
-#  API reference images
-# --------------------------------------------------------------------------- #
-
-
-def generate_api_images() -> None:
-    print("API reference images")
-
-    # meme() example
-    tmpl = _get_template("buzz")
-    fig, _ = render_meme(tmpl, ["memes", "memes everywhere"])
-    _save(fig, "api_meme_example")
-
-    # memify() example
-    fig, ax = plt.subplots()
-    ax.plot([1, 2, 3], [1, 4, 9])
-    render_memify(fig, ["stonks"])
-    _save(fig, "api_memify_example")
-
-    # Meme class example
-    tmpl = _get_template("doge")
-    fig, _ = render_meme(tmpl, ["such code", "very bug"])
-    _save(fig, "api_meme_class_example")
 
 
 # --------------------------------------------------------------------------- #
@@ -414,10 +217,9 @@ def main() -> None:
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     print(f"Writing images to {OUTPUT_DIR}\n")
 
-    generate_readme_images()
-    generate_tutorial_images()
+    generate_first_meme_image()
     generate_user_guide_images()
-    generate_api_images()
+    generate_advanced_images()
 
     print("\nDone.")
 

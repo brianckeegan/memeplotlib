@@ -5,195 +5,125 @@
 [![Python versions](https://img.shields.io/pypi/pyversions/memeplotlib.svg)](https://pypi.org/project/memeplotlib/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-![memeplotlib logotype](/docs/_static/logo.png)
+<!-- PyPI shows this file too, and it can't follow relative links. Give every link and image its full address. -->
 
-Memes with Python's matplotlib. Create image-macro memes by either letting the [memegen](https://github.com/jacebrowning/memegen) API render them server-side (the default) or falling back to a local Pillow renderer when the API can't express what you want — custom local images, explicit per-line font sizes, custom outlines, or per-line position overrides.
+<img width="500" alt="memeplotlib logo" src="https://raw.githubusercontent.com/brianckeegan/memeplotlib/main/docs/_static/logo.png">
 
-## Installation
+memeplotlib puts your words on a picture to make a meme, with a few lines of
+Python. The picture can be a well-known template, your own photo, or a chart
+you made with [matplotlib](https://matplotlib.org/).
+
+## Install
+
+You need Python 3.11 or later. Use pip:
 
 ```bash
 pip install memeplotlib
-# or
+```
+
+Or use conda:
+
+```bash
 conda install -c brianckeegan -c conda-forge memeplotlib
 ```
 
-For the [Model Context Protocol](https://modelcontextprotocol.io) server (use
-memes from Claude Desktop / Claude Code / any MCP client):
-
-```bash
-pip install "memeplotlib[mcp]"
-```
-
-## Quick start
+## Make your first meme
 
 ```python
 import memeplotlib as memes
 
-fig, ax = memes.meme("buzz", "memes", "memes everywhere")
-fig.savefig("buzz.png")
+fig, ax = memes.meme(
+    "buzz",
+    "homework",
+    "homework everywhere",
+    savefig="my_meme.png",
+)
 ```
 
-![Buzz Lightyear meme: top text "memes", bottom text "memes everywhere"](docs/_static/examples/readme_buzz_basic.png)
+<img width="400" alt="Buzz Lightyear stands beside a worried Woody and points into the distance. The captions say 'homework' and 'homework everywhere'." src="https://raw.githubusercontent.com/brianckeegan/memeplotlib/main/docs/_static/examples/first_meme.png">
 
-The function returns `(Figure, Axes)` — same convention as `seaborn`,
-`pandas.plot`, and other matplotlib extensions. It does not call
-`plt.show()` implicitly. Pass `show=True` if you want auto-display.
+`"buzz"` is the name of the template. The two captions come after it, and
+`savefig` saves the meme as a picture file.
 
-## Features
+**New here?
+[Start with lesson 1](https://brianckeegan.github.io/memeplotlib/lessons/plot_1_first_meme.html).**
+It explains each step. You need a few weeks of Python, and no experience with
+matplotlib.
 
-**Memegen IDs, file paths, or URLs as templates:**
+## Use your own photo
+
+Write the name of a picture file in place of the template. This example uses a
+photo of a cat, saved in the same folder as the code:
 
 ```python
-memes.meme("drake", "writing tests", "shipping to prod", color="yellow")
-memes.meme("/path/to/image.jpg", "top text", "bottom text")
-memes.meme("https://example.com/image.png", "from a URL")
+import memeplotlib as memes
+
+fig, ax = memes.meme(
+    "my_photo.jpg",
+    "did you say",
+    "exam tomorrow",
+    savefig="cat_meme.png",
+)
 ```
 
-![Drake meme in yellow text: top "writing tests", bottom "shipping to prod"](docs/_static/examples/readme_drake_functional.png)
+<img width="400" alt="A tabby cat stares to one side with wide eyes. The captions say 'did you say' and 'exam tomorrow'." src="https://raw.githubusercontent.com/brianckeegan/memeplotlib/main/docs/_static/examples/ug_own_picture.png">
 
-**Object-oriented `Meme` builder, chainable:**
+## Caption your own chart
 
-```python
-from memeplotlib import Meme
-
-Meme("buzz").top("python").bottom("python everywhere").save("buzz.png")
-```
-
-![Buzz Lightyear meme: top "python", bottom "python everywhere"](docs/_static/examples/readme_buzz_oo_chained.png)
-
-**Memify existing matplotlib figures:**
+Make a chart, leave room above it, and add a caption with `memify`:
 
 ```python
 import matplotlib.pyplot as plt
+import memeplotlib as memes
 
 fig, ax = plt.subplots()
-ax.plot([1, 2, 3], [1, 4, 9])
-memes.memify(fig, "stonks")
+ax.bar(["Mon", "Tue", "Wed", "Thu", "Fri"], [1, 2, 2, 4, 7])
+ax.set_title("Cups of coffee this week")
+fig.subplots_adjust(top=0.75)
+fig = memes.memify(fig, "exam week", savefig="my_chart.png")
 ```
 
-![Line chart with the meme caption "STONKS" across the top](docs/_static/examples/readme_memify_stonks.png)
+<img width="400" alt="Bar chart titled 'Cups of coffee this week', rising from 1 on Monday to 7 on Friday, with the caption 'exam week' above the title." src="https://raw.githubusercontent.com/brianckeegan/memeplotlib/main/docs/_static/examples/ug_chart_top.png">
 
-**RcParams-style scoped configuration:**
+## Learn more
 
-```python
-with memes.rc_context({"font": "comic", "color": "yellow"}):
-    memes.meme("buzz", "scoped style", "no leakage")
-# defaults are auto-restored here
+- [Lessons](https://brianckeegan.github.io/memeplotlib/lessons/index.html):
+  four short tutorials that you can also download as notebooks.
+- [User guide](https://brianckeegan.github.io/memeplotlib/user_guide.html):
+  how to change the font, color or size, and more.
+- [Fixing common errors](https://brianckeegan.github.io/memeplotlib/common_errors.html):
+  what each message means and what to do.
+- [Advanced guides](https://brianckeegan.github.io/memeplotlib/advanced/index.html):
+  rendering backends, every setting, caching, alt text and the `Meme` class.
+- [API reference](https://brianckeegan.github.io/memeplotlib/api.html):
+  every function and class.
 
-# Or set globally:
-memes.config["fontsize"] = 96
-```
+## Command line and MCP server
 
-![Buzz Lightyear meme in yellow Comic Sans: top "custom defaults", bottom "applied everywhere"](docs/_static/examples/readme_config.png)
-
-**Forward `**kwargs` to `Axes.text`:**
-
-```python
-memes.meme("buzz", "rotated", rotation=15, alpha=0.8)
-```
-
-**Alt text for screen readers:** every render gets a description built from
-the template and captions, embedded in saved PNG/SVG/PDF files:
-
-```python
-fig, ax = memes.meme("buzz", "memes", "memes everywhere", savefig="buzz.png")
-memes.get_alt_text(fig)
-# 'Meme using the "Buzz Lightyear" template. Top text: "memes". Bottom text: "memes everywhere".'
-memes.meme("buzz", "memes", alt_text="Buzz Lightyear pointing at memes everywhere")
-```
-
-## Backends
-
-`memeplotlib` ships three rendering backends. The default `"auto"` policy
-picks the best fit; pass `backend="..."` to override.
-
-| Backend       | What it does                                                                                       | Honours                                                              |
-| ------------- | -------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| `memegen`     | Builds a memegen rendering URL and `imshow`s the response. No client-side text drawing.            | `font`, `color`, `style`, `template_style`, `width`, `height`, `layout`, `background`, `overlays`, `extension` (`png`/`jpg`/`gif`/`webp`) |
-| `pillow`      | Downloads the blank, draws captions client-side with `PIL.ImageDraw`. Used for custom local images and any feature memegen can't express. | All caption styling including per-line `fontsize`, custom `outline_color` / `outline_width`, and per-line overrides via `Meme.line(...)`. |
-| `matplotlib`  | Legacy: draws captions with `Axes.text` + `patheffects.Stroke`. Kept for backwards compatibility.  | All caption styling **plus** `**kwargs` forwarded to `Axes.text` (e.g. `rotation`, `alpha`).                       |
-
-`backend="auto"` selects:
-
-- **`memegen`** — when the template comes from the memegen catalogue and the
-  caller didn't pass `fontsize`, a non-default `outline_color` /
-  `outline_width`, `**text_kwargs`, or per-line overrides.
-- **`matplotlib`** — when `**text_kwargs` (e.g. `rotation`, `alpha`) are
-  passed, since only `Axes.text` can apply them.
-- **`pillow`** — for custom local images / arbitrary URLs, or when any of
-  the other client-only features above were requested.
-
-```python
-# Default: memegen renders this server-side.
-memes.meme("buzz", "memes", "memes everywhere", template_style="default",
-           font="impact", width=600)
-
-# Pillow fallback — explicit fontsize forces it.
-memes.meme("/path/to/photo.jpg", "top", "bottom", fontsize=48,
-           outline_color="red", outline_width=4)
-
-# Per-line overrides force the Pillow backend.
-from memeplotlib import Meme
-Meme("buzz").top("hi").line(1, "world", fontsize=72, color="yellow").save("out.png")
-
-# Axes.text kwargs select the matplotlib path automatically:
-memes.meme("buzz", "rotated", rotation=15, alpha=0.8)
-```
-
-See [`docs/url_construction.rst`](docs/url_construction.rst) for the full
-memegen URL grammar — escape table, query parameters, font / style / overlay
-reference — adapted from [jacebrowning/memegen #993][issue-993].
-
-[issue-993]: https://github.com/jacebrowning/memegen/issues/993
-
-## Use from agents
+You can make a meme from a terminal, without writing Python:
 
 ```bash
-pip install "memeplotlib[mcp]"
-memeplotlib-mcp                                 # boot the MCP server (stdio)
-memeplotlib meme buzz "hello" "world" -o /tmp/hello.png  # CLI render
+memeplotlib meme buzz "homework" "homework everywhere" -o my_meme.png
 ```
 
-The MCP server exposes `meme`, `search_templates`, and `list_templates`
-tools. The CLI is useful even without MCP — agent harnesses can shell
-out, and CI scripts can render directly.
+AI assistants can make memes through the included
+[Model Context Protocol](https://modelcontextprotocol.io) (MCP) server. To
+install it, run `pip install "memeplotlib[mcp]"`.
+[Command Line and MCP](https://brianckeegan.github.io/memeplotlib/cli.html)
+covers both.
 
-## Documentation
+## Contributing
 
-Full docs including a tutorial, user guide, conventions reference, and API
-reference: [brianckeegan.github.io/memeplotlib](https://brianckeegan.github.io/memeplotlib/).
-
-Build locally:
-
-```bash
-pip install -e ".[docs]"
-sphinx-build -W docs docs/_build
-```
-
-## How it works
-
-1. Template metadata comes from the [memegen API](https://api.memegen.link) (`/templates/`, `/templates/<id>`); blank backgrounds and rendered memes alike are cached on disk.
-2. **Memegen backend** (default for memegen IDs): a fully-formed rendering URL (`/images/<id>/<line_1>/.../<line_n>.<ext>?style=...&font=...`) is built via `memeplotlib.build_memegen_url`. The composed image is fetched and displayed with `Axes.imshow`.
-3. **Pillow backend** (default for custom images, or when client-only features are requested): the blank is fetched once, then captions are drawn with `PIL.ImageDraw` using stroke-aware text rendering and a shrink-to-fit loop, and the composed RGBA array is `imshow`n.
-4. **Matplotlib backend** (legacy, opt-in): captions are drawn with `Axes.text` plus `patheffects.Stroke` for the classic outlined look.
-5. The bundled Anton font (Impact-like, SIL OFL licensed) is used as a fallback for systems where Impact isn't installed.
-
-## Related projects
-
-- [matplotlib](https://matplotlib.org/) — the rendering engine.
-- [memegen](https://github.com/jacebrowning/memegen) — the template registry
-  and blank-image source (api.memegen.link).
-- [seaborn](https://seaborn.pydata.org/) — the API conventions for
-  `ax=None`, `**kwargs` forwarding, and `(fig, ax)` returns are modeled on
-  seaborn.
-
-## Dependencies
-
-- `matplotlib >= 3.8`
-- `numpy`, `requests`, `Pillow`, `platformdirs`
-
-Requires Python 3.11+.
+Bug reports and ideas are welcome in the
+[issues](https://github.com/brianckeegan/memeplotlib/issues). To change the
+code or the docs, read
+[CONTRIBUTING.md](https://github.com/brianckeegan/memeplotlib/blob/main/CONTRIBUTING.md).
 
 ## License
 
-MIT. The bundled Anton font is licensed under the [SIL Open Font License v1.1](src/memeplotlib/fonts/OFL.txt).
+memeplotlib is released under the
+[MIT License](https://github.com/brianckeegan/memeplotlib/blob/main/LICENSE).
+It includes the Anton font, under the
+[SIL Open Font License 1.1](https://github.com/brianckeegan/memeplotlib/blob/main/src/memeplotlib/fonts/OFL.txt).
+The templates come from [memegen](https://github.com/jacebrowning/memegen), a
+free and open-source website.

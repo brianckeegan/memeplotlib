@@ -4,6 +4,35 @@ All notable changes to memeplotlib are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+The documentation is rewritten for students with a few weeks of Python and no
+experience with matplotlib (#131).
+
+### Added
+
+- Four lessons, which can also be downloaded as notebooks or scripts: make your
+  first meme, find templates, caption your own photo, and caption your own
+  chart (#134, #135, #136, #137).
+- A page on fixing common errors (#138).
+- Rules for writing beginner pages, and a lesson format that the docs build
+  checks (#133).
+
+### Changed
+
+- The user guide is a short, plain reference for one task at a time (#140).
+  Backends, configuration, caching, API keys, templates and the `Meme` class
+  moved to their own advanced guides (#139).
+- The docs home page and the README lead to the first lesson, and the README's
+  pictures and links also work on PyPI (#141).
+- The example gallery is for matplotlib users. "Quick Start" and "Memify
+  Existing Plots" are gone, because lessons replace them (#141).
+
+### Fixed
+
+- Examples in the docs that crashed, showed nothing or put captions on the wrong
+  part of a template (#132).
+
 ## [1.0.0] — 2026-12-25
 
 The first stable release: from here on, breaking changes bump the major

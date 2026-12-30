@@ -5,6 +5,8 @@ Global Configuration
 Set project-wide defaults via the :data:`~memeplotlib.config` mapping so
 every meme inherits the same look. The mapping behaves like
 :data:`matplotlib.rcParams` -- treat it as a validated key-value store.
+
+For anyone who wants every meme in a project to look the same.
 """
 
 # %%
@@ -17,9 +19,10 @@ every meme inherits the same look. The mapping behaves like
 
 import memeplotlib as memes
 
-memes.config["font"] = "comic"
+memes.config["font"] = "DejaVu Sans"  # comes with matplotlib
 memes.config["color"] = "yellow"
-memes.config["fontsize"] = 120
+memes.config["outline_color"] = "blue"
+memes.config["outline_width"] = 3.0
 memes.config["style"] = "none"
 
 memes.meme("buzz", "custom defaults", "applied everywhere")
