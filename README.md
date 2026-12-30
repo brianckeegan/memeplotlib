@@ -160,7 +160,7 @@ out, and CI scripts can render directly.
 
 ## Documentation
 
-Full docs including a tutorial, user guide, conventions reference, and API
+Full docs including beginner lessons, user guide, conventions reference, and API
 reference: [brianckeegan.github.io/memeplotlib](https://brianckeegan.github.io/memeplotlib/).
 
 Build locally:

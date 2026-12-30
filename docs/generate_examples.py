@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Generate static example images for the README and documentation.
 
-This script produces PNG images for the code examples in the README,
-tutorial, user guide and advanced guides.
+This script produces PNG images for the code examples in the README, home
+page, user guide, and advanced guides. The build draws the lesson images.
 
 It needs the memegen API (``api.memegen.link``) and stops with an error if a
 template ID does not exist or the API cannot be reached. The release workflow
@@ -106,49 +106,16 @@ def generate_readme_images() -> None:
 
 
 # --------------------------------------------------------------------------- #
-#  Tutorial images
+#  Home page images
 # --------------------------------------------------------------------------- #
 
 
-def generate_tutorial_images() -> None:
-    print("Tutorial images")
+def generate_home_page_images() -> None:
+    print("Home page images")
 
-    # Your First Meme
     tmpl = _get_template("buzz")
     fig, _ = render_meme(tmpl, ["memes", "memes everywhere"])
     _save(fig, "tutorial_first_meme")
-
-    # Saving to a File
-    tmpl = _get_template("doge")
-    fig, _ = render_meme(tmpl, ["such code", "very bug"])
-    _save(fig, "tutorial_save_to_file")
-
-    # Customizing Text
-    tmpl = _get_template("drake")
-    fig, _ = render_meme(
-        tmpl,
-        ["writing tests", "shipping to prod"],
-        font="impact",
-        color="yellow",
-        style="upper",
-    )
-    _save(fig, "tutorial_custom_text")
-
-    # Controlling Outline
-    tmpl = _get_template("buzz")
-    fig, _ = render_meme(
-        tmpl,
-        ["white on black", "the classic"],
-        color="white",
-        outline_color="black",
-        outline_width=3.0,
-    )
-    _save(fig, "tutorial_outline")
-
-    # Getting the Figure Back
-    tmpl = _get_template("buzz")
-    fig, _ = render_meme(tmpl, ["memes", "memes everywhere"])
-    _save(fig, "tutorial_figure_back")
 
 
 # --------------------------------------------------------------------------- #
@@ -296,7 +263,7 @@ def main() -> None:
     print(f"Writing images to {OUTPUT_DIR}\n")
 
     generate_readme_images()
-    generate_tutorial_images()
+    generate_home_page_images()
     generate_user_guide_images()
     generate_advanced_images()
 
