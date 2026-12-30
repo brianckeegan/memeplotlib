@@ -34,7 +34,22 @@ DEFAULT_RETRY_BACKOFF = 0.5
 DEFAULT_BACKEND = "auto"
 DEFAULT_EXTENSION = "png"
 
-IMAGE_EXTENSIONS = {".png", ".jpg", ".jpeg", ".gif", ".bmp", ".tiff", ".webp"}
+# A template name with one of these endings is a file, not a memegen ID. Pillow
+# can't open HEIC, but its error is clearer than "template not found".
+IMAGE_EXTENSIONS = {
+    ".avif",
+    ".bmp",
+    ".gif",
+    ".heic",
+    ".heif",
+    ".jfif",
+    ".jpeg",
+    ".jpg",
+    ".png",
+    ".tif",
+    ".tiff",
+    ".webp",
+}
 
 _VALID_STYLES = {"upper", "lower", "none"}
 _VALID_BACKENDS = {"auto", "memegen", "pillow", "matplotlib"}
@@ -182,7 +197,7 @@ class MemeplotlibConfig(MutableMapping[str, Any]):
 
     Notes
     -----
-    Only the keys defined in :data:`MemeplotlibConfig.VALID_KEYS` are
+    Only the keys in ``MemeplotlibConfig.VALID_KEYS`` are
     accepted. The set of keys is fixed at class definition time.
 
     Examples

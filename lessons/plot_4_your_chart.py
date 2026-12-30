@@ -278,8 +278,7 @@ fig = memes.memify(
 #   attribute 'add_axes'`` instead.
 # - ``'FigureCanvasBase' object has no attribute 'get_renderer'``: your memeplotlib
 #   is version 1.0.0, which cannot add a caption to a picture from an earlier
-#   cell. Install a newer version with ``%pip install --upgrade memeplotlib`` and
-#   restart the notebook.
+#   cell. Draw the chart and add the caption in the same cell.
 # - **No picture appears:** the chart was drawn in an earlier cell. Write ``fig``
 #   on a line of its own at the end of the cell.
 # - **The caption is on an empty picture:** ``plt.gcf()`` ran in a different cell
@@ -288,7 +287,7 @@ fig = memes.memify(
 #   smaller, or the ``bottom`` number larger. If your code calls
 #   ``plt.tight_layout()``, put ``fig.subplots_adjust()`` after it.
 #
-# `Fixing common errors <https://brianckeegan.github.io/memeplotlib/common_errors.html>`_
+# `Fixing Common Errors <https://brianckeegan.github.io/memeplotlib/common_errors.html>`_
 # explains the first message in more detail, under the heading *memify needs the
 # figure*. If your script shows nothing, look there for *The script runs but shows
 # no picture*.

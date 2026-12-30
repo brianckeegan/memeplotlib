@@ -87,10 +87,10 @@ def _build_parser() -> argparse.ArgumentParser:
             help="Output format requested from memegen (default: png).",
         )
         sp.add_argument(
-            "--width", type=int, default=None, help="Output width in pixels (memegen)."
+            "--width", type=int, default=None, help="Width in pixels to request from memegen."
         )
         sp.add_argument(
-            "--height", type=int, default=None, help="Output height in pixels (memegen)."
+            "--height", type=int, default=None, help="Height in pixels to request from memegen."
         )
         sp.add_argument("--layout", default=None, help="Memegen layout (e.g. 'top').")
         sp.add_argument(

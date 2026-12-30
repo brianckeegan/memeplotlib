@@ -31,7 +31,7 @@ def fake_png_bytes():
 
 @pytest.fixture
 def buzz_metadata_response():
-    """Register a memegen catalogue + per-template metadata mock."""
+    """Register a memegen catalog + per-template metadata mock."""
     responses.add(responses.GET, f"{API_BASE}/templates/", json=[])
     responses.add(
         responses.GET,

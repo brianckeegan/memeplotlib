@@ -187,8 +187,21 @@ def test_nothing_appears_until_asked(memegen, monkeypatch):
     assert Path("my_meme.png").exists()
 
 
+def test_chart_from_an_earlier_cell_keeps_its_caption():
+    fig, _ = plt.subplots()
+    plt.close(fig)  # as a notebook does at the end of each cell
+
+    assert DOCUMENTED["err-nothing-in-notebook"] == []
+    assert memes.memify(fig, "coffee this week") is fig
+    assert plt.get_fignums() == []
+
+
 def test_every_entry_is_checked():
-    checked = {label for label, _ in CASES} | {"err-no-internet", "err-nothing-appears"}
+    checked = {label for label, _ in CASES} | {
+        "err-no-internet",
+        "err-nothing-appears",
+        "err-nothing-in-notebook",
+    }
 
     assert set(DOCUMENTED) == checked | NOT_TRIGGERED
     assert all(DOCUMENTED[label] for label in NOT_TRIGGERED)

@@ -16,6 +16,12 @@ In a script, the last line may begin with a longer name, such as
 A *warning* is milder than an error. Python prints it and keeps going, so you
 still get your meme, but it may not look the way you expected.
 
+The examples on this page expect this line at the top of your code:
+
+.. code-block:: python
+
+   import memeplotlib as memes
+
 In the messages below, ``...`` stands for text that differs from one computer
 to the next, or that is too long to show here.
 
@@ -101,7 +107,7 @@ One of your own files is probably named ``memeplotlib.py``. When you write
 real library.
 
 Give your file another name, such as ``my_meme.py``. If you are using a
-notebook, restart it afterwards, because it remembers the file it imported. In
+notebook, restart it afterward, because it remembers the file it imported. In
 Jupyter, choose *Restart* in the *Kernel* menu.
 
 .. _err-no-internet:
@@ -153,6 +159,26 @@ To save the meme as a picture file, add ``savefig=`` and a file name:
 
 This does not print anything either. Look for ``my_meme.png`` in the folder
 where you ran the script.
+
+.. _err-nothing-in-notebook:
+
+A chart from an earlier cell does not appear
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+There is no message here either. A notebook shows a chart once, under the cell
+that draws it. If you add the caption in a later cell, the notebook does not
+show the chart again by itself.
+
+Write the name of the figure on a line of its own at the end of the later cell:
+
+.. code-block:: python
+
+   fig = memes.memify(fig, "coffee this week")
+   fig
+
+If the picture appears but the chart is missing, the figure probably came from
+``plt.gcf()``. That starts a new, empty figure when the chart is in an earlier
+cell. Put ``plt.gcf()`` in the same cell as the chart.
 
 Templates and photos
 --------------------
@@ -243,16 +269,17 @@ shown in the entry above, prints them in full.
 
 .. _err-photo-heic:
 
-Template 'my_photo.HEIC' not found
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-You may see either of these:
+Cannot identify image file
+~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 .. code-block:: text
 
-   TemplateNotFoundError: Template 'my_photo.HEIC' not found. Search with memeplotlib.TemplateRegistry().search('my_photo.HEIC') or `memeplotlib search my_photo.HEIC`.
    UnidentifiedImageError: cannot identify image file ...
 
+memeplotlib 1.0.0 may say ``Template 'my_photo.HEIC' not found`` instead.
+
+The file is not a picture that memeplotlib can read. Most often it is a HEIC
+photo.
 HEIC is a photo format that many phones use. memeplotlib cannot read it.
 Changing the ending of the file name to ``.jpg`` does not help, because the
 photo inside the file is still HEIC.
@@ -520,11 +547,12 @@ Your memeplotlib is version 1.0.0. That version cannot add a caption to a chart
 that you drew in an earlier notebook cell, or to one you have already shown
 with ``plt.show()``.
 
-Install a newer version, then restart the notebook:
+Draw the chart and add the caption in the same cell, before any
+``plt.show()``.
+
+Newer versions do not have this problem. To check for one, run this in a cell
+and then restart the notebook:
 
 .. code-block:: none
 
    %pip install --upgrade memeplotlib
-
-You can also draw the chart and add the caption in the same cell, before any
-``plt.show()``.

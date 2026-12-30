@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from memeplotlib._template import Template, _resolve_template
+from memeplotlib._template import Template, TemplateNotFoundError, _resolve_template
 
 
 def test_resolve_template_treats_http_url_as_url_not_path():
@@ -62,3 +62,19 @@ def test_guessed_boxes_match_the_line_count(lines):
     data = {"id": "not-in-the-geometry-table", "lines": lines}
     template = Template._from_api_data(data, "https://api.memegen.link")
     assert len(template.text_positions) == lines
+
+
+@pytest.mark.parametrize("name", ["scan.tif", "photo.AVIF", "photo.HEIC"])
+def test_image_file_names_are_not_taken_for_ids(name):
+    with pytest.raises(FileNotFoundError, match="Template image file not found"):
+        _resolve_template(name)
+
+
+@pytest.mark.parametrize("template_id", ["", ".", ".."])
+def test_ids_that_lead_to_other_pages_are_not_found(template_id):
+    with pytest.raises(TemplateNotFoundError):
+        Template.from_memegen(template_id)
+
+
+def test_template_objects_pass_through(sample_template):
+    assert _resolve_template(sample_template) is sample_template

@@ -25,18 +25,20 @@ if TYPE_CHECKING:
     from matplotlib.axes import Axes
     from matplotlib.figure import Figure
 
+    from memeplotlib._template import Template
+
 
 _cache = default_cache()
 
 
 # Sentinel used to detect whether the caller explicitly supplied a value.
 # We need this because `None` is also a legal user-supplied default for
-# several knobs and the default-from-config behaviour was already in place.
+# several knobs and the default-from-config behavior was already in place.
 _UNSET: Any = object()
 
 
 def meme(
-    template: str | Path,
+    template: str | Path | Template,
     *lines: str,
     font: Any = _UNSET,
     color: Any = _UNSET,
@@ -63,7 +65,7 @@ def meme(
     """Create a meme from a template with text lines.
 
     The default ``backend="auto"`` selects the memegen rendering API for
-    memegen-catalogue templates, and falls back to a Pillow client-side
+    memegen-catalog templates, and falls back to a Pillow client-side
     renderer for custom local images or whenever the user supplies a
     feature memegen can't express (explicit ``fontsize`` or a custom
     outline). Extra ``Axes.text`` kwargs select the matplotlib renderer,
@@ -71,8 +73,9 @@ def meme(
 
     Parameters
     ----------
-    template : str or Path
-        Template identifier -- memegen ID, file path, or URL.
+    template : str, Path, or Template
+        Template identifier -- memegen ID, file path, or URL -- or a
+        :class:`Template` instance.
     *lines : str
         Text lines for each text position (top, bottom, etc.).
     font : str, optional
@@ -83,14 +86,13 @@ def meme(
         ``"white,red"`` sets one color per line; when no color is chosen,
         memegen templates keep their own caption colors.
     outline_color : str, optional
-        Text outline color. Passing a non-default value under
-        ``backend="auto"`` forces the Pillow backend, since memegen renders
-        a hard-coded black stroke.
+        Text outline color. Passing one forces the Pillow backend under
+        ``backend="auto"``, since memegen renders a hard-coded black stroke.
     outline_width : float, optional
         Outline stroke width. Under Pillow the stroke scales with the
         fitted font size (each unit adds 1/24 of it, so the default 2.0
-        matches memegen's size / 12). Passing a non-default value under
-        ``backend="auto"`` forces the Pillow backend.
+        matches memegen's size / 12). Passing one forces the Pillow backend
+        under ``backend="auto"``.
     fontsize : float, optional
         Explicit font size. Forces the Pillow backend under
         ``backend="auto"`` (memegen always auto-fits). Units depend on the
@@ -112,9 +114,11 @@ def meme(
         responses are shown as their last frame (where every timed caption
         is visible); the figure cannot hold the animation.
     width, height : int, optional
-        Output dimensions in pixels. memegen backend only.
+        Size in pixels of the picture to request from memegen; use
+        ``figsize`` and ``dpi`` to set the size of a saved file. memegen
+        backend only.
     layout : str, optional
-        memegen layout (e.g. ``"top"``). memegen backend only.
+        Alternate memegen layout (e.g. ``"top"``). memegen backend only.
     background : str, optional
         Image URL to use **instead of** the template image. memegen only
         supports this on its ``custom`` template, so the render uses that
@@ -122,7 +126,7 @@ def meme(
     overlays : sequence of OverlaySpec, optional
         Ad-hoc overlay image placements. memegen backend only.
     template_style : str, optional
-        memegen template-specific style (e.g. ``"maga"`` for ``"ds"``).
+        Template-specific memegen style (e.g. ``"maga"`` for ``"ds"``).
         memegen backend only.
     alt_text : str, optional
         Text alternative describing the meme for screen-reader users. If
@@ -142,7 +146,7 @@ def meme(
     ax : Axes or None, optional
         Existing matplotlib Axes to render onto.
     **text_kwargs
-        Additional keyword arguments forwarded to :meth:`Axes.text`. Only
+        Additional keyword arguments forwarded to :meth:`matplotlib.axes.Axes.text`. Only
         the ``"matplotlib"`` backend applies them, so passing any under
         ``backend="auto"`` selects it; an explicit ``"memegen"`` or
         ``"pillow"`` backend ignores them with a ``UserWarning``.
@@ -160,6 +164,8 @@ def meme(
         If *template* looks like a memegen ID but memegen doesn't know it.
     FileNotFoundError
         If *template* looks like a file path but the file doesn't exist.
+    TypeError
+        If a caption is not text.
     ValueError
         If ``backend``, ``style``, or ``extension`` is not a valid choice.
     requests.HTTPError
@@ -184,9 +190,10 @@ def meme(
 
     # Resolve sentinels: detect whether the caller passed each knob, then
     # collapse to the effective value (config default if not).
-    user_outline_color = outline_color is not _UNSET
-    user_outline_width = outline_width is not _UNSET
-    user_fontsize = fontsize is not _UNSET
+    # None means "the default" too, as it does on Meme.
+    user_outline_color = outline_color is not _UNSET and outline_color is not None
+    user_outline_width = outline_width is not _UNSET and outline_width is not None
+    user_fontsize = fontsize is not _UNSET and fontsize is not None
 
     eff_font = font if font is not _UNSET else None
     eff_color = color if color is not _UNSET else None
@@ -195,7 +202,7 @@ def meme(
     eff_fontsize = fontsize if user_fontsize else None
     eff_style = style if style is not _UNSET else None
 
-    # Force the pillow path when memegen can't honour the request:
+    # Force the pillow path when memegen can't honor the request:
     # explicit fontsize or non-default outline. (Extra Axes.text kwargs are
     # routed to the matplotlib backend by the dispatcher instead.)
     force_pillow = bool(user_fontsize or user_outline_color or user_outline_width)
@@ -231,7 +238,8 @@ def meme(
     set_alt_text(ax_out, alt_text)
 
     if savefig is not None:
-        save_figure(fig, savefig, alt_text, dpi=dpi if dpi is not None else config["dpi"])
+        # The file shows the whole figure, which may hold other memes.
+        save_figure(fig, savefig, get_alt_text(fig), dpi=dpi if dpi is not None else config["dpi"])
 
     if show:
         plt.show()
@@ -298,13 +306,20 @@ def memify(
     savefig : str, Path, or None, optional
         Path to save the result to.
     **text_kwargs
-        Additional keyword arguments forwarded to :meth:`Axes.text` for each
+        Additional keyword arguments forwarded to :meth:`matplotlib.axes.Axes.text` for each
         rendered caption.
 
     Returns
     -------
     matplotlib.figure.Figure
         The modified Figure.
+
+    Raises
+    ------
+    TypeError
+        If *fig* is an Axes, or a caption is not text.
+    ValueError
+        If ``position``, ``style``, or a color is not a valid choice.
 
     Examples
     --------

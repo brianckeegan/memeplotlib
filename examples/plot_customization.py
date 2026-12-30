@@ -12,7 +12,7 @@ look.
 # Font and Color
 # ---------------
 #
-# Use ``font``, ``color``, and ``style`` to customise the text appearance.
+# Use ``font``, ``color``, and ``style`` to customize the text appearance.
 
 import memeplotlib as memes
 

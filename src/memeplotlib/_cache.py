@@ -33,7 +33,13 @@ def decode_image(source: bytes | str | Path) -> np.ndarray:
     same one to every caller.
     """
     with Image.open(io.BytesIO(source) if isinstance(source, bytes) else source) as img:
-        arr = np.array(ImageOps.exif_transpose(img).convert("RGBA"))
+        # Pillow opens 16-bit grayscale as "I;16", or as "I" from a PNG in older
+        # versions, and would clip it to white instead of scaling it to 8 bits.
+        is_16_bit = img.mode.startswith("I;16") or (img.mode == "I" and img.format == "PNG")
+        upright = ImageOps.exif_transpose(img)
+        if is_16_bit:
+            upright = Image.fromarray((np.asarray(upright) // 257).astype(np.uint8))
+        arr = np.array(upright.convert("RGBA"))
     arr.setflags(write=False)
     return arr
 

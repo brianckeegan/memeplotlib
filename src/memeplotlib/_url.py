@@ -23,7 +23,7 @@ Query parameters cover:
   a black outline; there is no outline color parameter.
 - ``width`` / ``height`` — output dimensions in pixels
 - ``layout`` — alternate layout (e.g. ``"top"``)
-- ``background`` — custom background image URL (only honoured by memegen's
+- ``background`` — custom background image URL (only honored by memegen's
   ``custom`` template)
 """
 
@@ -159,7 +159,7 @@ def build_memegen_url(
     Parameters
     ----------
     template_id : str
-        memegen template identifier (e.g. ``"buzz"``, ``"drake"``).
+        Template identifier (e.g. ``"buzz"``, ``"drake"``).
     lines : sequence of str
         Caption lines in slot order. Empty strings become ``_`` to preserve
         the slot.
@@ -172,13 +172,14 @@ def build_memegen_url(
         Template-specific style (e.g. ``"maga"``). May also be an arbitrary
         image URL for ad-hoc overlays.
     font : str or None, optional
-        memegen font alias (see :data:`MEMEGEN_FONT_ALIASES`).
+        One of memegen's font names. The ``font=`` entry under "Query
+        parameters" in :doc:`/url_construction` lists them.
     color : str or None, optional
         Text colors, one per caption line, comma-separated (e.g.
         ``"white"`` or ``"white,red"``; HTML names or hex). memegen applies
         a single value to line 1 only; lines without a value keep the
-        template's color. (The ``meme()`` dispatcher repeats a single
-        ``color`` for every line before calling this.)
+        template's color (the ``meme()`` dispatcher repeats a single
+        ``color`` for every line before calling this).
     width : int or None, optional
         Output width in pixels.
     height : int or None, optional
@@ -186,14 +187,14 @@ def build_memegen_url(
     layout : str or None, optional
         Alternate layout (e.g. ``"top"``).
     background : str or None, optional
-        Custom background image URL. memegen only honours it when
+        Custom background image URL. memegen only honors it when
         *template_id* is ``"custom"``; a ``UserWarning`` is emitted
         otherwise.
     overlays : sequence of OverlaySpec or None, optional
         Ad-hoc overlay placements.
     watermark : str or None, optional
         ``"none"`` asks memegen to omit its "Memegen.link" watermark. It is
-        honoured only for requests carrying an API key with image access
+        honored only for requests carrying an API key with image access
         (``config["api_key"]``).
 
     Returns

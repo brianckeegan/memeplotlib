@@ -120,3 +120,20 @@ def test_memify_given_axes_says_so():
     _, ax = plt.subplots()
     with pytest.raises(TypeError, match="Pass fig, not ax"):
         memify(ax, "hello")
+
+
+def test_none_means_the_default(buzz, used_backend):
+    meme(buzz, "hi", fontsize=None, outline_color=None, outline_width=None)
+    assert used_backend == ["memegen"]
+
+
+def test_background_has_two_captions(buzz, used_backend):
+    buzz.lines_count = 4
+    with pytest.warns(UserWarning, match="custom background has 2 .* ignoring extra text: 'c'"):
+        meme(buzz, "a", "b", "c", background="https://example.com/bg.png")
+
+
+def test_pillow_warns_about_characters_the_font_lacks(sample_image_file):
+    with pytest.warns(UserWarning, match="'Anton' has no '你', '好'; a box") as record:
+        meme(sample_image_file, "hi 你好 你", font="Anton")
+    assert len(record) == 1

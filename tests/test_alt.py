@@ -154,3 +154,17 @@ class TestMemeClass:
         info = Image.open(tmp_path / "m.png").info
         assert info["Description"] == "mine"
         assert info["Author"] == "me"
+
+
+def test_saved_alt_text_covers_every_meme_in_the_figure(
+    sample_template, sample_image_file, tmp_path
+):
+    fig, axes = plt.subplots(1, 2)
+    meme(sample_image_file, "first", ax=axes[0])
+    meme(sample_image_file, "second", ax=axes[1], savefig=tmp_path / "a.png")
+    m = Meme(sample_template, "third")
+    m.render(ax=axes[1])
+    m.save(tmp_path / "b.png")
+    for name, words in [("a.png", ("first", "second")), ("b.png", ("first", "third"))]:
+        with Image.open(tmp_path / name) as img:
+            assert all(word in img.info["Description"] for word in words)

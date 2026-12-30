@@ -5,6 +5,7 @@ from __future__ import annotations
 import base64
 import io
 import json
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -391,3 +392,9 @@ def test_tool_schema_survives_error_handling():
 
     assert inspect.signature(_mcp.search_templates_tool).parameters.keys() == {"query"}
     assert "overwrite" in inspect.signature(_mcp.render_meme_tool).parameters
+
+
+def test_bottom_alone_stays_at_the_bottom(sample_image_file):
+    result = _mcp.render_meme_tool(template=sample_image_file, bottom="down here")
+    assert 'Bottom text: "down here".' in result.structured_content["alt_text"]
+    Path(result.structured_content["path"]).unlink()

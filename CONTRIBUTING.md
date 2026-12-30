@@ -25,7 +25,7 @@ Thanks for your interest in contributing to memeplotlib!
 - **Type hints**: Use type annotations on all public functions (PEP 604 union syntax `X | Y`).
 - **Docstrings**: NumPy-style docstrings on all public classes and functions.
 - **Imports**: Always include `from __future__ import annotations` at the top of each module.
-- **Linting**: We use [ruff](https://docs.astral.sh/ruff/) with a line length of 99. Run `ruff check .` before submitting.
+- **Linting**: We use [ruff](https://docs.astral.sh/ruff/) with a line length of 99. Run `ruff check .` before submitting. [black](https://black.readthedocs.io/) formats the code.
 - **Naming**: Private modules use a leading underscore (e.g., `_api.py`). Public API is re-exported from `__init__.py`.
 
 ## Running Tests
@@ -37,8 +37,8 @@ pytest
 # Run with coverage
 pytest --cov=memeplotlib
 
-# Skip slow (network) tests
-pytest -m "not slow"
+# Run the tests that use the live memegen service, which are skipped by default
+pytest -m "integration or slow"
 ```
 
 ## Building the Docs
@@ -58,11 +58,18 @@ beginner pages.
 1. Create a feature branch from `main`.
 2. Make your changes with clear, descriptive commits.
 3. Add or update tests for any new or changed functionality.
-4. Ensure `pytest` and `ruff check .` pass.
+4. Ensure these pass:
+   ```bash
+   pytest --mpl
+   ruff check .
+   black --check .
+   mypy --strict src/memeplotlib
+   ```
 5. Open a PR with a description of what changed and why.
 
 ## Adding New Templates
 
 memeplotlib discovers templates dynamically from the [memegen API](https://api.memegen.link).
-To add custom default text positions for a specific template, modify the
-`_from_api_data` method in `src/memeplotlib/_template.py`.
+The service doesn't say where each template's captions go, so
+`src/memeplotlib/_geometry.py` holds a copy of that data. Refresh it with
+`python scripts/update_template_geometry.py`; don't edit it by hand.

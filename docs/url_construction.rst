@@ -1,7 +1,7 @@
 Constructing memegen URLs
 ==========================
 
-When ``memeplotlib`` renders a memegen-catalogue meme it does so by
+When ``memeplotlib`` renders a memegen-catalog meme it does so by
 asking the upstream API to compose the image — same path-and-query
 grammar documented for ``api.memegen.link``. This page is the
 ``memeplotlib``-flavoured version of the unified guide proposed in
@@ -28,14 +28,15 @@ Escape table
 ------------
 
 Memegen uses a tilde-escape scheme for characters that are illegal or
-ambiguous in a URL path. ``memeplotlib`` ships
-:func:`memeplotlib._text.encode_text_for_url` which applies it.
+ambiguous in a URL path. :func:`~memeplotlib.build_memegen_url` applies it.
 
 ==========  =========
 Character   Encoding
 ==========  =========
 space       ``_``
 ``_``       ``__``
+``_`` +     ``__-``
+space
 ``-``       ``--``
 ``"``       ``''``
 ``?``       ``~q``
@@ -49,11 +50,15 @@ space       ``_``
 newline     ``~n``
 ==========  =========
 
+A URL can't hold two spaces in a row, so memeplotlib sends one.
+
 Empty caption slots become a single ``_`` rather than the empty string. A
 caption of just ``.`` or ``..`` gets a trailing ``_``, because HTTP clients
 resolve those path segments away.
 Emoji and HTML aliases (``:thumbsup:``, ``:fire:``) are passed through
-verbatim — memegen resolves them server-side.
+verbatim — memegen resolves them server-side. It only knows them in small
+letters, and the default style writes ``:FIRE:``, so pass
+``backend="memegen", style="none"``.
 
 Query parameters
 ----------------
@@ -67,7 +72,7 @@ string when at least one parameter is supplied.
                   once: memegen reads only the first ``style=`` value, and
                   it cannot mix a style name with overlay URLs.
 ``font=``         Memegen font ID or alias, mirroring upstream
-                  ``/fonts/`` (:data:`memeplotlib._url.MEMEGEN_FONT_ALIASES`):
+                  ``/fonts/``:
                   ``titilliumweb``/``thick``, ``titilliumweb-thin``/``thin``,
                   ``segoe``/``tiny``, ``kalam``/``comic``, ``impact``,
                   ``notosans``, ``hgminchob``/``jp``,
@@ -83,16 +88,19 @@ string when at least one parameter is supplied.
                   black. ``meme(color="yellow")`` repeats the color for
                   every line; when no color is chosen, nothing is sent and
                   each template keeps its own caption colors.
-``width=``        Output width in pixels.
-``height=``       Output height in pixels.
+``width=``        Width of memegen's picture, in pixels.
+``height=``       Height of memegen's picture, in pixels.
 ``layout=``       Alternate layout (e.g. ``top``).
-``background=``   Custom background URL. memegen honours it **only** on the
+``background=``   Custom background URL. memegen honors it **only** on the
                   ``custom`` template; :func:`~memeplotlib.meme` switches
                   to ``custom`` automatically when ``background`` is set.
                   Composes with ``style=<url>`` overlays.
 ``center=``       ``"x,y"`` overlay anchor (``[0, 1]`` floats). Applies to
                   the first overlay only.
 ``scale=``        Overlay scale factor. Applies to the first overlay only.
+``watermark=``    ``none`` leaves out the "Memegen.link" watermark. memegen
+                  allows it only with an API key, and memeplotlib sends it
+                  when one is set (see :doc:`advanced/api_key`).
 ================  ================================================================
 
 Output formats
@@ -124,7 +132,7 @@ A plain caption pair:
    )
    # → https://api.memegen.link/images/buzz/memes/memes_everywhere.png
 
-A template style plus dimensions plus a two-colour caption:
+A template style plus dimensions plus a two-color caption:
 
 .. code-block:: python
 
@@ -146,7 +154,7 @@ A custom-background ad-hoc overlay:
 .. code-block:: python
 
    build_memegen_url(
-       "custom",  # the only template that honours background=
+       "custom",  # the only template that honors background=
        ["this is fine"],
        api_base="https://api.memegen.link",
        background="https://example.com/bg.png",
@@ -166,7 +174,7 @@ Notes for automated clients
 - Memegen's guide now recommends that clients ``POST /images`` and use the
   canonical URL it returns; its escape table lives in the upstream README.
   ``memeplotlib`` still builds URLs locally via
-  :func:`~memeplotlib._text.encode_text_for_url`.
+  :func:`~memeplotlib.build_memegen_url`.
 - Behaviour when ``lines`` exceeds ``Template.lines_count``: extra path
   segments are ignored by memegen. ``memeplotlib`` does not pre-truncate;
   pass exactly the slots you intend.

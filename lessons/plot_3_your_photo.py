@@ -191,9 +191,10 @@ fig, ax = memes.meme(
 #   in Colab, ``my_photo.JPG`` and ``my_photo.jpg`` are two different files.
 # * **Template 'my_photo' not found** means that the ending of the file name is
 #   missing. Write ``my_photo.jpg``.
-# * **Template 'my_photo.HEIC' not found** means that the photo is in a format that
-#   memeplotlib can't read. Many iPhones use it. Open the photo in a photo app and
-#   export a copy as JPEG.
+# * **cannot identify image file** means that the photo is in a format that
+#   memeplotlib can't read, such as the HEIC format that many iPhones use. Open the
+#   photo in a photo app and export a copy as JPEG. Version 1.0.0 may say
+#   **Template 'my_photo.HEIC' not found** instead.
 # * **SyntaxError: (unicode error)** means that a Windows path is missing the ``r``
 #   in front of it.
 #
