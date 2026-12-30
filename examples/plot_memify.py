@@ -30,4 +30,5 @@ memes.memify(fig, "stonks")
 
 fig, ax = plt.subplots()
 ax.bar(["A", "B", "C"], [3, 7, 5])
+fig.subplots_adjust(bottom=0.25)  # leave room for the caption
 memes.memify(fig, "not stonks", position="bottom")

@@ -54,6 +54,23 @@ You can also pass initial text lines directly to the constructor:
    :alt: Buzz Lightyear meme: "memes" / "memes everywhere"
    :width: 400px
 
+Rendering onto existing axes
+----------------------------
+
+:meth:`~memeplotlib.Meme.render` accepts ``ax=``, as :func:`~memeplotlib.meme`
+does:
+
+.. code-block:: python
+
+   import matplotlib.pyplot as plt
+
+   fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(16, 6))
+   Meme("buzz", "memes", "memes everywhere").render(ax=ax1)
+
+memeplotlib leaves the figure's margins and layout alone when you pass
+``ax=``, so other plots in the figure are unaffected. The image is stretched to
+fill the axes.
+
 Styling a single line
 ---------------------
 
