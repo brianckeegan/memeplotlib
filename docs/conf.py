@@ -2,13 +2,14 @@
 
 from __future__ import annotations
 
-import json
 import os
 import sys
 
 # Make sure the source directory is importable for autodoc
 sys.path.insert(0, os.path.abspath("../src"))
 sys.path.insert(0, os.path.abspath("."))  # for lesson_tools
+
+import memeplotlib
 
 # -- Project information -----------------------------------------------------
 
@@ -17,29 +18,12 @@ copyright = "2025, Brian Keegan"
 author = "Brian Keegan"
 html_title = "memeplotlib"
 html_logo = "_static/logo.png"
-
-
-def _get_release() -> str:
-    """Resolve the docs release string from GitHub release metadata when available."""
-    event_path = os.environ.get("GITHUB_EVENT_PATH")
-    if event_path and os.path.exists(event_path):
-        with open(event_path, encoding="utf-8") as event_file:
-            event_payload = json.load(event_file)
-
-        release_tag = event_payload.get("release", {}).get("tag_name")
-        if release_tag:
-            return release_tag
-
-    return os.environ.get("GITHUB_REF_NAME", "0.2.0")
-
-
-release = _get_release()
+release = memeplotlib.__version__
 
 # -- General configuration ---------------------------------------------------
 
 extensions = [
     "sphinx.ext.autodoc",
-    "sphinx.ext.autosummary",
     "sphinx.ext.intersphinx",
     "sphinx.ext.viewcode",
     "numpydoc",
@@ -53,15 +37,13 @@ numpydoc_show_class_members = False
 numpydoc_class_members_toctree = False
 numpydoc_xref_param_type = True
 
-# Autodoc + autosummary settings
+# Autodoc settings
 autodoc_member_order = "bysource"
 autodoc_typehints = "none"  # numpydoc renders types from the docstring
 autodoc_default_options = {
     "members": True,
     "show-inheritance": True,
 }
-autosummary_generate = True
-autosummary_imported_members = False
 
 # -- Sphinx-Gallery configuration -------------------------------------------
 
@@ -80,7 +62,6 @@ sphinx_gallery_conf = {
     "gallery_dirs": ["lessons", "auto_examples"],
     "filename_pattern": r"/plot_",
     "within_subsection_order": "lesson_tools.GallerySortKey",
-    "matplotlib_animations": True,
     "image_scrapers": ("lesson_tools.scrape_figures",),
     "remove_config_comments": True,
     "plot_gallery": "True",
@@ -100,7 +81,6 @@ intersphinx_mapping = {
     "PIL": ("https://pillow.readthedocs.io/en/stable/", None),
 }
 
-templates_path = ["_templates"]
 exclude_patterns = ["_build", "_internal", "Thumbs.db", ".DS_Store"]
 
 # -- Options for HTML output -------------------------------------------------

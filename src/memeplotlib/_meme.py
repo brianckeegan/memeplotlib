@@ -331,6 +331,12 @@ class Meme:
 
         Generating the default resolves the template (which may require a
         network request for memegen IDs).
+
+        Returns
+        -------
+        str
+            The description that :meth:`render` attaches and :meth:`save`
+            embeds.
         """
         if self._alt_text is not None:
             return self._alt_text

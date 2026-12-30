@@ -155,8 +155,7 @@ sphinx-build -W docs docs/_build
 sphinx-build -D sphinx_gallery_conf.filename_pattern=plot_2 docs docs/_build
 
 # numpydoc validation (uses [tool.numpydoc_validation] from pyproject.toml)
-python -c "from numpydoc.validate import validate; \
-           [print(n, validate(n)['errors']) for n in [...]]"
+numpydoc lint src/memeplotlib/_api.py src/memeplotlib/_meme.py src/memeplotlib/_url.py
 
 # Build & inspect wheel
 python -m build && unzip -l dist/*.whl | grep -E "Anton|LICENSE"

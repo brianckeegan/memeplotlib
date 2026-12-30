@@ -22,7 +22,7 @@ KNOWN_IDS = frozenset(
 )
 
 # Build output and internal notes, not documentation sources.
-GENERATED = {"_build", "_build_baseline", "_internal", "auto_examples", "lessons"}
+GENERATED = {"_build", "_internal", "auto_examples", "lessons"}
 
 # Real memegen IDs that work with one function only: ``custom`` is not in the
 # catalog, so meme() can't look it up, but memegen renders URLs that use it.

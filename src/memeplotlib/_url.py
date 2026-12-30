@@ -1,4 +1,4 @@
-"""memegen API URL construction.
+"""Memegen API URL construction.
 
 Builds rendering URLs for the memegen API following the path/query rules
 described in the public docs and unified by jacebrowning/memegen #993.

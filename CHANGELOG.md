@@ -17,6 +17,8 @@ experience with matplotlib (#131).
 - A page on fixing common errors (#138).
 - Rules for writing beginner pages, and a lesson format that the docs build
   checks (#133).
+- `meme`, `Meme` and `Template.from_image` accept `pathlib.Path` objects, and
+  `meme` accepts a `Template`.
 
 ### Changed
 
@@ -36,7 +38,29 @@ experience with matplotlib (#131).
 - Clear errors for common mistakes: a list or a number as a caption, and the axes
   instead of the figure in `memify`. They are now `TypeError`s that say what to
   write, where they were `AttributeError`s from inside the library.
-- `meme`, `Meme` and `Template.from_image` accept `pathlib.Path` objects.
+- Dollar signs in captions are drawn as typed by `memify` and the matplotlib
+  backend. They were read as math, which garbled captions such as
+  `"$5 to $10"` or crashed. Pass `parse_math=True` for the old behavior.
+- `memify` captions stay in front of every chart in the figure, the chart stays
+  the current axes (so a later `plt.xlabel()` works), and a call that fails no
+  longer leaves an empty layer behind.
+- `Meme.show()` draws the meme again if its figure was closed, as notebooks do
+  after each cell. `Meme.save()` uses the `dpi` given to `render()`.
+- `Meme.line()` without styling clears the styling set for that line before.
+- The matplotlib backend lines up left- and right-aligned captions with their
+  text box.
+- Two spaces in a row no longer become an underscore on the memegen backend.
+- 16-bit grayscale images keep their shades instead of turning white.
+- Custom backgrounds warn when captions beyond the second are left out, and the
+  Pillow backend warns about characters its font lacks.
+- `.tif`, `.avif`, `.jfif`, `.heic` and `.heif` names are read as files, not as
+  template IDs.
+- `None` for `fontsize`, `outline_color` or `outline_width` means the default in
+  `meme`, as it already did in `Meme`.
+- A saved file's alt text describes every meme in the figure.
+- MCP server: `bottom` without `top` stays at the bottom.
+- The conda package includes the `memeplotlib` and `memeplotlib-mcp` commands on
+  Windows.
 - `memify` and the matplotlib backend no longer print `findfont: Failed to find
   font weight bold for Anton`.
 - Examples in the docs that crashed, showed nothing or put captions on the wrong

@@ -131,7 +131,7 @@ Every public function uses NumPy-format docstrings:
        """
 
 The docs use :mod:`numpydoc` (not ``napoleon``). Run
-``numpydoc validate`` to check.
+``numpydoc lint src/memeplotlib/_api.py`` (or another file) to check.
 
 Writing for beginners
 ----------------------
