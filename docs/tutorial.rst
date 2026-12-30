@@ -150,7 +150,8 @@ continue to modify the plot before saving or showing:
 Next Steps
 ----------
 
-- See the :doc:`user_guide` for the object-oriented API, memify workflow,
-  global configuration, and template discovery.
+- See the :doc:`user_guide` for the memify workflow, alt text, and subplots.
+- See the :doc:`advanced/index` for the ``Meme`` class, global configuration,
+  and template discovery.
 - See the :doc:`api` for the complete API reference.
 - Browse the :doc:`auto_examples/index` for runnable examples with output.
