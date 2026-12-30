@@ -10,13 +10,20 @@ behaves like :data:`matplotlib.rcParams` — a validated key-value store:
 
    import memeplotlib as memes
 
-   memes.config["font"] = "comic"
+   memes.config["font"] = "DejaVu Sans"  # comes with matplotlib
    memes.config["color"] = "yellow"
    memes.config["outline_color"] = "blue"
    memes.config["outline_width"] = 3.0
    memes.config["style"] = "none"
 
-For scoped overrides that auto-restore on block exit, use
+   memes.meme("buzz", "custom defaults", "applied everywhere")
+
+.. image:: ../_static/examples/ug_config.png
+   :alt: Buzz Lightyear meme in yellow, mixed-case text with a blue outline: "custom defaults" / "applied everywhere"
+   :width: 400px
+
+``memes.config.reset()`` restores every key to its default. For scoped
+overrides that auto-restore on block exit, use
 :func:`~memeplotlib.rc_context`:
 
 .. code-block:: python
@@ -24,10 +31,6 @@ For scoped overrides that auto-restore on block exit, use
    with memes.rc_context({"color": "yellow", "font": "comic"}):
        memes.meme("buzz", "scoped style")
    # config is back to its prior values here
-
-.. image:: ../_static/examples/ug_config.png
-   :alt: Buzz Lightyear meme in yellow, mixed-case text: "custom defaults" / "applied everywhere"
-   :width: 400px
 
 All configuration keys (setting an unknown key raises ``KeyError``; a
 wrongly typed value raises ``ValueError``):

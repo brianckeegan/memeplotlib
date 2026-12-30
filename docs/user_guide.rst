@@ -1,165 +1,460 @@
 User Guide
 ==========
 
-This guide covers memeplotlib's main features. Expert topics have their own
-:doc:`advanced guides <advanced/index>`. If you get an error message, see
+Use this guide to look up how to do one thing. Each section is short, and you
+can read them in any order. If you get an error message, see
 :doc:`common_errors`.
 
 .. contents:: On this page
    :local:
-   :depth: 2
+   :depth: 1
+   :backlinks: none
 
-Functional API
---------------
+.. _functional-api:
 
-The :func:`~memeplotlib.meme` function is the quickest way to create a meme.
-It returns a ``(Figure, Axes)`` tuple so you can continue to modify the plot:
-
-.. code-block:: python
-
-   import memeplotlib as memes
-
-   fig, ax = memes.meme("db", "new framework", "me", "my project")
-   fig.savefig("distracted.png", dpi=200)
-
-.. image:: _static/examples/ug_functional_distracted.png
-   :alt: Distracted Boyfriend meme: the boyfriend, "me", looks back at a woman in red, "new framework", while his girlfriend, "my project", glares at him
-   :width: 400px
-
-All text styling parameters are available as keyword arguments:
-
-.. code-block:: python
-
-   memes.meme("drake", "writing tests", "shipping to prod",
-              font="impact", color="yellow", outline_color="blue",
-              outline_width=3.0, style="none")
-
-.. image:: _static/examples/ug_functional_drake_styled.png
-   :alt: Drake meme in yellow, blue-outlined, mixed-case text: "writing tests" / "shipping to prod"
-   :width: 400px
-
-Object-Oriented API
---------------------
-
-The :class:`~memeplotlib.Meme` class builds a meme one step at a time. See
-:doc:`advanced/meme_class`.
-
-Memifying Existing Figures
----------------------------
-
-The :func:`~memeplotlib.memify` function overlays meme-style text on any
-existing matplotlib figure:
-
-.. code-block:: python
-
-   import matplotlib.pyplot as plt
-   import memeplotlib as memes
-
-   fig, ax = plt.subplots()
-   ax.plot([1, 2, 3], [1, 4, 9])
-   ax.set_title("Quadratic growth")
-   fig.subplots_adjust(top=0.75)  # leave room for the caption
-   memes.memify(fig, "stonks")
-
-.. image:: _static/examples/ug_memify_basic.png
-   :alt: Line chart titled "Quadratic growth" with the meme caption "STONKS" above the title
-   :width: 400px
-
-The ``position`` parameter controls text layout:
-
-- ``"top-bottom"`` (default) -- text at the top and bottom.
-- ``"top"`` -- text at the top only.
-- ``"bottom"`` -- text at the bottom only.
-- ``"center"`` -- text centered vertically.
-
-.. code-block:: python
-
-   fig, ax = plt.subplots()
-   ax.bar(["A", "B", "C"], [3, 7, 5])
-   memes.memify(fig, "not stonks", position="bottom")
-
-.. image:: _static/examples/ug_memify_bottom.png
-   :alt: Bar chart with "NOT STONKS" at the bottom
-   :width: 400px
-
-Accessibility: Alt Text
-------------------------
-
-A meme is text inside a picture, so screen-reader users need a text
-alternative. Every render records one, generated from the template name
-and the captions *as you typed them* (many screen readers spell out
-ALL-CAPS words letter by letter, so the upper-cased image text is not
-reused):
-
-.. code-block:: python
-
-   fig, ax = memes.meme("buzz", "memes", "memes everywhere")
-   memes.get_alt_text(fig)
-   # 'Meme using the "Buzz Lightyear" template. Top text: "memes".
-   #  Bottom text: "memes everywhere".'
-
-Pass ``alt_text=`` to :func:`~memeplotlib.meme`,
-:func:`~memeplotlib.memify`, or :class:`~memeplotlib.Meme` (or call
-:meth:`Meme.with_alt_text <memeplotlib.Meme.with_alt_text>`) to write your
-own. When memeplotlib saves the file (``savefig=`` or ``Meme.save``), the
-description is embedded as PNG/SVG ``Description`` or PDF ``Subject``
-metadata. The CLI accepts ``--alt-text`` and prints the description after
-saving, and the MCP ``meme`` tool returns it as ``alt_text``.
-
-Global Configuration
----------------------
-
-The :data:`~memeplotlib.config` mapping holds the default font, colors and
-other settings, and :func:`~memeplotlib.rc_context` changes them for a few
-lines of code. See :doc:`advanced/configuration` for every setting.
-
-Rendering Backends
--------------------
-
-memeplotlib can draw captions in three ways and normally chooses for you.
-See :doc:`advanced/backends`.
-
-Template Discovery
--------------------
-
-The :class:`~memeplotlib.TemplateRegistry` class searches the available
-templates, and :class:`~memeplotlib.Template` describes one. See
-:doc:`advanced/templates`.
-
-Caching
---------
-
-memeplotlib keeps downloaded images and the list of templates on your
-computer. See :doc:`advanced/caching`.
-
-memegen API Key
+Before you start
 ----------------
 
-memegen adds a small "Memegen.link" watermark to images. An API key can
-remove it. See :doc:`advanced/api_key`.
+Every example on this page needs this line first. Run it once in a notebook,
+or put it at the top of a script:
 
-Rendering onto Existing Axes
------------------------------
+.. code-block:: python
 
-Both the functional and OO APIs support rendering onto an existing matplotlib
-axes, which is useful for creating subplot layouts:
+   import memeplotlib as memes
+
+Most memes are then one line. You call the :func:`~memeplotlib.meme` function
+and give it a picture, followed by the words to write on it:
+
+.. code-block:: python
+
+   fig, ax = memes.meme("buzz", "homework", "homework everywhere")
+
+``fig`` and ``ax`` hold the finished meme. You can ignore them until a section
+below uses them.
+
+In a notebook, the meme appears under the cell. A script shows nothing until
+you ask. Add ``show=True`` to open the meme in a window:
+
+.. code-block:: python
+
+   fig, ax = memes.meme("buzz", "homework", "homework everywhere", show=True)
+
+.. _template-discovery:
+
+Choose a template
+-----------------
+
+A *template* is the picture a meme is built on. Each one has a short name,
+called its *ID*, and you write the ID first when you make a meme.
+
+To find an ID, search for a word:
+
+.. code-block:: python
+
+   for template in memes.TemplateRegistry().search("boyfriend"):
+       print(template["id"], "-", template["name"])
+
+This prints ``db - Distracted Boyfriend``, so the ID is ``db``:
+
+.. code-block:: python
+
+   fig, ax = memes.meme("db", "a new hobby", "me", "my homework")
+
+.. image:: _static/examples/ug_template.png
+   :alt: Distracted Boyfriend meme: a man labeled "me" turns to look at a woman labeled "a new hobby", while his girlfriend, labeled "my homework", stares at him
+   :width: 400px
+
+To look through the templates instead, open the `memegen example page
+<https://api.memegen.link/examples>`_. memegen is the free website that
+supplies them. In the address of each picture, the ID comes right after
+``/images/``. The page is not written for classrooms, and a few of the jokes are
+for adults.
+
+For more ways to search, see :doc:`advanced/templates`.
+
+Write the captions
+------------------
+
+A *caption* is a piece of text on the meme. Write each caption in quotation
+marks after the ID, with commas between them.
+
+Templates differ in how many captions they take and where each one goes. This
+prints ``3``, the number for ``db``:
+
+.. code-block:: python
+
+   print(memes.TemplateRegistry().get("db").lines_count)
+
+If you are not sure which caption goes where, make a test meme with the
+captions ``"1"``, ``"2"`` and ``"3"``.
+
+Skip a caption
+~~~~~~~~~~~~~~
+
+To leave a place empty, write ``""``, two quotation marks with nothing between
+them. This template has a place at the top and a place at the bottom, and only
+the bottom one is used:
+
+.. code-block:: python
+
+   fig, ax = memes.meme("fine", "", "exam week")
+
+.. image:: _static/examples/ug_skip_caption.png
+   :alt: This Is Fine meme: a dog sits calmly in a burning room. The only caption, at the bottom, says "exam week"
+   :width: 300px
+
+Keep your own capital letters
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Captions are changed to capital letters. To keep them as you typed them, add
+``style="none"``:
+
+.. code-block:: python
+
+   fig, ax = memes.meme("fry", "Not sure if the class is easy",
+                        "Or if I missed something", style="none")
+
+.. image:: _static/examples/ug_own_capitals.png
+   :alt: Fry from Futurama squints with suspicion. The captions keep their lowercase letters: "Not sure if the class is easy" and "Or if I missed something"
+   :width: 400px
+
+``style="lower"`` changes everything to lowercase.
+
+Change the font, color, outline and size
+----------------------------------------
+
+Add options after the captions. Each option has a name, an equals sign and a
+value:
+
+.. code-block:: python
+
+   fig, ax = memes.meme("success", "thought it was due today",
+                        "it is due next week",
+                        color="yellow", font="comic")
+
+.. image:: _static/examples/ug_color_font.png
+   :alt: Success Kid meme with yellow, handwritten-looking captions: "thought it was due today" and "it is due next week"
+   :width: 300px
+
+You can use as many of these options as you like:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 70
+
+   * - Option
+     - What it changes
+   * - ``color="yellow"``
+     - The color of the letters. matplotlib, the library memeplotlib is built
+       on, has a `list of color names
+       <https://matplotlib.org/stable/gallery/color/named_colors.html>`_.
+   * - ``font="comic"``
+     - The shape of the letters. Other names to try are ``"arial"``,
+       ``"times"`` and ``"courier"``.
+   * - ``outline_color="blue"``
+     - The color of the line around each letter.
+   * - ``outline_width=4``
+     - The thickness of that line. It is normally 2.
+   * - ``fontsize=40``
+     - The height of the letters in *pixels*, the dots that make up a picture.
+       Most templates are at least 600 pixels wide and 600 tall. A caption that
+       does not fit is made smaller.
+
+This meme uses four of them:
+
+.. code-block:: python
+
+   fig, ax = memes.meme("success", "thought it was due today",
+                        "it is due next week",
+                        color="yellow", outline_color="blue",
+                        outline_width=4, fontsize=40)
+
+.. image:: _static/examples/ug_outline_size.png
+   :alt: The same Success Kid meme with smaller yellow captions, a thick blue outline and a narrower, bolder font
+   :width: 300px
+
+The letters in the two pictures have different shapes. When you change the
+outline, the size or the capital letters, memeplotlib draws the captions in a
+different way, and the font can change too.
+:ref:`Why captions can look different <rendering-backends>` explains this.
+
+Most fonts must be installed on your computer. If memeplotlib cannot find the
+one you asked for, it shows a warning and uses its own font, Anton. The meme is
+still made.
+
+Use your own picture
+--------------------
+
+Write the name of a picture file in place of the template ID. Put the file in
+the same folder as your notebook or script first:
+
+.. code-block:: python
+
+   fig, ax = memes.meme("my_photo.jpg", "first day of class",
+                        "already read chapter one")
+
+.. image:: _static/examples/ug_own_picture.png
+   :alt: Portrait of computer scientist Grace Hopper in Navy uniform with the captions "first day of class" and "already read chapter one"
+   :width: 300px
+
+Here, ``my_photo.jpg`` is a portrait of the computer scientist Grace Hopper.
+Use the full name of your own file, including the ending, such as ``.jpg`` or
+``.png``.
+
+If the picture is on a website, write its address instead, starting with
+``https://``.
+
+Your own picture takes two captions, one at the top and one at the bottom. To
+use more, see :doc:`advanced/templates`.
+
+.. _memifying-existing-figures:
+
+Caption a chart
+---------------
+
+Make the chart with matplotlib, then give it to
+:func:`~memeplotlib.memify` with your caption:
 
 .. code-block:: python
 
    import matplotlib.pyplot as plt
-   import memeplotlib as memes
 
-   fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(16, 6))
+   fig, ax = plt.subplots()
+   ax.bar(["Mon", "Tue", "Wed", "Thu", "Fri"], [1, 2, 2, 4, 7])
+   ax.set_title("Cups of coffee this week")
+   fig.subplots_adjust(top=0.75)
+   fig = memes.memify(fig, "exam week")
 
-   memes.meme("buzz", "memes", "memes everywhere", ax=ax1)
-   memes.meme("doge", "such code", "very bug", ax=ax2)
+.. image:: _static/examples/ug_chart_top.png
+   :alt: Bar chart titled "Cups of coffee this week", rising from 1 on Monday to 7 on Friday, with the caption "exam week" above the title
+   :width: 400px
 
-   plt.tight_layout()
-   plt.show()
+``fig`` is the *figure*, the whole picture. ``ax`` is the *axes*, the chart
+inside it. ``memify`` needs the figure.
 
-memeplotlib leaves the figure's margins and layout alone when you pass
-``ax=``, so other plots in the figure are unaffected.
+A caption covers whatever is under it, so make room first. In the example,
+``fig.subplots_adjust(top=0.75)`` ends the chart three quarters of the way up,
+which leaves the rest of the figure free for the caption.
 
-.. image:: _static/examples/ug_subplots.png
-   :alt: Two memes side by side: Buzz Lightyear "memes" / "memes everywhere" and Doge "such code" / "very bug"
+The first caption goes at the top and a second one goes at the bottom. To put a
+single caption somewhere else, add ``position="bottom"`` or
+``position="center"``. For the bottom, make room there instead:
+
+.. code-block:: python
+
+   fig, ax = plt.subplots()
+   ax.bar(["Mon", "Tue", "Wed", "Thu", "Fri"], [1, 2, 2, 4, 7])
+   ax.set_title("Cups of coffee this week")
+   fig.subplots_adjust(bottom=0.25)
+   fig = memes.memify(fig, "exam week", position="bottom")
+
+.. image:: _static/examples/ug_chart_bottom.png
+   :alt: The same bar chart with the caption "exam week" below the days of the week
+   :width: 400px
+
+The options for font, color and outline work here too. In a script, add
+``show=True`` to see the chart. You may see a message
+that begins ``findfont: Failed to find font weight bold``. It is harmless.
+
+If your chart was made with ``plt.bar()`` or with pandas, you may not have a
+``fig``. Write ``fig = plt.gcf()`` in the same cell, after the chart, to get it.
+
+.. _rendering-onto-existing-axes:
+
+Put several memes side by side
+------------------------------
+
+Make a figure with several places in it, then use ``ax=`` to say which place
+each meme goes in:
+
+.. code-block:: python
+
+   import matplotlib.pyplot as plt
+
+   fig, (left, right) = plt.subplots(1, 2, figsize=(12, 5))
+   memes.meme("buzz", "homework", "homework everywhere", ax=left)
+   memes.meme("doge", "such study", "very tired", ax=right)
+   fig.tight_layout()
+
+.. image:: _static/examples/ug_side_by_side.png
+   :alt: Two memes side by side. Left: Buzz Lightyear with "homework" and "homework everywhere". Right: Doge with "such study" and "very tired"
    :width: 600px
+
+``plt.subplots(1, 2)`` makes one row with two places, which are called
+``left`` and ``right`` here. ``figsize=(12, 5)`` is the width and height of
+the whole figure in inches. Each meme is stretched to fill its place, so change
+these numbers if the pictures look squashed. ``fig.tight_layout()`` narrows the
+gaps.
+
+In a script, add ``plt.show()`` at the end to open the window.
+
+You can also put a meme next to a chart. Draw the chart in one place and the
+meme in the other.
+
+.. _global-configuration:
+
+Use the same style for every meme
+---------------------------------
+
+Set the style once in ``memes.config``, and every meme you make afterward uses
+it:
+
+.. code-block:: python
+
+   memes.config["color"] = "yellow"
+
+   fig, ax = memes.meme("morpheus", "what if I told you",
+                        "the answer is in the syllabus")
+
+.. image:: _static/examples/ug_same_style.png
+   :alt: Morpheus meme with yellow captions: "what if I told you" and "the answer is in the syllabus"
+   :width: 400px
+
+You can set ``"font"``, ``"outline_color"``, ``"outline_width"`` and
+``"style"`` in the same way. Size is the exception: write ``fontsize=`` in each
+meme.
+
+To undo your changes, reset the settings:
+
+.. code-block:: python
+
+   memes.config.reset()
+
+The settings also go back to normal when you restart the notebook or run the
+script again. For one meme that should look different, write the option in that
+meme, such as ``color="white"``. It is used instead of the setting.
+
+For every setting, see :doc:`advanced/configuration`.
+
+.. _object-oriented-api:
+
+Build a meme one step at a time
+-------------------------------
+
+Use ``memes.Meme``, with a capital *M*, to start a meme and add captions to it
+later:
+
+.. code-block:: python
+
+   my_meme = memes.Meme("buzz")
+   my_meme.top("homework")
+   my_meme.line(1, "homework everywhere", color="yellow")
+   my_meme.show()
+
+.. image:: _static/examples/ug_step_by_step.png
+   :alt: Buzz Lightyear meme with the top caption "homework" in white and the bottom caption "homework everywhere" in yellow
+   :width: 400px
+
+The most common reason to do this is to give one caption its own look, as
+``line()`` does here. Captions are numbered from 0, like the items in a list, so
+number 1 is the second caption.
+
+For a plain caption, use ``top()``, ``bottom()``, or ``text()`` with a number,
+as in ``my_meme.text(2, "third caption")``. To save the meme, use
+``my_meme.save("my_meme.png")``.
+
+For everything else it can do, see :doc:`advanced/meme_class`.
+
+Save and share
+--------------
+
+Add ``savefig=`` with a file name:
+
+.. code-block:: python
+
+   fig, ax = memes.meme("doge", "such study", "very tired",
+                        savefig="my_meme.png")
+
+.. image:: _static/examples/ug_saved.png
+   :alt: Doge meme: "such study" and "very tired"
+   :width: 300px
+
+**Where the file goes.** It is saved in the folder your notebook is in. For a
+script, it is the folder you ran the script from. A file that already has the
+same name is replaced without asking.
+
+**File types.** The ending of the name decides the type. ``.png`` suits almost
+everything. You can also use ``.jpg``, or ``.pdf`` for printing.
+
+**Sharper captions.** Add ``width=1200`` to ask for a picture 1200 pixels wide.
+The letters get smoother edges, but the photo behind them stays the same. This
+works only for memes that the memegen website draws, as explained in
+:ref:`Why captions can look different <rendering-backends>`.
+
+**Charts and memes side by side.** Save the whole figure when it is finished. A
+higher ``dpi``, the number of dots per inch, gives a larger and sharper chart:
+
+.. code-block:: python
+
+   fig.savefig("my_chart.png", dpi=300)
+
+.. _accessibility-alt-text:
+
+Write a good description
+------------------------
+
+*Alt text* is a short description of a picture. People who cannot see the
+picture hear it read aloud by their computer or phone. memeplotlib writes a
+simple one for you, and you can replace it with ``alt_text=``:
+
+.. code-block:: python
+
+   fig, ax = memes.meme(
+       "grumpycat", "surprise group project", "no",
+       alt_text="Grumpy Cat frowns at the camera. The captions say "
+                "'surprise group project' and 'no'.",
+   )
+
+.. image:: _static/examples/ug_alt_text.png
+   :alt: Grumpy Cat frowns at the camera. The captions say 'surprise group project' and 'no'.
+   :width: 300px
+
+A good description says what the picture shows and repeats the words on it. One
+or two sentences are enough. Do not write it all in capitals, because some
+programs spell out words in capitals one letter at a time.
+
+Write your own for a chart or your own photo. memeplotlib knows your captions,
+but not what is in the picture.
+
+To see the description, print it:
+
+.. code-block:: python
+
+   print(memes.get_alt_text(fig))
+
+When you post a meme online, look for a box called *alt text* or *image
+description* and paste the description there.
+
+For how the description is stored in the file, see :doc:`advanced/alt_text`.
+
+What happens behind the scenes
+------------------------------
+
+You do not need this section to make memes. It answers three questions that
+come up often.
+
+.. _rendering-backends:
+
+Why captions can look different
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The memegen website draws most memes and sends you the finished picture.
+It cannot draw on your own pictures, change the outline or size, use the fonts
+on your computer, or keep your lowercase letters. In those cases, memeplotlib
+draws the captions on your computer instead. See :doc:`advanced/backends`.
+
+.. _caching:
+
+Why the second time is faster
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+memeplotlib keeps a copy of each picture it downloads. If you make the same
+meme again, it uses the copy. See :doc:`advanced/caching`.
+
+.. _memegen-api-key:
+
+What the small Memegen.link mark is
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+memegen puts its name in the bottom left corner of its pictures. It is part of
+using the free service. See :doc:`advanced/api_key` for how to remove it.
