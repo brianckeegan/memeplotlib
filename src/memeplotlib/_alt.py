@@ -122,7 +122,7 @@ def get_alt_text(artist: Figure | Axes) -> str | None:
     >>> import memeplotlib as memes
     >>> fig, ax = memes.meme("buzz", "memes", "memes everywhere")  # doctest: +SKIP
     >>> memes.get_alt_text(fig)  # doctest: +SKIP
-    'Meme using the "Buzz Lightyear" template. Top text: "memes". Bottom text: "memes everywhere".'
+    'Meme using the "X, X Everywhere" template. Top text: "memes". Bottom text: "memes everywhere".'
     """
     own = getattr(artist, _ALT_ATTR, None)
     if own is not None:

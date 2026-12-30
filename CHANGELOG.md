@@ -33,6 +33,12 @@ experience with matplotlib (#131).
 - `memify` and the matplotlib backend no longer crash on a closed figure with
   matplotlib 3.11 (`'FigureCanvasBase' object has no attribute 'get_renderer'`).
   In a notebook, that was any chart drawn in an earlier cell.
+- Clear errors for common mistakes: a list or a number as a caption, and the axes
+  instead of the figure in `memify`. They are now `TypeError`s that say what to
+  write, where they were `AttributeError`s from inside the library.
+- `meme`, `Meme` and `Template.from_image` accept `pathlib.Path` objects.
+- `memify` and the matplotlib backend no longer print `findfont: Failed to find
+  font weight bold for Anton`.
 - Examples in the docs that crashed, showed nothing or put captions on the wrong
   part of a template (#132).
 

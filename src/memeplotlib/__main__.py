@@ -65,7 +65,13 @@ def _build_parser() -> argparse.ArgumentParser:
             default=None,
             help="Caption outline width (forces the Pillow backend under 'auto').",
         )
-        sp.add_argument("--fontsize", type=float, default=None, help="Font size in points.")
+        sp.add_argument(
+            "--fontsize",
+            type=float,
+            default=None,
+            help="Largest font size, in pixels of the template image "
+            "(in points with --backend matplotlib).",
+        )
         sp.add_argument("--dpi", type=int, default=None, help="DPI for the rendered output.")
         sp.add_argument(
             "--backend",

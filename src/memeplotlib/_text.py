@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import textwrap
+from collections.abc import Iterable
 
 # memegen URL encoding table
 _ENCODE_MAP = [
@@ -55,6 +56,34 @@ def encode_text_for_url(text: str) -> str:
     if "_ " in text:
         result = result.replace("___", "__-")
     return result
+
+
+def check_captions(lines: Iterable[object]) -> None:
+    """Raise a helpful error for captions that are not text.
+
+    Parameters
+    ----------
+    lines : iterable of object
+        The captions as passed by the caller. ``None`` counts as empty.
+
+    Raises
+    ------
+    TypeError
+        If a caption is neither a string nor ``None``.
+    """
+    for line in lines:
+        if line is None or isinstance(line, str):
+            continue
+        if isinstance(line, (list, tuple)):
+            raise TypeError(
+                f"Each caption must be its own argument, but one is a {type(line).__name__}. "
+                f'Write "first", "second" without brackets, or put a star before the '
+                f"{type(line).__name__}'s name: *captions."
+            )
+        raise TypeError(
+            f"Each caption must be text, but one is {line!r} ({type(line).__name__}). "
+            f"Put it in quotation marks or use str()."
+        )
 
 
 _SENTINEL = "\x00"

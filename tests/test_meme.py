@@ -20,7 +20,7 @@ class TestMemeInit:
         """Verify that passing a Template object doesn't get overwritten."""
         m = Meme(sample_template)
         assert m._template is sample_template
-        assert m._template_str is None
+        assert m._template_ref is None
 
     def test_from_template_object_renders(self, sample_template):
         """Verify Meme(template_obj) can render without AttributeError."""

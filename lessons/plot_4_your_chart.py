@@ -273,8 +273,9 @@ fig = memes.memify(
 # If something went wrong
 # -----------------------
 #
-# - ``'Axes' object has no attribute 'add_axes'``: ``memify()`` was given ``ax``.
-#   Give it ``fig`` instead.
+# - ``memify needs the figure, but it was given the axes``: write ``fig``, not
+#   ``ax``, inside ``memify()``. Version 1.0.0 says ``'Axes' object has no
+#   attribute 'add_axes'`` instead.
 # - ``'FigureCanvasBase' object has no attribute 'get_renderer'``: your memeplotlib
 #   is version 1.0.0, which cannot add a caption to a picture from an earlier
 #   cell. Install a newer version with ``%pip install --upgrade memeplotlib`` and
@@ -288,9 +289,9 @@ fig = memes.memify(
 #   ``plt.tight_layout()``, put ``fig.subplots_adjust()`` after it.
 #
 # `Fixing common errors <https://brianckeegan.github.io/memeplotlib/common_errors.html>`_
-# explains the first message in more detail, under the heading *'Axes' object has
-# no attribute 'add_axes'*. If your script shows nothing, look there for *The script
-# runs but shows no picture*.
+# explains the first message in more detail, under the heading *memify needs the
+# figure*. If your script shows nothing, look there for *The script runs but shows
+# no picture*.
 #
 # Next
 # ----

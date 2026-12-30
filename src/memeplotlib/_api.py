@@ -36,7 +36,7 @@ _UNSET: Any = object()
 
 
 def meme(
-    template: str,
+    template: str | Path,
     *lines: str,
     font: Any = _UNSET,
     color: Any = _UNSET,
@@ -71,7 +71,7 @@ def meme(
 
     Parameters
     ----------
-    template : str
+    template : str or Path
         Template identifier -- memegen ID, file path, or URL.
     *lines : str
         Text lines for each text position (top, bottom, etc.).

@@ -26,7 +26,7 @@ class Meme:
 
     Parameters
     ----------
-    template : str or Template
+    template : str, Path, or Template
         Template identifier (memegen ID, file path, URL) or a
         :class:`Template` instance.
     *lines : str
@@ -87,7 +87,7 @@ class Meme:
 
     def __init__(
         self,
-        template: str | Template,
+        template: str | Path | Template,
         *lines: str,
         font: str | None = None,
         color: str | None = None,
@@ -105,13 +105,13 @@ class Meme:
         template_style: str | None = None,
         alt_text: str | None = None,
     ):
-        self._template_str: str | None = None
+        self._template_ref: str | Path | None = None
         self._template: Template | None = None
 
         if isinstance(template, Template):
             self._template = template
         else:
-            self._template_str = template
+            self._template_ref = template
 
         self._lines: list[str] = list(lines)
         self._font = font
@@ -136,8 +136,8 @@ class Meme:
 
     def _get_template(self) -> Template:
         if self._template is None:
-            assert self._template_str is not None  # set by __init__ when _template is None
-            self._template = _resolve_template(self._template_str)
+            assert self._template_ref is not None  # set by __init__ when _template is None
+            self._template = _resolve_template(self._template_ref)
         return self._template
 
     def _invalidate(self) -> None:

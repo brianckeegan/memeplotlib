@@ -36,8 +36,9 @@ BUZZ = {
     "example": {"text": []},
 }
 
-# Printed by Python or pip before memeplotlib runs, so there is nothing to trigger.
-NOT_FROM_MEMEPLOTLIB = {
+# Printed by Python, pip or an older memeplotlib, so there is nothing to trigger.
+NOT_TRIGGERED = {
+    "err-closed-figure",
     "err-module-not-found",
     "err-python-too-old",
     "err-file-named-memeplotlib",
@@ -189,5 +190,5 @@ def test_nothing_appears_until_asked(memegen, monkeypatch):
 def test_every_entry_is_checked():
     checked = {label for label, _ in CASES} | {"err-no-internet", "err-nothing-appears"}
 
-    assert set(DOCUMENTED) == checked | NOT_FROM_MEMEPLOTLIB
-    assert all(DOCUMENTED[label] for label in NOT_FROM_MEMEPLOTLIB)
+    assert set(DOCUMENTED) == checked | NOT_TRIGGERED
+    assert all(DOCUMENTED[label] for label in NOT_TRIGGERED)

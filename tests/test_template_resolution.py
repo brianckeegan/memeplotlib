@@ -33,6 +33,16 @@ def test_home_directory_paths_are_expanded(sample_image_file, monkeypatch):
     assert Path(template.image_url) == Path(sample_image_file).resolve()
 
 
+def test_path_objects_are_files_even_without_an_extension(sample_image_file, tmp_path):
+    photo = tmp_path / "buzz"  # also a memegen ID
+    photo.write_bytes(Path(sample_image_file).read_bytes())
+    template = _resolve_template(photo)
+    assert not template.is_memegen
+    assert Path(template.image_url) == photo.resolve()
+    with pytest.raises(FileNotFoundError, match="Template image file not found"):
+        _resolve_template(tmp_path / "missing")
+
+
 @pytest.mark.parametrize(
     ("url", "name"),
     [

@@ -269,12 +269,14 @@ Captions
 
 .. _err-caption-list:
 
-'list' object has no attribute 'upper'
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Each caption must be its own argument
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 .. code-block:: text
 
-   AttributeError: 'list' object has no attribute 'upper'
+   TypeError: Each caption must be its own argument, but one is a list. Write "first", "second" without brackets, or put a star before the list's name: *captions.
+
+memeplotlib 1.0.0 says ``'list' object has no attribute 'upper'`` instead.
 
 The captions were given as a list, as in
 ``memes.meme("buzz", ["memes", "memes everywhere"])``. memeplotlib needs each
@@ -294,15 +296,18 @@ star hands over the items one by one:
 
 .. _err-caption-number:
 
-'int' object has no attribute 'upper'
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Each caption must be text
+~~~~~~~~~~~~~~~~~~~~~~~~~
 
 .. code-block:: text
 
-   AttributeError: 'int' object has no attribute 'upper'
+   TypeError: Each caption must be text, but one is 5 (int). Put it in quotation marks or use str().
 
-One caption is a number, and memeplotlib expects text. If the number has a
-decimal point, the message says ``'float'`` instead of ``'int'``.
+memeplotlib 1.0.0 says ``'int' object has no attribute 'upper'`` instead.
+
+One caption is a number, and memeplotlib expects text. The message shows the
+number. ``int`` means a whole number, and ``float`` means a number with a
+decimal point.
 
 Put quotation marks around the number, or turn it into text with ``str()``:
 
@@ -477,14 +482,14 @@ Charts
 
 .. _err-memify-axes:
 
-'Axes' object has no attribute 'add_axes'
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+memify needs the figure
+~~~~~~~~~~~~~~~~~~~~~~~
 
 .. code-block:: text
 
-   AttributeError: 'Axes' object has no attribute 'add_axes'
+   TypeError: memify needs the figure, but it was given the axes. Pass fig, not ax (from fig, ax = plt.subplots()).
 
-Python may add a hint about ``in_axes`` to the end. Ignore that hint.
+memeplotlib 1.0.0 says ``'Axes' object has no attribute 'add_axes'`` instead.
 
 ``plt.subplots()`` gives you two things. The *figure*, usually called
 ``fig``, is the whole picture. The *axes*, usually called ``ax``, is the chart
@@ -501,3 +506,25 @@ Pass ``fig`` instead of ``ax``:
    fig, ax = plt.subplots()
    ax.bar(["Mon", "Tue", "Wed"], [2, 3, 7])
    fig = memes.memify(fig, "coffee this week")
+
+.. _err-closed-figure:
+
+'FigureCanvasBase' object has no attribute 'get_renderer'
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. code-block:: text
+
+   AttributeError: 'FigureCanvasBase' object has no attribute 'get_renderer'
+
+Your memeplotlib is version 1.0.0. That version cannot add a caption to a chart
+that you drew in an earlier notebook cell, or to one you have already shown
+with ``plt.show()``.
+
+Install a newer version, then restart the notebook:
+
+.. code-block:: none
+
+   %pip install --upgrade memeplotlib
+
+You can also draw the chart and add the caption in the same cell, before any
+``plt.show()``.

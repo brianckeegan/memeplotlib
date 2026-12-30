@@ -29,6 +29,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import requests
 from matplotlib import patheffects
+from matplotlib.axes import Axes
 from matplotlib.backends.backend_agg import RendererAgg
 from matplotlib.cbook import normalize_kwargs
 from matplotlib.colors import to_hex
@@ -45,7 +46,7 @@ from memeplotlib._config import (
     DEFAULT_OUTLINE_WIDTH,
     config,
 )
-from memeplotlib._fonts import resolve_font
+from memeplotlib._fonts import caption_weight, resolve_font
 from memeplotlib._pillow import render_pillow, warn_unfittable
 from memeplotlib._template import (
     DEFAULT_TEXT_POSITIONS,
@@ -55,14 +56,13 @@ from memeplotlib._template import (
     _auth_headers,
     _get_session,
 )
-from memeplotlib._text import apply_style
+from memeplotlib._text import apply_style, check_captions
 from memeplotlib._url import OverlaySpec, build_memegen_url, memegen_font_for
 from memeplotlib._warn import warn_user
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
-    from matplotlib.axes import Axes
     from matplotlib.backend_bases import RendererBase
     from matplotlib.figure import Figure, SubFigure
 
@@ -277,7 +277,7 @@ def _draw_meme_text(
         transform=ax.transAxes,
         fontsize=fontsize,
         fontfamily=font_family,
-        fontweight="bold",
+        fontweight=caption_weight(font_family),
         color=color,
         ha=pos.align,
         va="center",
@@ -675,6 +675,7 @@ def render_meme(
     tuple of (Figure, Axes)
         The matplotlib Figure and Axes containing the rendered meme.
     """
+    check_captions(lines)
     dpi_val = dpi if dpi is not None else config["dpi"]
     font_val = font or config["font"]
     color_val = color or config["color"]
@@ -921,6 +922,12 @@ def render_memify(
     Figure
         The modified Figure with meme text overlay.
     """
+    if isinstance(fig, Axes):
+        raise TypeError(
+            "memify needs the figure, but it was given the axes. Pass fig, not ax "
+            "(from fig, ax = plt.subplots())."
+        )
+    check_captions(lines)
     font = font or config["font"]
     color = color or config["color"]
     outline_color = outline_color or config["outline_color"]
