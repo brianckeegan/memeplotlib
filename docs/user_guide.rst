@@ -2,7 +2,8 @@ User Guide
 ==========
 
 This guide covers memeplotlib's main features. Expert topics have their own
-:doc:`advanced guides <advanced/index>`.
+:doc:`advanced guides <advanced/index>`. If you get an error message, see
+:doc:`common_errors`.
 
 .. contents:: On this page
    :local:

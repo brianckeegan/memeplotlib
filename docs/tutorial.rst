@@ -151,6 +151,7 @@ Next Steps
 ----------
 
 - See the :doc:`user_guide` for the memify workflow, alt text, and subplots.
+- See :doc:`common_errors` when you get an error message.
 - See the :doc:`advanced/index` for the ``Meme`` class, global configuration,
   and template discovery.
 - See the :doc:`api` for the complete API reference.

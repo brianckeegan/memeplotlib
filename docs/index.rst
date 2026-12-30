@@ -36,6 +36,7 @@ Contents
 
    tutorial
    user_guide
+   common_errors
    advanced/index
    api
    auto_examples/index
