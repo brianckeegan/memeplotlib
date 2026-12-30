@@ -36,9 +36,7 @@ Contents
 
    tutorial
    user_guide
-   cli
-   url_construction
-   conventions
+   advanced/index
    api
    auto_examples/index
 
