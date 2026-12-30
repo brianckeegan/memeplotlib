@@ -153,5 +153,6 @@ Next Steps
 
 - See the :doc:`user_guide` for the object-oriented API, memify workflow,
   global configuration, and template discovery.
+- See :doc:`common_errors` when you get an error message.
 - See the :doc:`api` for the complete API reference.
 - Browse the :doc:`auto_examples/index` for runnable examples with output.

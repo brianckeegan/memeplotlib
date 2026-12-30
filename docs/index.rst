@@ -36,6 +36,7 @@ Contents
 
    tutorial
    user_guide
+   common_errors
    cli
    url_construction
    conventions

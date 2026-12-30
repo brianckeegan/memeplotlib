@@ -2,6 +2,7 @@ User Guide
 ==========
 
 This guide covers the full breadth of memeplotlib's functionality.
+If you get an error message, see :doc:`common_errors`.
 
 .. contents:: On this page
    :local:
