@@ -7,7 +7,9 @@ name = "memeplotlib"
 version = "1.0.0"
 description = "Memes with Python's matplotlib"
 readme = "README.md"
-license = "MIT"
+# OFL-1.1 covers the bundled Anton font.
+license = "MIT AND OFL-1.1"
+license-files = ["LICENSE", "src/memeplotlib/fonts/OFL.txt"]
 requires-python = ">=3.11"
 authors = [
     { name = "Brian Keegan" },
@@ -17,7 +19,6 @@ classifiers = [
     "Development Status :: 5 - Production/Stable",
     "Intended Audience :: Developers",
     "Intended Audience :: Science/Research",
-    "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
@@ -89,7 +90,9 @@ include = [
     "docs/**",
     "examples/**",
     "lessons/**",
+    "scripts/**",
     "README.md",
+    "CONTRIBUTING.md",
     "LICENSE",
     "CHANGELOG.md",
     "CLAUDE.md",
@@ -97,7 +100,6 @@ include = [
 ]
 exclude = [
     "docs/_build/**",
-    "docs/_build_baseline/**",
     "docs/auto_examples/**",
     "docs/lessons/**",
     "docs/_internal/**",
@@ -125,7 +127,6 @@ exclude_lines = [
     "pragma: no cover",
     "if TYPE_CHECKING:",
     "raise NotImplementedError",
-    "\\.\\.\\.",
 ]
 fail_under = 85
 show_missing = true
@@ -153,7 +154,6 @@ ignore = [
 ]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["B011"]  # assert False in tests is fine
 "docs/conf.py" = ["E402"]  # late imports for path setup
 "lessons/**" = ["E402", "F811"]  # each lesson repeats its imports in "The complete code"
 
@@ -167,10 +167,6 @@ strict = true
 warn_unused_ignores = true
 warn_redundant_casts = true
 files = ["src/memeplotlib"]
-
-[[tool.mypy.overrides]]
-module = ["sphinx_gallery.*", "responses.*", "pytest_httpserver.*"]
-ignore_missing_imports = true
 
 [tool.numpydoc_validation]
 checks = [

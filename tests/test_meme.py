@@ -7,6 +7,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import pytest
+from PIL import Image
 
 from memeplotlib._meme import Meme
 
@@ -20,7 +21,7 @@ class TestMemeInit:
         """Verify that passing a Template object doesn't get overwritten."""
         m = Meme(sample_template)
         assert m._template is sample_template
-        assert m._template_str is None
+        assert m._template_ref is None
 
     def test_from_template_object_renders(self, sample_template):
         """Verify Meme(template_obj) can render without AttributeError."""
@@ -199,3 +200,34 @@ def test_negative_index_is_rejected(method, sample_template):
     with pytest.raises(ValueError, match="index must be >= 0"):
         getattr(m, method)(-1, "z")
     assert m._lines == ["a", "b"]
+
+
+def test_line_without_styling_clears_the_old_styling(sample_template):
+    m = Meme(sample_template).line(0, "a", color="red").line(0, "b")
+    assert m._per_line_overrides == {}
+
+
+def test_show_draws_again_after_the_figure_was_closed(sample_template, monkeypatch):
+    open_when_shown = []
+    monkeypatch.setattr(plt, "show", lambda: open_when_shown.append(len(plt.get_fignums())))
+    m = Meme(sample_template, "a")
+    m.show()
+    m.show()
+    plt.close("all")
+    plt.figure()  # takes over the closed figure's number
+    m.show()
+    assert open_when_shown == [1, 1, 2]
+
+
+def test_save_keeps_the_dpi_of_render(sample_template, tmp_path):
+    def width(**kwargs):
+        m.save(tmp_path / "m.png", **kwargs)
+        with Image.open(tmp_path / "m.png") as img:
+            return img.width
+
+    m = Meme(sample_template, "a")
+    assert width(dpi=50) == 400
+    assert width() == 1200  # config["dpi"]: save()'s dpi was for that file only
+    m.render(dpi=100)
+    assert width() == 800
+    assert width(dpi=50) == 400

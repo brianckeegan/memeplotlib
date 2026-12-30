@@ -128,23 +128,23 @@ class TextPosition:
     All coordinates are fractional (0.0 to 1.0) relative to the image
     dimensions. ``(0, 0)`` is the top-left corner.
 
-    Attributes
+    Parameters
     ----------
-    anchor_x : float
+    anchor_x : float, optional
         Left edge of the text box (0.0 to 1.0).
-    anchor_y : float
+    anchor_y : float, optional
         Top edge of the text box (0.0 to 1.0).
-    scale_x : float
+    scale_x : float, optional
         Width of the text box as a fraction of image width.
-    scale_y : float
+    scale_y : float, optional
         Height of the text box as a fraction of image height.
-    align : str
+    align : str, optional
         Horizontal text alignment (``"center"``, ``"left"``, ``"right"``).
-    style : str
+    style : str, optional
         Reserved: default text style for this position (``"upper"``,
         ``"lower"``, ``"none"``). Not currently applied by any renderer;
         use the ``style`` argument instead.
-    angle : float
+    angle : float, optional
         Reserved: text rotation angle in degrees. Not currently applied
         by any renderer.
     """
@@ -261,8 +261,10 @@ class Template:
         --------
         >>> t = Template.from_memegen("buzz")  # doctest: +SKIP
         >>> t.name  # doctest: +SKIP
-        'Buzz Lightyear'
+        'X, X Everywhere'
         """
+        if not template_id.strip("."):
+            raise _not_found(template_id)  # "/templates/.." is another page
         base = _normalize_base(api_base)
         url = f"{base}/templates/{quote(template_id, safe='')}"
         resp = _get_session().get(
@@ -326,7 +328,7 @@ class Template:
     @classmethod
     def from_image(
         cls,
-        path_or_url: str,
+        path_or_url: str | Path,
         lines: int = 2,
         name: str = "",
     ) -> Template:
@@ -334,7 +336,7 @@ class Template:
 
         Parameters
         ----------
-        path_or_url : str
+        path_or_url : str or Path
             Path to a local image file, or an HTTP(S) URL.
         lines : int, optional
             Number of text lines, which determines the number of text
@@ -347,6 +349,11 @@ class Template:
         Template
             A Template instance backed by the given image.
 
+        Raises
+        ------
+        ValueError
+            If *lines* is less than 1.
+
         Examples
         --------
         >>> t = Template.from_image("photo.jpg")  # doctest: +SKIP
@@ -355,6 +362,7 @@ class Template:
         if lines < 1:
             raise ValueError("lines must be >= 1")
 
+        path_or_url = str(path_or_url)
         if path_or_url.startswith(("http://", "https://")):
             image_url = path_or_url
             # Only the path names the image. The query may hold access tokens,
@@ -556,7 +564,7 @@ class TemplateRegistry:
 
 
 def _resolve_template(
-    template: str,
+    template: str | Path | Template,
     registry: TemplateRegistry | None = None,
 ) -> Template:
     """Resolve a template string to a Template object.
@@ -564,14 +572,15 @@ def _resolve_template(
     Resolution order:
 
     1. URL (starts with ``http://`` or ``https://``)
-    2. Local file path (contains ``/`` or ``\\`` or ends with an image
-       extension)
+    2. Local file path (a :class:`~pathlib.Path`, or a string that contains
+       ``/`` or ``\\`` or ends with an image extension)
     3. memegen template ID
 
     Parameters
     ----------
-    template : str
-        Template identifier -- file path, URL, or memegen ID.
+    template : str, Path, or Template
+        Template identifier -- file path, URL, or memegen ID. A ``Template``
+        is returned as it is.
     registry : TemplateRegistry or None, optional
         Registry to use for memegen ID lookups.
 
@@ -580,13 +589,19 @@ def _resolve_template(
     Template
         The resolved template.
     """
+    if isinstance(template, Template):
+        return template
+
+    is_path = isinstance(template, Path)
+    template = str(template)
+
     # Check if it's a URL
     if template.startswith(("http://", "https://")):
         return Template.from_image(template)
 
     # Check if it's a file path
     p = Path(template)
-    if "/" in template or "\\" in template or p.suffix.lower() in IMAGE_EXTENSIONS:
+    if is_path or "/" in template or "\\" in template or p.suffix.lower() in IMAGE_EXTENSIONS:
         if p.expanduser().exists():
             return Template.from_image(template)
         raise FileNotFoundError(f"Template image file not found: {template}")

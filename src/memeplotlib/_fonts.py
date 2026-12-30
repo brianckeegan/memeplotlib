@@ -10,7 +10,7 @@ from __future__ import annotations
 import threading
 from pathlib import Path
 
-from matplotlib.font_manager import FontProperties, findfont, fontManager
+from matplotlib.font_manager import FontProperties, findfont, fontManager, weight_dict
 
 from memeplotlib._warn import warn_user
 
@@ -54,6 +54,20 @@ def _lookup(font: str) -> tuple[str, str] | None:
         if Path(entry.fname).stem.lower() == font.lower():
             return entry.name, entry.fname
     return None
+
+
+def caption_weight(family: str) -> str:
+    """Return ``"bold"`` if *family* has a bold font installed, else ``"normal"``.
+
+    Asking matplotlib for a weight that a font lacks prints a message for every
+    new font size. Display fonts such as Anton have only one weight.
+    """
+    for entry in fontManager.ttflist:
+        if entry.name == family:
+            weight = entry.weight
+            if (weight_dict[weight] if isinstance(weight, str) else weight) >= 600:
+                return "bold"
+    return "normal"
 
 
 def resolve_font(font: str) -> tuple[str, Path]:

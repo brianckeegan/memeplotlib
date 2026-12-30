@@ -4,11 +4,11 @@ Three backends share a single dispatcher (:func:`render_meme`):
 
 - ``"memegen"`` — build a memegen rendering URL via
   :func:`memeplotlib._url.build_memegen_url`, fetch the rendered image, and
-  display it. Server-side rendering only; honours ``style`` /
+  display it. Server-side rendering only; honors ``style`` /
   ``font`` / ``color`` / ``width`` / ``height`` / ``layout`` /
   ``background`` / ``overlays`` / ``template_style``.
 - ``"pillow"`` — fetch the blank, draw captions client-side with
-  ``PIL.ImageDraw``. Honours per-line ``fontsize``, custom outlines, and
+  ``PIL.ImageDraw``. Honors per-line ``fontsize``, custom outlines, and
   custom ``TextPosition`` overrides.
 - ``"matplotlib"`` — legacy path, draws captions with ``Axes.text`` plus
   ``patheffects.Stroke``. Kept for backwards compatibility.
@@ -29,6 +29,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 import requests
 from matplotlib import patheffects
+from matplotlib.axes import Axes
+from matplotlib.backends.backend_agg import RendererAgg
 from matplotlib.cbook import normalize_kwargs
 from matplotlib.colors import to_hex
 from matplotlib.text import Text
@@ -44,7 +46,7 @@ from memeplotlib._config import (
     DEFAULT_OUTLINE_WIDTH,
     config,
 )
-from memeplotlib._fonts import resolve_font
+from memeplotlib._fonts import caption_weight, resolve_font
 from memeplotlib._pillow import render_pillow, warn_unfittable
 from memeplotlib._template import (
     DEFAULT_TEXT_POSITIONS,
@@ -54,14 +56,13 @@ from memeplotlib._template import (
     _auth_headers,
     _get_session,
 )
-from memeplotlib._text import apply_style
+from memeplotlib._text import apply_style, check_captions
 from memeplotlib._url import OverlaySpec, build_memegen_url, memegen_font_for
 from memeplotlib._warn import warn_user
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
-    from matplotlib.axes import Axes
     from matplotlib.backend_bases import RendererBase
     from matplotlib.figure import Figure, SubFigure
 
@@ -118,7 +119,11 @@ def _auto_fontsize(
 
 
 def _get_renderer(fig: Figure | SubFigure) -> RendererBase:
-    """Get a renderer from a figure, handling API differences across versions.
+    """Get a renderer for measuring text on a figure.
+
+    A closed figure may have no canvas that can render: matplotlib 3.11 gives
+    it a plain ``FigureCanvasBase``. Notebooks close each figure when its cell
+    ends, so this is common. A separate Agg renderer measures text there.
 
     Parameters
     ----------
@@ -131,18 +136,15 @@ def _get_renderer(fig: Figure | SubFigure) -> RendererBase:
     matplotlib.backend_bases.RendererBase
         The figure's renderer.
     """
-    canvas = fig.canvas
-    get_renderer = getattr(canvas, "get_renderer", None)
+    get_renderer = getattr(fig.canvas, "get_renderer", None)
     if get_renderer is not None:
         try:
             return cast("RendererBase", get_renderer())
         except (RuntimeError, AttributeError):
             pass
-    # Fallback: draw to create renderer
-    canvas.draw()
-    # mypy: get_renderer is documented on Agg/PDF/SVG canvases but not on
-    # FigureCanvasBase; rely on duck typing here.
-    return cast("RendererBase", canvas.get_renderer())  # type: ignore[attr-defined]
+    root = fig.canvas.figure
+    # RendererAgg has no type annotations in matplotlib.
+    return RendererAgg(root.bbox.width, root.bbox.height, root.dpi)  # type: ignore[no-untyped-call]
 
 
 def _fit_text_to_box(
@@ -210,11 +212,15 @@ def _fit_text_to_box(
 # --- Core drawing ---
 
 
+def _caption_point(pos: TextPosition) -> tuple[float, float]:
+    """Return the axes coordinates that a caption aligned to its box hangs from."""
+    offset = {"left": 0.0, "right": pos.scale_x}.get(pos.align, pos.scale_x / 2)
+    return pos.anchor_x + offset, 1.0 - (pos.anchor_y + pos.scale_y / 2)
+
+
 def _draw_meme_text(
     ax: Axes,
     text: str,
-    x: float,
-    y: float,
     pos: TextPosition,
     font: str = "impact",
     color: str = "white",
@@ -224,7 +230,7 @@ def _draw_meme_text(
     style: str = "upper",
     **text_kwargs: Any,
 ) -> Text:
-    """Draw meme-style text with outline at the given axes-coordinate position.
+    """Draw meme-style text with outline inside the box that *pos* describes.
 
     Parameters
     ----------
@@ -232,10 +238,6 @@ def _draw_meme_text(
         The matplotlib axes to draw on.
     text : str
         The text to render.
-    x : float
-        X position in axes coordinates (0--1).
-    y : float
-        Y position in axes coordinates (0--1, 0=bottom).
     pos : TextPosition
         TextPosition describing the text box dimensions and alignment.
     font : str, optional
@@ -275,11 +277,12 @@ def _draw_meme_text(
         transform=ax.transAxes,
         fontsize=fontsize,
         fontfamily=font_family,
-        fontweight="bold",
+        fontweight=caption_weight(font_family),
         color=color,
         ha=pos.align,
         va="center",
         linespacing=1.1,
+        parse_math=False,  # a "$" in a caption is a dollar sign
         path_effects=[
             patheffects.Stroke(linewidth=outline_width * 2, foreground=outline_color),
             patheffects.Normal(),
@@ -292,7 +295,7 @@ def _draw_meme_text(
         **normalize_kwargs(text_kwargs, Text),
     }
 
-    txt = ax.text(x, y, display_text, **text_call_kwargs)
+    txt = ax.text(*_caption_point(pos), display_text, **text_call_kwargs)
 
     # Refine font size to fit the bounding box
     _fit_text_to_box(ax, txt, pos.scale_x, pos.scale_y)
@@ -480,7 +483,7 @@ def _render_via_memegen(
 
     # "" means "template default": omit the parameter entirely.
     memegen_font = memegen_font_for(font) or None
-    # memegen only honours `background=` on its "custom" template; on any
+    # memegen only honors `background=` on its "custom" template; on any
     # other ID it is silently ignored. A background replaces the template
     # image, so render it via "custom".
     template_id = "custom" if background else template.id
@@ -559,29 +562,25 @@ def _render_via_matplotlib(
     img = template.get_image(cache=cache)
     fig, ax_out = _figure_for_image(img, ax, figsize, dpi)
 
-    positions = template.text_positions
-    for i, text in enumerate(lines):
-        if not text or i >= len(positions):
-            continue
-
-        pos = positions[i]
-        x = pos.anchor_x + pos.scale_x / 2
-        y = 1.0 - (pos.anchor_y + pos.scale_y / 2)
-
-        _draw_meme_text(
-            ax_out,
-            text,
-            x,
-            y,
-            pos,
-            font=font,
-            color=color,
-            outline_color=outline_color,
-            outline_width=outline_width,
-            fontsize=fontsize,
-            style=style,
-            **text_kwargs,
-        )
+    try:
+        for text, pos in zip(lines, template.text_positions, strict=False):
+            if text:
+                _draw_meme_text(
+                    ax_out,
+                    text,
+                    pos,
+                    font=font,
+                    color=color,
+                    outline_color=outline_color,
+                    outline_width=outline_width,
+                    fontsize=fontsize,
+                    style=style,
+                    **text_kwargs,
+                )
+    except BaseException:
+        if ax is None:
+            plt.close(fig)
+        raise
 
     return fig, ax_out
 
@@ -651,13 +650,13 @@ def render_meme(
     width, height : int or None, optional
         Output dimensions for memegen.
     layout : str or None, optional
-        memegen layout (e.g. ``"top"``).
+        Alternate memegen layout (e.g. ``"top"``).
     background : str or None, optional
         Custom background image URL for memegen.
     overlays : sequence of OverlaySpec or None, optional
         Ad-hoc overlay placements for memegen.
     template_style : str or None, optional
-        memegen template-specific style name (e.g. ``"maga"``).
+        Template-specific style name (e.g. ``"maga"``).
     force_pillow : bool, optional
         When ``True``, ``backend="auto"`` resolves to ``"pillow"``.
     per_line_overrides : dict, optional
@@ -673,6 +672,7 @@ def render_meme(
     tuple of (Figure, Axes)
         The matplotlib Figure and Axes containing the rendered meme.
     """
+    check_captions(lines)
     dpi_val = dpi if dpi is not None else config["dpi"]
     font_val = font or config["font"]
     color_val = color or config["color"]
@@ -706,8 +706,12 @@ def render_meme(
         style=style_val,
     )
 
-    capacity = template.lines_count if chosen == "memegen" else len(template.text_positions)
-    _warn_dropped_lines(lines, capacity, f"Template {template.id!r}")
+    if chosen == "memegen" and background_val:
+        # memegen draws a custom background on its two-line "custom" template.
+        _warn_dropped_lines(lines, 2, "A meme with a custom background")
+    else:
+        capacity = template.lines_count if chosen == "memegen" else len(template.text_positions)
+        _warn_dropped_lines(lines, capacity, f"Template {template.id!r}")
 
     # Options passed for this call (not config defaults) that only the
     # memegen service can apply.
@@ -855,7 +859,7 @@ def _select_backend(
         return requested
 
     # Only the matplotlib backend draws with Axes.text, so it is the only
-    # one that can honour arbitrary text kwargs (rotation, alpha, ...).
+    # one that can honor arbitrary text kwargs (rotation, alpha, ...).
     if text_kwargs:
         return "matplotlib"
     if force_pillow:
@@ -919,6 +923,12 @@ def render_memify(
     Figure
         The modified Figure with meme text overlay.
     """
+    if isinstance(fig, Axes):
+        raise TypeError(
+            "memify needs the figure, but it was given the axes. Pass fig, not ax "
+            "(from fig, ax = plt.subplots())."
+        )
+    check_captions(lines)
     font = font or config["font"]
     color = color or config["color"]
     outline_color = outline_color or config["outline_color"]
@@ -944,33 +954,34 @@ def render_memify(
 
     _warn_dropped_lines(lines, len(positions), f"memify position {position!r}")
 
-    # Create a transparent overlay axes spanning the full figure
-    overlay_ax = fig.add_axes((0.0, 0.0, 1.0, 1.0), facecolor="none")
+    # Create a transparent overlay axes spanning the full figure, above every
+    # chart in it.
+    previous_ax = fig.gca() if fig.axes else None
+    zorder = 1 + max((ax.get_zorder() for ax in fig.axes), default=0)
+    overlay_ax = fig.add_axes((0.0, 0.0, 1.0, 1.0), facecolor="none", zorder=zorder)
     overlay_ax.set_xlim(0, 1)
     overlay_ax.set_ylim(0, 1)
     overlay_ax.axis("off")
+    if previous_ax is not None:
+        fig.sca(previous_ax)  # so that plt.xlabel() and friends still reach the chart
 
-    for i, text in enumerate(lines):
-        if not text or i >= len(positions):
-            continue
-
-        pos = positions[i]
-        x = pos.anchor_x + pos.scale_x / 2
-        y = 1.0 - (pos.anchor_y + pos.scale_y / 2)
-
-        _draw_meme_text(
-            overlay_ax,
-            text,
-            x,
-            y,
-            pos,
-            font=font,
-            color=color,
-            outline_color=outline_color,
-            outline_width=outline_width,
-            fontsize=fontsize,
-            style=style,
-            **text_kwargs,
-        )
+    try:
+        for text, pos in zip(lines, positions, strict=False):
+            if text:
+                _draw_meme_text(
+                    overlay_ax,
+                    text,
+                    pos,
+                    font=font,
+                    color=color,
+                    outline_color=outline_color,
+                    outline_width=outline_width,
+                    fontsize=fontsize,
+                    style=style,
+                    **text_kwargs,
+                )
+    except BaseException:
+        overlay_ax.remove()
+        raise
 
     return fig

@@ -47,9 +47,13 @@ wrongly typed value raises ``ValueError``):
      - Font name: a friendly name (``"comic"``), any font family
        matplotlib can find, or a font file name without its extension. A
        missing font falls back to the bundled Anton font with a warning.
+       memegen templates keep the font they were designed with unless you
+       set another value than the default.
    * - ``color``
      - ``"white"``
      - Text fill color: any matplotlib color written as a string.
+       memegen templates keep their own colors, usually white, unless you
+       set another value than the default.
    * - ``outline_color``
      - ``"black"``
      - Text outline/stroke color. A value other than the default selects

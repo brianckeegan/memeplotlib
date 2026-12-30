@@ -7,8 +7,9 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 import matplotlib.pyplot as plt
+from matplotlib._pylab_helpers import Gcf
 
-from memeplotlib._alt import default_meme_alt_text, set_alt_text
+from memeplotlib._alt import default_meme_alt_text, get_alt_text, set_alt_text
 from memeplotlib._cache import default_cache
 from memeplotlib._config import config
 from memeplotlib._rendering import render_meme
@@ -26,7 +27,7 @@ class Meme:
 
     Parameters
     ----------
-    template : str or Template
+    template : str, Path, or Template
         Template identifier (memegen ID, file path, URL) or a
         :class:`Template` instance.
     *lines : str
@@ -56,15 +57,17 @@ class Meme:
         Output format requested from memegen (``"png"``, ``"jpg"``,
         ``"gif"``, ``"webp"``). memegen backend only.
     width, height : int or None, optional
-        Output dimensions in pixels. memegen backend only.
+        Size in pixels of the picture to request from memegen; use the
+        ``figsize`` and ``dpi`` of :meth:`render` to set the size of a saved
+        file. memegen backend only.
     layout : str or None, optional
-        memegen layout (e.g. ``"top"``). memegen backend only.
+        Alternate memegen layout (e.g. ``"top"``). memegen backend only.
     background : str or None, optional
         Custom background image URL. memegen backend only.
     overlays : sequence of OverlaySpec or None, optional
         Ad-hoc overlay image placements. memegen backend only.
     template_style : str or None, optional
-        memegen template-specific style (e.g. ``"maga"``). memegen backend
+        Template-specific memegen style (e.g. ``"maga"``). memegen backend
         only.
     alt_text : str or None, optional
         Text alternative for screen-reader users. ``None`` generates one
@@ -87,7 +90,7 @@ class Meme:
 
     def __init__(
         self,
-        template: str | Template,
+        template: str | Path | Template,
         *lines: str,
         font: str | None = None,
         color: str | None = None,
@@ -105,13 +108,13 @@ class Meme:
         template_style: str | None = None,
         alt_text: str | None = None,
     ):
-        self._template_str: str | None = None
+        self._template_ref: str | Path | None = None
         self._template: Template | None = None
 
         if isinstance(template, Template):
             self._template = template
         else:
-            self._template_str = template
+            self._template_ref = template
 
         self._lines: list[str] = list(lines)
         self._font = font
@@ -132,12 +135,13 @@ class Meme:
         self._per_line_overrides: dict[int, dict[str, object]] = {}
         self._fig: Figure | None = None
         self._ax: Axes | None = None
+        self._render_dpi: int | None = None
         self._cache = default_cache()
 
     def _get_template(self) -> Template:
         if self._template is None:
-            assert self._template_str is not None  # set by __init__ when _template is None
-            self._template = _resolve_template(self._template_str)
+            assert self._template_ref is not None  # set by __init__ when _template is None
+            self._template = _resolve_template(self._template_ref)
         return self._template
 
     def _invalidate(self) -> None:
@@ -239,13 +243,13 @@ class Meme:
         fontsize : float, optional
             Override font size for this slot.
         color : str, optional
-            Override fill colour for this slot.
+            Override fill color for this slot.
         font : str, optional
             Override font family for this slot.
         position : TextPosition, optional
             Override the text-box position metadata for this slot.
         outline_color : str, optional
-            Override the outline colour for this slot (e.g. a white outline
+            Override the outline color for this slot (e.g. a white outline
             for a caption over a dark region).
         outline_width : float, optional
             Override the outline width for this slot.
@@ -281,6 +285,8 @@ class Meme:
             override["style"] = style
         if override:
             self._per_line_overrides[index] = override
+        else:
+            self._per_line_overrides.pop(index, None)
         self._invalidate()
         return self
 
@@ -325,6 +331,12 @@ class Meme:
 
         Generating the default resolves the template (which may require a
         network request for memegen IDs).
+
+        Returns
+        -------
+        str
+            The description that :meth:`render` attaches and :meth:`save`
+            embeds.
         """
         if self._alt_text is not None:
             return self._alt_text
@@ -353,7 +365,7 @@ class Meme:
             The rendered matplotlib Figure and Axes.
         """
         template = self._get_template()
-        # Mirror meme(): memegen can't honour an explicit fontsize or a
+        # Mirror meme(): memegen can't honor an explicit fontsize or a
         # custom outline, so any of them forces Pillow under "auto".
         force_pillow = bool(
             self._per_line_overrides
@@ -389,16 +401,18 @@ class Meme:
         set_alt_text(ax_out, self.alt_text)
         self._fig = fig
         self._ax = ax_out
+        self._render_dpi = dpi
         return fig, ax_out
 
     def show(self) -> None:
         """Render and display the meme.
 
-        Calls :meth:`render` if the meme has not been rendered yet,
-        then displays the figure with ``matplotlib.pyplot.show()``.
+        Calls :meth:`render` if the meme has not been rendered yet, or if
+        its figure has been closed, then displays the figure with
+        ``matplotlib.pyplot.show()``.
         """
-        if self._fig is None:
-            self.render()
+        if not any(m.canvas.figure is self._fig for m in Gcf.get_all_fig_managers()):
+            self.render(dpi=self._render_dpi)
         plt.show()
 
     def save(self, path: str | Path, dpi: int | None = None, **kwargs: Any) -> None:
@@ -409,7 +423,8 @@ class Meme:
         path : str or Path
             Output file path (e.g., ``"meme.png"``).
         dpi : int or None, optional
-            Dots per inch for the saved image.
+            Dots per inch for the saved image. Defaults to the ``dpi`` given
+            to :meth:`render`, then to ``config["dpi"]``.
         **kwargs
             Additional keyword arguments passed to
             :meth:`matplotlib.figure.Figure.savefig`, overriding our
@@ -419,6 +434,9 @@ class Meme:
         """
         if self._fig is None:
             self.render(dpi=dpi)
+            self._render_dpi = None  # this dpi is for one file only
         assert self._fig is not None  # render() always assigns self._fig
-        dpi = dpi if dpi is not None else config["dpi"]
-        save_figure(self._fig, path, self.alt_text, dpi=dpi, **kwargs)
+        if dpi is None:
+            dpi = self._render_dpi if self._render_dpi is not None else config["dpi"]
+        # The file shows the whole figure, which may hold other memes.
+        save_figure(self._fig, path, get_alt_text(self._fig), dpi=dpi, **kwargs)

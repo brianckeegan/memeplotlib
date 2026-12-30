@@ -130,9 +130,7 @@ jobs:
         run: |
           python -m venv /tmp/wheel-venv
           /tmp/wheel-venv/bin/pip install --upgrade pip
-          /tmp/wheel-venv/bin/pip install dist/*.whl
+          /tmp/wheel-venv/bin/pip install "$(ls dist/*.whl)[mcp]"
           /tmp/wheel-venv/bin/pip install pytest pytest-mock responses pytest-mpl pytest-httpserver pytest-socket
-          cd /tmp
-          /tmp/wheel-venv/bin/python -m pytest --pyargs memeplotlib || true
-          # Fall back to a smoke import if no pyargs-discoverable tests
-          /tmp/wheel-venv/bin/python -c "import memeplotlib; print(memeplotlib.__version__)"
+          # The package is under src/, so the tests import the installed wheel.
+          /tmp/wheel-venv/bin/python -m pytest

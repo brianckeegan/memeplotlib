@@ -47,7 +47,7 @@ next to its result, and the :doc:`API reference <api>` describes every function.
 
    Lessons <lessons/index>
    User guide <user_guide>
-   Fixing common errors <common_errors>
+   Fixing Common Errors <common_errors>
    Advanced guides <advanced/index>
    Example gallery <auto_examples/index>
    Reference <api>

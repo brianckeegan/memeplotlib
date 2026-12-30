@@ -43,7 +43,7 @@ re-exported from `memeplotlib/__init__.py`. The source lives under
 
 ### Rendering backends — match this for new code
 
-- **Three backends**: `"memegen"` (default for memegen catalogue templates),
+- **Three backends**: `"memegen"` (default for memegen catalog templates),
   `"pillow"` (default for custom images / when client-only knobs are
   passed), `"matplotlib"` (legacy, opt-in). The `"auto"` policy picks
   between the first two; `"matplotlib"` must be requested explicitly.
@@ -58,7 +58,7 @@ re-exported from `memeplotlib/__init__.py`. The source lives under
   `UserWarning`.
 - **Never drop an option silently**: if the chosen backend can't apply a
   per-call option, warn through `_warn_ignored_options`.
-- **memegen never honours custom outlines**: any non-default
+- **memegen never honors custom outlines**: any non-default
   `outline_color` / `outline_width`, passed or set in `config`, forces the
   Pillow backend under `auto`. memegen always renders a hard-coded black
   stroke.
@@ -77,7 +77,7 @@ re-exported from `memeplotlib/__init__.py`. The source lives under
   `~,/:` safe.
 - **Backend selection respects `config["backend"]`**: `render_meme` first
   collapses `backend="auto"` to `config["backend"]`, then runs the
-  heuristic in `_select_backend`. Tests can pin behaviour by setting
+  heuristic in `_select_backend`. Tests can pin behavior by setting
   `config["backend"] = "matplotlib"` (the legacy autouse fixture in
   `tests/conftest.py` does exactly this).
 
@@ -155,8 +155,7 @@ sphinx-build -W docs docs/_build
 sphinx-build -D sphinx_gallery_conf.filename_pattern=plot_2 docs docs/_build
 
 # numpydoc validation (uses [tool.numpydoc_validation] from pyproject.toml)
-python -c "from numpydoc.validate import validate; \
-           [print(n, validate(n)['errors']) for n in [...]]"
+numpydoc lint src/memeplotlib/_api.py src/memeplotlib/_meme.py src/memeplotlib/_url.py
 
 # Build & inspect wheel
 python -m build && unzip -l dist/*.whl | grep -E "Anton|LICENSE"
@@ -165,7 +164,7 @@ python -m build && unzip -l dist/*.whl | grep -E "Anton|LICENSE"
 memeplotlib list
 memeplotlib meme buzz "hello" "world" --out /tmp/hello.png
 
-# MCP server (after Phase 8)
+# MCP server
 memeplotlib-mcp   # reads JSON-RPC on stdin
 ```
 
@@ -201,7 +200,7 @@ memeplotlib-mcp   # reads JSON-RPC on stdin
   fixture in `tests/conftest.py` points it at `tmp_path`, so tests never
   touch the user's real cache. Tests touching the registry should still
   `monkeypatch.setitem(config, "cache_enabled", False)` when they need
-  a guaranteed cache miss. `Template.get_image()` honours
+  a guaranteed cache miss. `Template.get_image()` honors
   `config["cache_enabled"]` so disabling at the config level is
   sufficient — you do not also need to construct a fresh `TemplateCache`.
 - **memegen rendered URLs are dynamic** — the path embeds caption text,
@@ -217,8 +216,6 @@ memeplotlib-mcp   # reads JSON-RPC on stdin
 
 - Feature branches: `feat/<short-name>`.
 - Bugfix branches: `fix/<short-name>`.
-- This refactor branch: `chore/comprehensive-review` (or whatever name
-  the worktree was created with).
 - Open one PR per logical change. `ci.yml` runs lint only (ruff, black,
   `mypy --strict`) on every push/PR — run `pytest --cov --mpl` locally
   before pushing. The full Python 3.11–3.15 × ubuntu/macos/windows matrix,

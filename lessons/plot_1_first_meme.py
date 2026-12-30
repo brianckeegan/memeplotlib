@@ -124,9 +124,9 @@ fig, ax = memes.meme("drake", "starting early", "starting at midnight")
 # Change the color and the capitals
 # ---------------------------------
 #
-# Captions are white unless you choose another color. Add ``color=`` and the name
-# of a color, after the captions. A long line of code is easier to read when each
-# argument has its own line, and Python runs it the same way.
+# Captions are white in most templates. To choose another color, add ``color=`` and
+# the name of a color, after the captions. A long line of code is easier to read
+# when each argument has its own line, and Python runs it the same way.
 
 fig, ax = memes.meme(
     "buzz",

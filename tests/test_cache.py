@@ -10,7 +10,7 @@ import pytest
 import responses
 from PIL import Image
 
-from memeplotlib._cache import TemplateCache
+from memeplotlib._cache import TemplateCache, decode_image
 
 
 @pytest.fixture
@@ -268,3 +268,10 @@ def _png_bytes() -> bytes:
     buf = io.BytesIO()
     Image.new("RGBA", (2, 2)).save(buf, format="PNG")
     return buf.getvalue()
+
+
+@pytest.mark.parametrize("suffix", [".png", ".tif"])
+def test_16_bit_grayscale_is_scaled(tmp_path, suffix):
+    path = tmp_path / f"scan{suffix}"
+    Image.fromarray(np.array([[0, 32896, 65535]], dtype=np.uint16)).save(path)
+    assert decode_image(path)[0].tolist() == [[v, v, v, 255] for v in (0, 128, 255)]

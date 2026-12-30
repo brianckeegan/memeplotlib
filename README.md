@@ -91,7 +91,7 @@ fig = memes.memify(fig, "exam week", savefig="my_chart.png")
   four short tutorials that you can also download as notebooks.
 - [User guide](https://brianckeegan.github.io/memeplotlib/user_guide.html):
   how to change the font, color or size, and more.
-- [Fixing common errors](https://brianckeegan.github.io/memeplotlib/common_errors.html):
+- [Fixing Common Errors](https://brianckeegan.github.io/memeplotlib/common_errors.html):
   what each message means and what to do.
 - [Advanced guides](https://brianckeegan.github.io/memeplotlib/advanced/index.html):
   rendering backends, every setting, caching, alt text and the `Meme` class.

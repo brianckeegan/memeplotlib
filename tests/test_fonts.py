@@ -4,10 +4,11 @@ from __future__ import annotations
 
 import shutil
 
+import matplotlib.pyplot as plt
 import pytest
 from matplotlib.font_manager import fontManager
 
-from memeplotlib import _fonts
+from memeplotlib import _fonts, memify
 from memeplotlib._fonts import resolve_font
 from tests.conftest import user_warnings
 
@@ -56,3 +57,14 @@ def test_missing_bundled_font_is_a_clear_error(monkeypatch):
     monkeypatch.setattr(_fonts, "_lookup", lambda font: None)
     with pytest.raises(FileNotFoundError, match="installation of memeplotlib is incomplete"):
         resolve_font("impact")
+
+
+def test_bold_is_requested_only_where_it_exists(caplog):
+    assert _fonts.caption_weight("DejaVu Sans") == "bold"
+    resolve_font("Anton")
+    assert _fonts.caption_weight("Anton") == "normal"
+
+    fig = plt.figure()
+    memify(fig, "hello", font="Anton")
+    fig.canvas.draw()
+    assert "findfont" not in caplog.text

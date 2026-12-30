@@ -17,13 +17,14 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
-import numpy as np  # noqa: E402
 import pytest  # noqa: E402
 from PIL import Image  # noqa: E402
 
 from memeplotlib import meme, memify  # noqa: E402
 
-_TOLERANCE = 30  # generous because text rasterization still varies slightly
+# Text rasterization varies slightly between platforms. A missing caption, or one
+# in the wrong color, differs by more than this.
+_TOLERANCE = 8
 _BUNDLED_FONT = "Anton"
 
 # matplotlib 3.11 measures text extents differently, so auto-fit captions
@@ -36,12 +37,9 @@ _BASELINE_DIR = "baseline" if matplotlib.__version_info__ >= (3, 11) else "basel
 
 @pytest.fixture
 def local_template(tmp_path):
-    """Write a deterministic 200x300 RGBA PNG to disk for use as a template."""
-    rng = np.random.default_rng(seed=1234)
-    arr = rng.integers(0, 255, (200, 300, 4), dtype=np.uint8)
-    arr[..., 3] = 255  # full opacity
+    """Write a plain 300x200 PNG to disk for use as a template."""
     path = tmp_path / "template.png"
-    Image.fromarray(arr).save(str(path))
+    Image.new("RGB", (300, 200), "steelblue").save(path)
     return str(path)
 
 

@@ -1,8 +1,9 @@
-"""Text encoding and wrapping utilities for memeplotlib."""
+"""Caption checks, text styles and memegen URL encoding."""
 
 from __future__ import annotations
 
-import textwrap
+import re
+from collections.abc import Iterable
 
 # memegen URL encoding table
 _ENCODE_MAP = [
@@ -46,6 +47,9 @@ def encode_text_for_url(text: str) -> str:
     >>> encode_text_for_url("one_two")
     'one__two'
     """
+    # memegen can't express two spaces in a row ("__" is an underscore), and it
+    # fails on carriage returns.
+    text = re.sub(" {2,}", " ", text.replace("\r\n", "\n").replace("\r", "\n"))
     result = text
     for char, replacement in _ENCODE_MAP:
         result = result.replace(char, replacement)
@@ -57,89 +61,32 @@ def encode_text_for_url(text: str) -> str:
     return result
 
 
-_SENTINEL = "\x00"
-
-# Tilde-escape decode pairs (no ambiguity, safe to apply directly)
-_TILDE_DECODE_MAP = [
-    ("?", "~q"),
-    ("&", "~a"),
-    ("%", "~p"),
-    ("#", "~h"),
-    ("/", "~s"),
-    ("\\", "~b"),
-    ("<", "~l"),
-    (">", "~g"),
-    ("\n", "~n"),
-]
-
-
-def decode_text_from_url(text: str) -> str:
-    """Decode text from memegen API URL format back to plain text.
-
-    Reverses the encoding applied by :func:`encode_text_for_url`.
+def check_captions(lines: Iterable[object]) -> None:
+    """Raise a helpful error for captions that are not text.
 
     Parameters
     ----------
-    text : str
-        The URL-encoded text to decode.
+    lines : iterable of object
+        The captions as passed by the caller. ``None`` counts as empty.
 
-    Returns
-    -------
-    str
-        Plain text with special characters restored.
-
-    Examples
-    --------
-    >>> decode_text_from_url("hello_world")
-    'hello world'
-    >>> decode_text_from_url("one__two")
-    'one_two'
+    Raises
+    ------
+    TypeError
+        If a caption is neither a string nor ``None``.
     """
-    result = text
-
-    # First pass: protect doubled sequences with sentinels
-    result = result.replace("__", _SENTINEL + "UNDERSCORE")
-    result = result.replace("--", _SENTINEL + "DASH")
-    result = result.replace("''", _SENTINEL + "QUOTE")
-
-    # Decode single-char mappings
-    result = result.replace("_", " ")
-
-    # Decode tilde escapes
-    for char, replacement in _TILDE_DECODE_MAP:
-        result = result.replace(replacement, char)
-
-    # Restore sentinels to their original characters
-    result = result.replace(_SENTINEL + "UNDERSCORE", "_")
-    result = result.replace(_SENTINEL + "DASH", "-")
-    result = result.replace(_SENTINEL + "QUOTE", '"')
-
-    return result
-
-
-def wrap_text(text: str, max_chars_per_line: int = 30) -> str:
-    """Word-wrap text to fit within a bounding box.
-
-    Tries to balance line lengths for a visually appealing result.
-    Returns text with newlines inserted at wrap points.
-
-    Parameters
-    ----------
-    text : str
-        The text to wrap.
-    max_chars_per_line : int, optional
-        Maximum characters per line (default: 30).
-
-    Returns
-    -------
-    str
-        Wrapped text with ``\\n`` at break points.
-    """
-    if len(text) <= max_chars_per_line:
-        return text
-
-    lines = textwrap.wrap(text, width=max_chars_per_line)
-    return "\n".join(lines)
+    for line in lines:
+        if line is None or isinstance(line, str):
+            continue
+        if isinstance(line, (list, tuple)):
+            raise TypeError(
+                f"Each caption must be its own argument, but one is a {type(line).__name__}. "
+                f'Write "first", "second" without brackets, or put a star before the '
+                f"{type(line).__name__}'s name: *captions."
+            )
+        raise TypeError(
+            f"Each caption must be text, but one is {line!r} ({type(line).__name__}). "
+            f"Put it in quotation marks or use str()."
+        )
 
 
 _VALID_STYLES = {"upper", "lower", "none"}

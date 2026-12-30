@@ -196,9 +196,7 @@ def render_meme_tool(
             raise ValueError("Pass either 'lines' or 'top'/'bottom', not both.")
         captions = list(lines)
     else:
-        captions = []
-        if top is not None:
-            captions.append(top)
+        captions = [] if top is None and bottom is None else [top or ""]
         if bottom is not None:
             captions.append(bottom)
 

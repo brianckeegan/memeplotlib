@@ -25,6 +25,7 @@ from typing import Any
 
 import numpy as np
 from matplotlib.colors import to_rgba
+from matplotlib.font_manager import get_font
 from PIL import Image, ImageColor, ImageDraw, ImageFont
 
 from memeplotlib._fonts import resolve_font
@@ -159,6 +160,19 @@ def warn_unfittable(text: str) -> None:
     )
 
 
+def _warn_missing_characters(text: str, font_path: Path) -> None:
+    """Warn about characters that *font_path* would draw as empty boxes."""
+    font = get_font(font_path)
+    missing = [
+        c for c in dict.fromkeys(text) if not c.isspace() and not font.get_char_index(ord(c))
+    ]
+    if missing:
+        warn_user(
+            f"The font {font.family_name!r} has no {', '.join(map(repr, missing))}; "
+            f"a box appears instead. Choose a font that has it."
+        )
+
+
 def _to_rgba(color: Any) -> tuple[int, ...]:
     """Resolve any matplotlib or Pillow color spec to an 8-bit RGBA tuple."""
     try:
@@ -205,6 +219,7 @@ def _draw_caption(
     )
 
     _, font_path = resolve_font(font)
+    _warn_missing_characters(display_text, font_path)
     pil_font, wrapped = _fit_font_to_box(
         display_text, font_path, (box_w, box_h), initial=initial_size, outline_width=outline_width
     )

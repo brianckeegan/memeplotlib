@@ -6,8 +6,10 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import numpy as np
 import pytest
 from matplotlib import patheffects
+from matplotlib.backend_bases import FigureCanvasBase
 
 from memeplotlib._rendering import (
     _auto_fontsize,
@@ -16,7 +18,7 @@ from memeplotlib._rendering import (
     render_meme,
     render_memify,
 )
-from memeplotlib._template import TextPosition
+from memeplotlib._template import Template, TextPosition
 
 
 class TestAutoFontsize:
@@ -58,7 +60,7 @@ class TestAutoFontsizeConfig:
     def test_explicit_fontsize_overrides_auto(self):
         fig, ax = plt.subplots()
         pos = TextPosition()
-        txt = _draw_meme_text(ax, "hello", 0.5, 0.9, pos, fontsize=24.0)
+        txt = _draw_meme_text(ax, "hello", pos, fontsize=24.0)
         # The text object should start at the explicit size (may be shrunk by
         # _fit_text_to_box, but never larger)
         assert txt.get_fontsize() <= 24.0
@@ -82,14 +84,14 @@ class TestDrawMemeText:
     def test_creates_text_object(self):
         fig, ax = plt.subplots()
         pos = TextPosition()
-        txt = _draw_meme_text(ax, "hello", 0.5, 0.9, pos)
+        txt = _draw_meme_text(ax, "hello", pos)
         assert txt is not None
         assert txt.get_text() == "HELLO"  # default style is upper
 
     def test_text_has_path_effects(self):
         fig, ax = plt.subplots()
         pos = TextPosition()
-        txt = _draw_meme_text(ax, "hello", 0.5, 0.9, pos)
+        txt = _draw_meme_text(ax, "hello", pos)
         effects = txt.get_path_effects()
         assert len(effects) == 2
         assert isinstance(effects[0], patheffects.Stroke)
@@ -97,19 +99,19 @@ class TestDrawMemeText:
     def test_custom_color(self):
         fig, ax = plt.subplots()
         pos = TextPosition()
-        txt = _draw_meme_text(ax, "hello", 0.5, 0.9, pos, color="yellow")
+        txt = _draw_meme_text(ax, "hello", pos, color="yellow")
         assert txt.get_color() == "yellow"
 
     def test_style_none_preserves_case(self):
         fig, ax = plt.subplots()
         pos = TextPosition()
-        txt = _draw_meme_text(ax, "Hello World", 0.5, 0.9, pos, style="none")
+        txt = _draw_meme_text(ax, "Hello World", pos, style="none")
         assert txt.get_text() == "Hello World"
 
     def test_style_lower(self):
         fig, ax = plt.subplots()
         pos = TextPosition()
-        txt = _draw_meme_text(ax, "HELLO", 0.5, 0.9, pos, style="lower")
+        txt = _draw_meme_text(ax, "HELLO", pos, style="lower")
         assert txt.get_text() == "hello"
 
 
@@ -161,6 +163,28 @@ class TestRenderMeme:
         assert len(texts) == 2
 
 
+@pytest.mark.parametrize("backend", ["pillow", "matplotlib"])
+@pytest.mark.parametrize(("align", "edge"), [("left", 0.1), ("center", 0.5), ("right", 0.9)])
+def test_captions_keep_to_their_side_of_the_box(backend, align, edge):
+    box = TextPosition(anchor_x=0.1, anchor_y=0.3, scale_x=0.8, scale_y=0.4, align=align)
+    template = Template(id="t", name="t", image_url="unused", text_positions=[box])
+    template._image_array = np.full((200, 400, 4), (0, 0, 0, 255), np.uint8)
+
+    fig, _ = render_meme(template, ["HI"], backend=backend)
+    fig.canvas.draw()
+    pixels = np.asarray(fig.canvas.buffer_rgba())
+    columns = np.flatnonzero((pixels == 255).all(axis=2).any(axis=0))
+    near = {"left": columns.min(), "right": columns.max(), "center": np.median(columns)}[align]
+    assert near / pixels.shape[1] == pytest.approx(edge, abs=0.03)
+
+
+def test_failure_closes_the_new_figure(sample_template):
+    before = plt.get_fignums()
+    with pytest.raises(ValueError):
+        render_meme(sample_template, ["hi"], color="bogus", backend="matplotlib")
+    assert plt.get_fignums() == before
+
+
 class TestRenderMemify:
     def test_adds_overlay_axes(self):
         fig, ax = plt.subplots()
@@ -198,6 +222,54 @@ class TestRenderMemify:
         fig, ax = plt.subplots()
         with pytest.raises(ValueError, match="Invalid position"):
             render_memify(fig, ["text"], position="diagonal")
+
+    @pytest.mark.parametrize("close", [plt.close, FigureCanvasBase])
+    def test_closed_figure_matches_open_figure(self, close):
+        """Notebooks close a figure when its cell ends; caption it in the next.
+
+        matplotlib 3.11 leaves a closed figure with a plain canvas that can't
+        render. ``FigureCanvasBase(fig)`` attaches one on any version.
+        """
+        sizes = []
+        for prepare in (lambda fig: None, close):
+            fig, ax = plt.subplots()
+            ax.bar(["Mon", "Tue"], [1, 7])
+            prepare(fig)
+            render_memify(fig, ["a caption that has to shrink to fit"], fontsize=90)
+            sizes.append(fig.axes[-1].texts[0].get_fontsize())
+        assert sizes[0] == sizes[1] < 90
+
+    def test_dollar_signs_are_text(self):
+        fig = plt.figure()
+        render_memify(fig, ["$5 & 10% of $20"])
+        fig.canvas.draw()  # raised ParseException
+        assert not fig.axes[-1].texts[0].get_parse_math()
+
+    def test_captions_cover_every_chart(self):
+        fig, ax = plt.subplots()
+        ax.twinx()
+        ax.set_zorder(5)
+        render_memify(fig, ["hello"])
+        assert fig.axes[-1].get_zorder() > 5
+
+    def test_chart_stays_the_current_axes(self):
+        fig, ax = plt.subplots()
+        render_memify(fig, ["hello"])
+        assert plt.gca() is ax
+
+    @pytest.mark.parametrize("bad", [{"style": "bogus"}, {"color": "bogus"}])
+    def test_failure_leaves_no_overlay(self, bad):
+        fig, ax = plt.subplots()
+        with pytest.raises(ValueError):
+            render_memify(fig, ["hello"], **bad)
+        assert fig.axes == [ax]
+
+    def test_subfigure_of_closed_figure(self, sample_template):
+        fig = plt.figure()
+        ax = fig.subfigures(1, 2)[0].subplots()
+        FigureCanvasBase(fig)
+        render_meme(sample_template, ["top"], ax=ax, backend="matplotlib")
+        assert len(ax.texts) == 1
 
 
 class TestAnimatedMemegenResponses:

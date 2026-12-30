@@ -5,7 +5,7 @@ from __future__ import annotations
 import matplotlib.pyplot as plt
 import pytest
 
-from memeplotlib import Meme, Template, meme, rc_context
+from memeplotlib import Meme, Template, meme, memify, rc_context
 from memeplotlib import _rendering as rendering
 from tests.conftest import user_warnings
 
@@ -100,3 +100,40 @@ class TestTextKwargAliases:
         (text,) = ax.texts
         assert text.get_fontweight() == "normal"
         assert text.get_horizontalalignment() == "left"
+
+
+@pytest.mark.parametrize("backend", ["pillow", "matplotlib"])
+def test_captions_must_be_text(sample_image_file, backend):
+    for captions, message in [(["a", "b"], "star before"), (2026, "2026 .int.")]:
+        with pytest.raises(TypeError, match=message):
+            meme(sample_image_file, captions, backend=backend)
+        with pytest.raises(TypeError, match=message):
+            memify(plt.figure(), captions)
+
+
+def test_none_is_an_empty_caption(sample_image_file):
+    _, ax = meme(sample_image_file, None, "below", backend="matplotlib")
+    assert [text.get_text() for text in ax.texts] == ["BELOW"]
+
+
+def test_memify_given_axes_says_so():
+    _, ax = plt.subplots()
+    with pytest.raises(TypeError, match="Pass fig, not ax"):
+        memify(ax, "hello")
+
+
+def test_none_means_the_default(buzz, used_backend):
+    meme(buzz, "hi", fontsize=None, outline_color=None, outline_width=None)
+    assert used_backend == ["memegen"]
+
+
+def test_background_has_two_captions(buzz, used_backend):
+    buzz.lines_count = 4
+    with pytest.warns(UserWarning, match="custom background has 2 .* ignoring extra text: 'c'"):
+        meme(buzz, "a", "b", "c", background="https://example.com/bg.png")
+
+
+def test_pillow_warns_about_characters_the_font_lacks(sample_image_file):
+    with pytest.warns(UserWarning, match="'Anton' has no '你', '好'; a box") as record:
+        meme(sample_image_file, "hi 你好 你", font="Anton")
+    assert len(record) == 1

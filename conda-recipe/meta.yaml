@@ -15,6 +15,10 @@ build:
   noarch: python
   script: {{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
   number: 0
+  # Without these, a noarch package gets no commands on Windows.
+  entry_points:
+    - memeplotlib = memeplotlib.__main__:main
+    - memeplotlib-mcp = memeplotlib._mcp:main
 
 requirements:
   host:
@@ -28,6 +32,8 @@ requirements:
     - numpy >=1.23.2
     - platformdirs >=2.0.0
     - pillow >=10.3.0
+  run_constrained:
+    - mcp >=2,<3
 
 test:
   imports:

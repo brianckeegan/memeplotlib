@@ -2,7 +2,7 @@
 
 import pytest
 
-from memeplotlib._text import apply_style, decode_text_from_url, encode_text_for_url, wrap_text
+from memeplotlib._text import apply_style, encode_text_for_url
 
 
 class TestEncodeTextForUrl:
@@ -51,32 +51,13 @@ class TestEncodeTextForUrl:
     def test_multiple_spaces(self):
         assert encode_text_for_url("a b c") == "a_b_c"
 
+    def test_repeated_spaces_become_one(self):
+        # "__" is memegen's code for an underscore.
+        assert encode_text_for_url("hello   world") == "hello_world"
+        assert encode_text_for_url("a_  b") == "a__-b"
 
-class TestDecodeTextFromUrl:
-    def test_underscores_to_spaces(self):
-        assert decode_text_from_url("hello_world") == "hello world"
-
-    def test_double_underscore(self):
-        assert decode_text_from_url("hello__world") == "hello_world"
-
-    def test_tilde_escapes(self):
-        assert decode_text_from_url("what~q") == "what?"
-        assert decode_text_from_url("this_~a_that") == "this & that"
-
-
-class TestWrapText:
-    def test_short_text_unchanged(self):
-        assert wrap_text("hello", max_chars_per_line=30) == "hello"
-
-    def test_long_text_wraps(self):
-        text = "this is a much longer text that should be wrapped"
-        result = wrap_text(text, max_chars_per_line=20)
-        assert "\n" in result
-        for line in result.split("\n"):
-            assert len(line) <= 20
-
-    def test_single_word_no_wrap(self):
-        assert wrap_text("superlongword", max_chars_per_line=30) == "superlongword"
+    def test_windows_newlines(self):
+        assert encode_text_for_url("a\r\nb\rc") == "a~nb~nc"
 
 
 class TestApplyStyle:

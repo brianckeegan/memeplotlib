@@ -179,12 +179,13 @@ fig, ax = memes.meme(
 #   written in small letters.
 # * **A warning says** ``ignoring extra text``. You wrote more captions than the
 #   template has, and the last ones were left out.
-# * **The error says** ``'int' object has no attribute 'upper'``. Put quotation
-#   marks around each number, as in ``"1"``.
+# * **The error says** ``Each caption must be text``. Put quotation marks around
+#   each number, as in ``"1"``. Version 1.0.0 says ``'int' object has no attribute
+#   'upper'`` instead.
 #
 # The page `Fixing Common Errors <https://brianckeegan.github.io/memeplotlib/common_errors.html>`_
 # explains the last three under "Template 'distracted boyfriend' not found",
-# "Ignoring extra text" and "'int' object has no attribute 'upper'".
+# "Ignoring extra text" and "Each caption must be text".
 #
 # Next
 # ----
