@@ -45,7 +45,7 @@ next to its result, and the :doc:`API reference <api>` describes every function.
 .. toctree::
    :hidden:
 
-   Tutorials <lessons/index>
+   Lessons <lessons/index>
    User guide <user_guide>
    Fixing common errors <common_errors>
    Advanced guides <advanced/index>
