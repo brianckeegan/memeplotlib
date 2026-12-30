@@ -35,6 +35,7 @@ Contents
    :caption: Contents
 
    tutorial
+   lessons/index
    user_guide
    common_errors
    advanced/index
