@@ -40,10 +40,12 @@ dependencies = [
 
 [project.optional-dependencies]
 docs = [
-    "sphinx>=7.0",
+    "sphinx>=8.1",
     "sphinx-gallery>=0.16.0",
     "pydata-sphinx-theme>=0.15",
     "numpydoc>=1.7",
+    "sphinx-notfound-page>=1.1",
+    "sphinxext-opengraph>=0.10",
     "matplotlib>=3.8.0",
 ]
 dev = [

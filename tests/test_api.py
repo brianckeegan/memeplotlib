@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import inspect
+
 import matplotlib.pyplot as plt
 import pytest
 from PIL import Image
@@ -76,3 +78,10 @@ def test_memify_dpi_needs_a_file():
         memify(plt.figure(), "a", dpi=50)
     with pytest.raises(ValueError, match="dpi must be more than 0"):
         memify(plt.figure(), "a", dpi=0)
+
+
+def test_help_shows_readable_defaults():
+    """The API reference and ``help(meme)`` print the signature."""
+    signature = str(inspect.signature(meme))
+    assert "font: 'str | None' = <default>" in signature
+    assert "object at 0x" not in signature

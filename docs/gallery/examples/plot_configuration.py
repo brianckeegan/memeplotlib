@@ -25,7 +25,7 @@ memes.config["outline_color"] = "blue"
 memes.config["outline_width"] = 3.0
 memes.config["style"] = "none"
 
-memes.meme("buzz", "custom defaults", "applied everywhere")
+fig, ax = memes.meme("buzz", "custom defaults", "applied everywhere")
 
 # %%
 # Reset back to the original defaults.

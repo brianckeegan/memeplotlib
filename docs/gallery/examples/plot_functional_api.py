@@ -18,7 +18,7 @@ For matplotlib users who want to keep working with the figure that
 
 import memeplotlib as memes
 
-memes.meme(
+fig, ax = memes.meme(
     "drake",
     "writing tests",
     "shipping to prod",
@@ -39,4 +39,4 @@ fig, ax = memes.meme(
     "every API call everywhere",
 )
 # fig and ax are real matplotlib objects — annotate, savefig, etc.
-ax.set_title("functional API output", fontsize=14)
+title = ax.set_title("functional API output", fontsize=14)

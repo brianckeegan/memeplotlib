@@ -16,7 +16,7 @@ look.
 
 import memeplotlib as memes
 
-memes.meme(
+fig, ax = memes.meme(
     "drake",
     "writing tests",
     "shipping to prod",
@@ -32,7 +32,7 @@ memes.meme(
 # Use ``fontsize`` to set the text size in pixels of the template image. A
 # caption that does not fit its space is drawn smaller.
 
-memes.meme(
+fig, ax = memes.meme(
     "buzz",
     "big text",
     "big memes",
@@ -45,7 +45,7 @@ memes.meme(
 #
 # Adjust ``outline_color`` and ``outline_width`` for the classic meme look.
 
-memes.meme(
+fig, ax = memes.meme(
     "buzz",
     "white on black",
     "the classic",

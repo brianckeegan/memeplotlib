@@ -39,7 +39,12 @@ _Target = TypeVar("_Target", "Figure", "Axes")
 # Sentinel used to detect whether the caller explicitly supplied a value.
 # We need this because `None` is also a legal user-supplied default for
 # several knobs and the default-from-config behavior was already in place.
-_UNSET: Any = object()
+class _Unset:
+    def __repr__(self) -> str:
+        return "<default>"  # shown in help() and in the API reference
+
+
+_UNSET: Any = _Unset()
 
 
 def meme(
