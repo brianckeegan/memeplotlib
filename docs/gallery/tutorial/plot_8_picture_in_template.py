@@ -136,8 +136,8 @@ fig, ax = memes.meme(
 # If something went wrong
 # -----------------------
 #
-# * **The picture is missing.** Check that the name in the curly brackets is
-#   ``"style"``. Version 1.1.0 of memeplotlib doesn't tell you about a wrong name.
+# * ``An overlay has no key``: the name in the curly brackets must be ``"style"``. Older
+#   versions of memeplotlib don't show this error, and the picture is missing.
 # * **There is a warning that memegen rejected the request.** memegen could not load
 #   the picture. Open its address in your browser. You should see only the picture,
 #   and not a page around it.

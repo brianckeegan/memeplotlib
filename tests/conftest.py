@@ -182,7 +182,9 @@ def _block_real_network(request):
     if request.node.get_closest_marker("allow_network"):
         yield
         return
-    pytest_socket.disable_socket(allow_unix_socket=True)
+    # Unix sockets too: asyncio opens one on Linux and macOS, but a TCP socket on
+    # Windows. This way a missing mark fails everywhere, not only on Windows.
+    pytest_socket.disable_socket()
     try:
         yield
     finally:

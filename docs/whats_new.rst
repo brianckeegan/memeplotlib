@@ -12,6 +12,17 @@ Every example needs this line first:
 
    import memeplotlib as memes
 
+Version 1.1.1
+-------------
+
+**Clear errors for pictures on templates.** A mistake in ``overlays``, such as writing
+``url`` in place of ``style``, was ignored, and the picture was missing. It is now an
+error that says what to write. See :doc:`tutorial/plot_8_picture_in_template`.
+
+**More help.** The :doc:`flow chart <choosing>` leads you to the right function. The
+:doc:`tutorial <tutorial/index>` has four new parts, and there is a guide for
+:doc:`making memes with an AI assistant <advanced/mcp>`.
+
 Version 1.1.0
 -------------
 

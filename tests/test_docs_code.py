@@ -88,6 +88,8 @@ def test_every_public_name_is_in_the_table():
     assert listed == set(memeplotlib.__all__) - other
 
 
+@pytest.mark.allow_network  # asyncio on Windows; see TestWireFormat in test_mcp.py
+@pytest.mark.allow_hosts(["127.0.0.1", "::1"])
 def test_the_guide_for_assistants_matches_the_server():
     pytest.importorskip("mcp")
     from memeplotlib import _mcp
