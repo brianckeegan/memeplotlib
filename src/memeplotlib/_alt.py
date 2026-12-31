@@ -77,8 +77,10 @@ def default_meme_alt_text(
     name = template.name or template.id
     if template.is_memegen:
         subject = f'Meme using the "{name}" template'
-    else:
+    elif template.name:
         subject = f'Meme using the image "{name}"'
+    else:
+        subject = "Meme using a picture"
     if layout == "top":
         return _describe_bar(subject, lines)
     slots = max(len(template.text_positions), template.lines_count)

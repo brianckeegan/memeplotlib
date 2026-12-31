@@ -335,11 +335,12 @@ class TestDroppedLinesWarning:
         with pytest.warns(UserWarning, match="memify position 'top' has 1 caption slot"):
             render_memify(fig, ["kept", "dropped"], position="top")
 
-    def test_warning_points_at_caller(self, sample_image_file):
+    def test_warning_points_at_caller(self, sample_template):
         from memeplotlib import meme
 
+        sample_template.is_memegen = True
         with pytest.warns(UserWarning, match="caption slot") as record:
-            meme(sample_image_file, "a", "b", "c")
+            meme(sample_template, "a", "b", "c")
         assert record[0].filename == __file__
 
 
