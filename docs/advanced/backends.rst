@@ -14,13 +14,15 @@ picks for you:
 ``"pillow"``
     The blank template is downloaded and captions are drawn locally with
     Pillow. Used for your own images and URLs, and whenever you ask for
-    something memegen can't do: an explicit ``fontsize``,
-    ``outline_color`` or ``outline_width``, an outline changed in
-    ``config``, a ``style`` other than ``"upper"``, a character that memegen
-    leaves out (it has Latin letters, common symbols and emoji), a font memegen
-    doesn't
-    have, ``layout="top"`` without an option that only memegen has, or
-    per-line styling with :meth:`Meme.line <memeplotlib.Meme.line>`.
+    something memegen can't do:
+
+    * an explicit ``fontsize``, ``outline_color`` or ``outline_width``, or an
+      outline changed in ``config``
+    * a ``style`` other than ``"upper"``
+    * a font that memegen doesn't have
+    * a character that memegen leaves out (see `Characters that a font lacks`_)
+    * ``layout="top"``, unless you also use an option that only memegen has
+    * per-line styling with :meth:`Meme.line <memeplotlib.Meme.line>`
 ``"matplotlib"``
     Captions are drawn as matplotlib text artists. Use it when you need
     extra :meth:`~matplotlib.axes.Axes.text` keyword arguments such as
@@ -61,3 +63,33 @@ snapshot of them from the memegen repository for templates whose boxes
 aren't plain top/bottom (``gru``, ``db``, ``woman-cat``, and others). Any
 other template gets top/bottom boxes, or equal horizontal bands when it
 has three or more lines.
+
+Characters that a font lacks
+----------------------------
+
+memegen has Latin letters, common symbols and emoji. It leaves out every other
+character without a message, and that includes Greek, Cyrillic, Chinese, ``♥``,
+``π`` and the en dash. ``"auto"`` therefore uses Pillow for a caption with such a
+character, and ``backend="memegen"`` warns. memegen doesn't document what it can
+draw, so memeplotlib's rule comes from trying characters on the live service. It
+doesn't check captions in memegen's Noto Sans, Japanese, Hebrew and Arabic fonts,
+which have letters of their own.
+
+The other two backends borrow each missing character from an installed font. They
+choose one font per alphabet and prefer bold ones. If no font has a character, a
+box appears and there is a ``UserWarning``.
+
+Emoji depend on the backend:
+
+``"memegen"``
+    memegen's own emoji.
+``"pillow"``
+    In color, from Noto Color Emoji on Linux, Apple Color Emoji on macOS or Segoe
+    UI Emoji on Windows. Without that font, they have one color.
+``"matplotlib"``
+    Always in one color, because matplotlib can't draw color fonts. This includes
+    :func:`~memeplotlib.memify`.
+
+Borrowed characters go from left to right, one piece after another. In a caption
+that mixes right-to-left text with emoji or Latin letters, the pieces can end up
+in the wrong order.

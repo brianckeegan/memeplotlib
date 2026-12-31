@@ -43,6 +43,9 @@ which is useful for templates with more than two text positions:
    :alt: Galaxy Brain meme, four panels with an ever brighter brain: "using print()", "using logging", "using a debugger", "reading the source"
    :width: 400px
 
+In a notebook, a ``Meme`` on the last line of a cell shows the picture, so you can
+leave out ``show()``.
+
 You can also pass initial text lines directly to the constructor:
 
 .. code-block:: python
@@ -69,7 +72,31 @@ does:
 
 memeplotlib leaves the figure's margins and layout alone when you pass
 ``ax=``, so other plots in the figure are unaffected. The image is stretched to
-fill the axes.
+fill the axes. Call ``ax1.set_aspect("equal")`` afterward to give it back its own
+shape.
+
+Several memes in one figure
+---------------------------
+
+:func:`~memeplotlib.grid` makes the figure for you and doesn't stretch the memes. It
+takes tuples for plain memes, and ``Meme`` objects for memes with options of their
+own:
+
+.. code-block:: python
+
+   import memeplotlib as memes
+
+   fig, axes = memes.grid(
+       [
+           ("buzz", "homework", "homework everywhere"),
+           Meme("doge", "such study", color="yellow").line(1, "very tired", fontsize=60),
+           Meme("my_photo.jpg", "A caption in a bar above the photo", layout="top"),
+       ],
+       columns=3,
+       savefig="memes.png",
+   )
+
+``axes`` holds one axes per meme, in the same order.
 
 Styling a single line
 ---------------------
@@ -86,10 +113,16 @@ also style that caption alone:
    m.save("output.png")
 
 It accepts ``font``, ``color``, ``outline_color``, ``outline_width``,
-``fontsize``, ``style`` and ``position``. The last one moves the caption: a
-:class:`~memeplotlib.TextPosition` gives the left edge, top edge, width and
-height of its text box as fractions of the image, measured from the top-left
-corner:
+``fontsize``, ``style`` and ``position``.
+
+.. _moving-a-caption:
+
+Moving a caption
+----------------
+
+``position`` moves one caption. A :class:`~memeplotlib.TextPosition` gives the left
+edge, top edge, width and height of its text box as fractions of the image,
+measured from the top-left corner:
 
 .. code-block:: python
 
@@ -100,7 +133,11 @@ corner:
    Meme("buzz", "memes").line(1, "memes everywhere",
                               position=left_middle).show()
 
-Things to know:
+This works on templates and on your own pictures. To set all the boxes of a picture
+at once, see :doc:`templates`.
+
+Things to know
+--------------
 
 - Only the Pillow backend can style a single line, so any of these options
   selects it under ``backend="auto"``. If you force another backend, the

@@ -18,7 +18,7 @@ import responses
 from PIL import Image
 
 import memeplotlib as memes
-from memeplotlib import _fonts, _template, config
+from memeplotlib import _fallback, _fonts, _pillow, _template, config
 from tests.conftest import memegen_rendered_pattern, user_warnings
 
 pytestmark = pytest.mark.uses_default_backend
@@ -42,6 +42,8 @@ NOT_TRIGGERED = {
     "err-module-not-found",
     "err-python-too-old",
     "err-file-named-memeplotlib",
+    "err-name-not-defined",
+    "err-old-version",
 }
 
 
@@ -100,6 +102,16 @@ def _heic_photo(name: str) -> None:
     memes.meme(name, "hello")
 
 
+def _rare_character() -> None:
+    Path("my_photo.png").write_bytes(_png())
+    memes.meme("my_photo.png", "hello 🥹")
+
+
+def _grid_without_a_comma() -> None:
+    first, second = ("buzz", "hello"), ("buzz", "hello")
+    memes.grid([first(second)])
+
+
 def _memify(**kwargs) -> None:
     fig, _ = plt.subplots()
     memes.memify(fig, "hello", **kwargs)
@@ -117,6 +129,7 @@ CASES = [
         "err-too-many-captions",
         lambda: memes.meme("buzz", "memes", "memes everywhere", "and more memes"),
     ),
+    ("err-missing-character", _rare_character),
     ("err-unknown-color", lambda: memes.meme("buzz", "hello", color="yelow")),
     ("err-unknown-color", lambda: _memify(color="yelow")),
     ("err-unknown-option", lambda: memes.meme("buzz", "hello", colour="red")),
@@ -124,6 +137,10 @@ CASES = [
     ("err-font-not-found", lambda: memes.meme("buzz", "hello", font="Papyrus")),
     ("err-save-folder", lambda: memes.meme("buzz", "hello", savefig="memes/my_meme.png")),
     ("err-save-format", lambda: memes.meme("buzz", "hello", savefig="my_meme.docx")),
+    ("err-grid-brackets", lambda: memes.grid(("buzz", "hello"), ("buzz", "hello"))),
+    ("err-grid-tuple", lambda: memes.grid(["buzz", "hello"])),
+    ("err-grid-comma", _grid_without_a_comma),
+    ("err-pass-the-figure", lambda: memes.memify(plt.subplots()[1], "hello", make_room=True)),
 ]
 
 
@@ -146,6 +163,9 @@ def test_page_shows_the_real_messages(label, memegen, monkeypatch):
     monkeypatch.setattr(
         _fonts, "_lookup", lambda font: None if font == "Papyrus" else lookup(font)
     )
+    # Some have an emoji font.
+    monkeypatch.setattr(_fallback, "_best_font", lambda characters: None)
+    monkeypatch.setattr(_pillow, "_load_emoji_font", lambda: None)
 
     actual = [
         message

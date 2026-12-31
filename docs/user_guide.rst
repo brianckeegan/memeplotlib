@@ -6,6 +6,9 @@ can read them in any order. If you are new to memeplotlib, start with the first
 lesson, :doc:`lessons/plot_1_first_meme`. If you get an error message, see
 :doc:`common_errors`.
 
+This guide describes the newest version of memeplotlib. If a function or an option
+does not work for you, update yours first. See :ref:`err-old-version`.
+
 .. contents:: On this page
    :local:
    :depth: 1
@@ -55,7 +58,8 @@ To find an ID, search for a word:
    for template in memes.TemplateRegistry().search("boyfriend"):
        print(template["id"], "-", template["name"])
 
-This prints ``db - Distracted Boyfriend``, so the ID is ``db``:
+This prints ``db - Distracted Boyfriend``, so the ID is ``db``. Small spelling
+mistakes in the word are fine:
 
 .. code-block:: python
 
@@ -116,6 +120,9 @@ captions, next to a finished example:
 
 The examples come from memegen, and a few are not written for classrooms.
 
+If you write more captions than the template has places, the extra ones are left
+out and you see a warning. Your own pictures take any number of captions.
+
 Skip a caption
 ~~~~~~~~~~~~~~
 
@@ -151,7 +158,7 @@ Captions are changed to capital letters. To keep them as you typed them, add
 Use emoji and other alphabets
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Captions can hold emoji and letters of any alphabet:
+Captions can hold emoji and letters of other alphabets:
 
 .. code-block:: python
 
@@ -163,7 +170,10 @@ Captions can hold emoji and letters of any alphabet:
 
 If the font of the caption does not have a character, memeplotlib borrows it from
 another font on your computer. If no font has it, a box appears in its place and
-memeplotlib shows a warning. On charts, emoji have only one color.
+memeplotlib shows a warning. See :ref:`err-missing-character`.
+
+On your own pictures, emoji are in color if your computer has a color emoji font.
+On charts, they always have one color.
 
 Write above the picture
 ~~~~~~~~~~~~~~~~~~~~~~~
@@ -211,7 +221,7 @@ You can use as many of these options as you like:
    * - Option
      - What it changes
    * - ``color="yellow"``
-     - The color of the letters. matplotlib, the library memeplotlib is built
+     - The color of the letters, by name or by code, as in ``"#ff8800"``. matplotlib, the library memeplotlib is built
        on, has a `list of color names
        <https://matplotlib.org/stable/gallery/color/named_colors.html>`_.
    * - ``font="comic"``
@@ -268,8 +278,8 @@ your own file, including the ending, such as ``.jpg`` or ``.png``.
 If the picture is on a website, write its address instead, starting with
 ``https://``.
 
-Two captions go at the top and at the bottom. If you write more, they are spread
-evenly from top to bottom:
+Two captions go at the top and at the bottom. If you write three or more, they
+are spread evenly from top to bottom:
 
 .. code-block:: python
 
@@ -279,7 +289,7 @@ evenly from top to bottom:
    :alt: A tabby cat stares to one side with wide eyes. The captions "Monday", "Tuesday", "Wednesday" and "Thursday" are spread from top to bottom
    :width: 300px
 
-To choose the place of each caption yourself, see :doc:`advanced/meme_class`.
+To choose the place of each caption yourself, see :ref:`moving-a-caption`.
 
 The picture can also be something you already have in Python: a chart you made
 with matplotlib, an image you opened with Pillow, or a NumPy array of pixels. Give
@@ -410,6 +420,11 @@ There are two memes in a row. Add ``columns=3`` to change that, and
 of one meme, use ``memes.Meme("doge", "such study", color="yellow")`` in place of
 its parentheses.
 
+A photo works too: write its file name first, as in
+``("my_photo.jpg", "did you say", "exam tomorrow")``.
+
+The lesson :doc:`lessons/plot_5_several_memes` goes through this step by step.
+
 Put a meme next to a chart
 ~~~~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -424,6 +439,7 @@ Make a figure with several places in it. Draw the chart in one of them, and use
    left.bar(["Mon", "Tue", "Wed", "Thu", "Fri"], [1, 2, 2, 4, 7])
    left.set_title("Cups of coffee this week")
    memes.meme("doge", "such study", "very tired", ax=right)
+   right.set_aspect("equal")
    fig.tight_layout()
 
 .. image:: _static/examples/ug_meme_and_chart.png
@@ -432,8 +448,9 @@ Make a figure with several places in it. Draw the chart in one of them, and use
 
 ``plt.subplots(1, 2)`` makes one row with two places, which are called
 ``left`` and ``right`` here. ``figsize=(12, 5)`` is the width and height of
-the whole figure in inches. The meme is stretched to fill its place, so change
-these numbers if it looks squashed. ``fig.tight_layout()`` narrows the gaps.
+the whole figure in inches. A meme is stretched to fill its place, and
+``right.set_aspect("equal")`` gives it back its own shape.
+``fig.tight_layout()`` narrows the gaps.
 
 In a script, add ``plt.show()`` at the end to open the window.
 
@@ -526,6 +543,9 @@ directory, see :ref:`err-save-folder`.
 **File types.** The ending of the name decides the type. ``.png`` suits almost
 everything. You can also use ``.jpg``, or ``.pdf`` for printing.
 
+**Several memes in one file.** Use ``memes.grid`` with ``savefig=``, as in
+`Put several memes side by side`_.
+
 **Moving pictures.** Many templates also exist as an animation. Ask for one with
 ``extension="gif"`` and save it with the ending ``.gif``:
 
@@ -578,6 +598,8 @@ programs spell out words in capitals one letter at a time.
 Write your own for a chart or your own photo. memeplotlib knows your captions,
 but not what is in the picture.
 
+For a figure with several memes, memeplotlib joins their descriptions.
+
 To see the description, print it:
 
 .. code-block:: python
@@ -601,10 +623,17 @@ Why captions can look different
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 The memegen website draws most memes and sends you the finished picture.
-It cannot draw on your own pictures, change the outline or size, use the fonts
-on your computer, keep your lowercase letters, or write in alphabets such as
-Greek or Chinese. In those cases, memeplotlib
-draws the captions on your computer instead. See :doc:`advanced/backends`.
+Some things it cannot do:
+
+* draw on your own pictures
+* change the outline or the size of the letters
+* use the fonts on your computer
+* keep your lowercase letters
+* write in alphabets such as Greek or Chinese, or symbols such as ♥
+* fit the white bar of ``layout="top"`` to a long caption
+
+For these, memeplotlib draws the captions on your computer instead. See
+:doc:`advanced/backends`.
 
 .. _caching:
 

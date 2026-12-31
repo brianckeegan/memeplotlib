@@ -179,6 +179,7 @@ def generate_user_guide_images() -> None:
     left.bar(days, cups)
     left.set_title("Cups of coffee this week")
     memes.meme("doge", "such study", "very tired", ax=right)
+    right.set_aspect("equal")
     fig.tight_layout()
     _save(fig, "ug_meme_and_chart")
 

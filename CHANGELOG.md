@@ -11,9 +11,9 @@ experience with matplotlib (#131).
 
 ### Added
 
-- Four lessons, which can also be downloaded as notebooks or scripts: make your
-  first meme, find templates, caption your own photo, and caption your own
-  chart (#134, #135, #136, #137).
+- Five lessons, which can also be downloaded as notebooks or scripts: make your
+  first meme, find templates, caption your own photo, caption your own chart, and
+  put several memes in one picture (#134, #135, #136, #137).
 - A page on fixing common errors (#138).
 - Rules for writing beginner pages, and a lesson format that the docs build
   checks (#133).
@@ -27,6 +27,8 @@ experience with matplotlib (#131).
   the picture.
 - Captions can hold emoji and letters of any alphabet that a font on your computer
   has, instead of empty boxes. Emoji are in color, except on charts.
+- More problems on the page of common errors, such as an old version of memeplotlib
+  and mistakes with `grid`.
 - `memify(..., make_room=True)` makes the figure taller, so that captions don't
   cover the title or the labels.
 - `memify` can caption one chart of several: give it the axes instead of the

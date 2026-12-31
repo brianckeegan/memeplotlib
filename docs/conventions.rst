@@ -81,7 +81,8 @@ memeplotlib ships three rendering backends:
 The default ``"auto"`` selects ``"memegen"`` for memegen-catalog
 templates with no client-only knobs, and ``"pillow"`` otherwise.
 Passing any of ``fontsize``, a non-default ``outline_color`` /
-``outline_width``, or per-line overrides forces Pillow under ``auto``;
+``outline_width``, or per-line overrides forces Pillow under ``auto``, and so do
+characters that memegen can't draw and ``layout="top"``;
 passing ``**text_kwargs`` selects ``"matplotlib"``. An outline customized
 through ``config`` counts as non-default too. A per-call option that the
 chosen backend can't apply is ignored with a ``UserWarning``, never

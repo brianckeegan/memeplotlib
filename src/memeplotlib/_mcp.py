@@ -139,7 +139,8 @@ def render_meme_tool(
         Bottom caption text.
     lines : list of str, optional
         Caption text for every slot, in order. Use instead of
-        ``top``/``bottom`` for templates with three or more slots.
+        ``top``/``bottom`` for templates with three or more slots, or for
+        more than two captions on your own image.
     out_path : str, optional
         Where to save the image; the suffix picks the format (PNG if there
         is none). If None, a PNG tempfile is used.

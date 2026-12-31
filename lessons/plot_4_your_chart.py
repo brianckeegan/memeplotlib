@@ -270,6 +270,5 @@ fig = memes.memify(
 # Next
 # ----
 #
-# This is the last lesson. Read the
-# `user guide <https://brianckeegan.github.io/memeplotlib/user_guide.html>`_
-# to see what else memeplotlib can do.
+# The next lesson tells a story with four memes in one picture:
+# `Put several memes in one picture <https://brianckeegan.github.io/memeplotlib/lessons/plot_5_several_memes.html>`_
