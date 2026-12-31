@@ -19,6 +19,7 @@ import platformdirs
 from PIL import Image, ImageOps
 
 from memeplotlib._config import config
+from memeplotlib._warn import warn_user
 
 
 def _default_cache_dir() -> Path:
@@ -98,6 +99,7 @@ class TemplateCache:
         self._max_memory = max_memory
         # One cache is shared process-wide, so guard the LRU across threads.
         self._lock = threading.RLock()
+        self._unwritable: set[Path] = set()  # folders that a warning named
 
     @property
     def _cache_dir(self) -> Path:
@@ -112,17 +114,21 @@ class TemplateCache:
     def _images_dir(self) -> Path:
         return self._cache_dir / "images"
 
-    def _ensure_dirs(self) -> None:
-        """Create cache directories if they don't exist."""
+    def _write(self, path: Path, data: bytes) -> None:
+        """Write a cache file. If that fails, warn once and go on without it."""
         try:
-            self._cache_dir.mkdir(parents=True, exist_ok=True)
             self._images_dir.mkdir(parents=True, exist_ok=True)
-        except PermissionError as e:
-            raise PermissionError(
-                f"Cannot create cache directory '{self._cache_dir}': {e}. "
-                f"Set config['cache_dir'] to a writable path or set "
-                f"config['cache_enabled'] = False to disable caching."
-            ) from e
+            _write_atomic(path, data)
+        except OSError as e:
+            with self._lock:
+                is_new = self._cache_dir not in self._unwritable
+                self._unwritable.add(self._cache_dir)
+            if is_new:
+                warn_user(
+                    f"Can't save downloads in the folder '{self._cache_dir}' ({e}), so they "
+                    f"are downloaded again in every session. Set config['cache_dir'] to a "
+                    f"folder that you can write to, or config['cache_enabled'] to False."
+                )
 
     # --- Catalog (template list) ---
 
@@ -173,9 +179,8 @@ class TemplateCache:
         api_base : str or None, optional
             The memegen server the catalog came from.
         """
-        self._ensure_dirs()
         data = {"timestamp": time.time(), "templates": templates}
-        _write_atomic(self._catalog_path(api_base), json.dumps(data).encode())
+        self._write(self._catalog_path(api_base), json.dumps(data).encode())
 
     # --- Images ---
 
@@ -208,15 +213,14 @@ class TemplateCache:
 
         # Check disk
         disk_path = self._images_dir / f"{key}.png"
-        if disk_path.exists():
-            try:
-                img = decode_image(disk_path)
-                self._memory_put(key, img)
-                return img
-            except (OSError, Image.DecompressionBombError):
+        try:
+            if not disk_path.exists():
                 return None
-
-        return None
+            img = decode_image(disk_path)
+        except (OSError, Image.DecompressionBombError):  # not readable
+            return None
+        self._memory_put(key, img)
+        return img
 
     def set_image(self, url: str, image_bytes: bytes) -> np.ndarray | None:
         """Cache template image to disk and memory.
@@ -240,9 +244,8 @@ class TemplateCache:
             img = decode_image(image_bytes)
         except (OSError, Image.DecompressionBombError):
             return None
-        self._ensure_dirs()
         key = self._image_key(url)
-        _write_atomic(self._images_dir / f"{key}.png", image_bytes)
+        self._write(self._images_dir / f"{key}.png", image_bytes)
         self._memory_put(key, img)
         return img
 

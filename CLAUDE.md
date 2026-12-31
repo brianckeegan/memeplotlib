@@ -107,6 +107,9 @@ re-exported from `memeplotlib/__init__.py`. The source lives under
   oldest-dependencies release job installs; text extents differ). Regenerate with
   `pytest --mpl-generate-path=tests/baseline`, or
   `.../tests/baseline/mpl-pre-3.11` under matplotlib < 3.11.
+- `tests/test_boundaries.py` (unusual input) and `tests/test_random_captions.py`
+  (Hypothesis, same captions every run). Render-time text goes through
+  `_text.clean_caption` first; sizes through `_text.check_sizes`.
 - Coverage gate: `fail_under = 85` (currently ~94%).
 
 ## Definitions of done

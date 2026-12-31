@@ -17,7 +17,7 @@ from memeplotlib._alt import (
 from memeplotlib._cache import default_cache
 from memeplotlib._config import config
 from memeplotlib._rendering import render_meme, render_memify
-from memeplotlib._save import save_figure
+from memeplotlib._save import check_not_a_source, save_figure
 from memeplotlib._template import _resolve_template
 from memeplotlib._text import check_options
 from memeplotlib._url import OverlaySpec
@@ -199,6 +199,8 @@ def meme(
     """
     check_options(meme, text_kwargs)
     tmpl = _resolve_template(template)._with_room_for(lines)
+    if savefig is not None:
+        check_not_a_source(savefig, tmpl)
 
     # Resolve sentinels: detect whether the caller passed each knob, then
     # collapse to the effective value (config default if not).

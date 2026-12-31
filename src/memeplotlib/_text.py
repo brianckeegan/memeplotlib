@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import inspect
+import math
 import re
 from collections.abc import Callable, Iterable
 from difflib import get_close_matches
+from numbers import Real
 from typing import Any
 
 from matplotlib.text import Text
@@ -94,6 +96,38 @@ def check_captions(lines: Iterable[object]) -> None:
         )
 
 
+# Windows line endings, and rarer characters that also start a new line.
+_LINE_BREAKS = re.compile("\r\n?|[\v\f\x85\u2028\u2029]")
+_CONTROL_CHARACTERS = re.compile(r"[\x00-\x08\x0e-\x1f\x7f-\x9f]")
+
+
+def clean_caption(text: str) -> str:
+    """Return *text* without characters that can't be drawn or saved.
+
+    Text that was read from a file may hold them. Every kind of line break becomes
+    a plain one, a tab becomes a space, and other control characters go.
+
+    Parameters
+    ----------
+    text : str
+        A caption or a description.
+
+    Returns
+    -------
+    str
+        The same text, with only visible characters, spaces and line breaks.
+
+    Examples
+    --------
+    >>> clean_caption("one\\r\\ntwo\\tthree")
+    'one\\ntwo three'
+    """
+    text = _LINE_BREAKS.sub("\n", text).replace("\t", " ")
+    text = _CONTROL_CHARACTERS.sub("", text)
+    # Half of a character, left over from cutting or decoding text the wrong way.
+    return text.encode("utf-16", "surrogatepass").decode("utf-16", "replace")
+
+
 _VALID_STYLES = {"upper", "lower", "none"}
 
 
@@ -135,6 +169,25 @@ def apply_style(text: str, style: str) -> str:
     elif style == "lower":
         return text.lower()
     return text
+
+
+def check_sizes(**options: object) -> None:
+    """Raise ``ValueError`` for sizes that no picture or caption can have.
+
+    Parameters
+    ----------
+    **options : object
+        The values of ``fontsize``, ``outline_width``, ``dpi``, ``width`` and
+        ``height``. Anything but a number is left to the code that uses it.
+    """
+    for name, value in options.items():
+        if not isinstance(value, Real):
+            continue
+        smallest = "0 or more" if name == "outline_width" else "more than 0"
+        if not math.isfinite(value) or value < 0 or (value == 0 and name != "outline_width"):
+            raise ValueError(f"{name} must be {smallest}, not {value}.")
+        if name in ("width", "height") and value % 1:
+            raise ValueError(f"{name} must be a whole number of pixels, not {value}.")
 
 
 def check_options(function: Callable[..., Any], options: Iterable[str]) -> None:

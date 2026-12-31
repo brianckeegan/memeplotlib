@@ -537,7 +537,7 @@ Add ``savefig=`` with a file name:
 
 **Where the file goes.** It is saved in the folder your notebook is in. For a
 script, it is the folder you ran the script from. A file that already has the
-same name is replaced without asking. If Python says there is no such file or
+same name is replaced without asking, except the photo that you put captions on. If Python says there is no such file or
 directory, see :ref:`err-save-folder`.
 
 **File types.** The ending of the name decides the type. ``.png`` suits almost

@@ -15,8 +15,9 @@ Examples
 from __future__ import annotations
 
 import contextlib
+import math
 from collections.abc import Callable, Iterator, Mapping, MutableMapping
-from typing import Any
+from typing import Any, cast
 
 DEFAULT_API_BASE = "https://api.memegen.link"
 DEFAULT_FONT = "impact"
@@ -82,9 +83,23 @@ def _check_non_negative_float(name: str) -> Callable[[Any], float]:
             raise ValueError(f"{name!r} must be a number, got {type(v).__name__}")
         if v < 0:
             raise ValueError(f"{name!r} must be non-negative, got {v}")
+        if not math.isfinite(v):
+            raise ValueError(f"{name!r} must be finite, got {v}")
         return float(v)
 
     return validator
+
+
+def _check_positive(validator: Callable[[Any], Any], name: str) -> Callable[[Any], Any]:
+    """Extend *validator* to reject 0."""
+
+    def positive(v: Any) -> Any:
+        value = validator(v)
+        if value == 0:
+            raise ValueError(f"{name!r} must be more than 0")
+        return value
+
+    return positive
 
 
 def _check_non_negative_int(name: str) -> Callable[[Any], int]:
@@ -129,6 +144,15 @@ def _check_style(name: str) -> Callable[[Any], str]:
     return validator
 
 
+def _check_layout(name: str) -> Callable[[Any], str | None]:
+    def validator(v: Any) -> str | None:
+        if v not in (None, "", "default", "top"):
+            raise ValueError(f"{name!r} must be 'top' or None, got {v!r}")
+        return cast("str | None", v)
+
+    return validator
+
+
 def _check_bool(name: str) -> Callable[[Any], bool]:
     def validator(v: Any) -> bool:
         if not isinstance(v, bool):
@@ -144,20 +168,20 @@ _VALIDATORS: dict[str, Callable[[Any], Any]] = {
     "color": _check_str("color"),
     "outline_color": _check_str("outline_color"),
     "outline_width": _check_non_negative_float("outline_width"),
-    "fontsize": _check_non_negative_float("fontsize"),
-    "dpi": _check_non_negative_int("dpi"),
+    "fontsize": _check_positive(_check_non_negative_float("fontsize"), "fontsize"),
+    "dpi": _check_positive(_check_non_negative_int("dpi"), "dpi"),
     "style": _check_style("style"),
     "cache_enabled": _check_bool("cache_enabled"),
     "cache_dir": _check_optional_str("cache_dir"),
-    "api_timeout": _check_non_negative_int("api_timeout"),
-    "image_timeout": _check_non_negative_int("image_timeout"),
+    "api_timeout": _check_positive(_check_non_negative_int("api_timeout"), "api_timeout"),
+    "image_timeout": _check_positive(_check_non_negative_int("image_timeout"), "image_timeout"),
     "max_retries": _check_non_negative_int("max_retries"),
     "retry_backoff": _check_non_negative_float("retry_backoff"),
     "backend": _check_choice("backend", _VALID_BACKENDS),
     "extension": _check_choice("extension", _VALID_EXTENSIONS),
-    "width": _check_optional_non_negative_int("width"),
-    "height": _check_optional_non_negative_int("height"),
-    "layout": _check_optional_str("layout"),
+    "width": _check_positive(_check_optional_non_negative_int("width"), "width"),
+    "height": _check_positive(_check_optional_non_negative_int("height"), "height"),
+    "layout": _check_layout("layout"),
     "background": _check_optional_str("background"),
     "api_key": _check_optional_str("api_key"),
 }

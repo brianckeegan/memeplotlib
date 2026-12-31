@@ -13,6 +13,8 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from memeplotlib._text import clean_caption
+
 if TYPE_CHECKING:
     from matplotlib.axes import Axes
     from matplotlib.figure import Figure
@@ -112,7 +114,7 @@ def default_memify_alt_text(position: str, lines: Sequence[str], layout: str | N
 
 def set_alt_text(artist: Figure | Axes, text: str) -> None:
     """Attach *text* as the alt text of a Figure or Axes."""
-    setattr(artist, _ALT_ATTR, text)
+    setattr(artist, _ALT_ATTR, clean_caption(text) if isinstance(text, str) else text)
 
 
 def get_alt_text(artist: Figure | Axes) -> str | None:
