@@ -12,6 +12,8 @@ Top-level functions
 
 .. autofunction:: memify
 
+.. autofunction:: gallery
+
 .. autofunction:: rc_context
 
 .. autofunction:: get_alt_text

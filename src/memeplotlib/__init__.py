@@ -20,6 +20,7 @@ Quick start::
 from memeplotlib._alt import get_alt_text
 from memeplotlib._api import meme, memify
 from memeplotlib._config import MemeplotlibConfig, config, rc_context
+from memeplotlib._gallery import gallery
 from memeplotlib._meme import Meme
 from memeplotlib._template import (
     Template,
@@ -42,6 +43,7 @@ __all__ = [
     "__version__",
     "build_memegen_url",
     "config",
+    "gallery",
     "get_alt_text",
     "meme",
     "memify",
