@@ -146,8 +146,8 @@ user guide.
   needs it, in a sentence or two.
 * **Voice.** A calm textbook: "In this section you will create an image macro.
   The ``meme()`` function takes a template name followed by the text for each
-  caption." The first paragraph of the home page is the exception: it jokes the way
-  memes do.
+  caption." The first paragraph of the home page and the README is the
+  exception: it jokes the way memes do.
 * **One new idea per code block.** Each block runs as written. Its result
   follows, and then a sentence on what changed.
 * **Define a term where it first appears**: template, caption, argument, file
