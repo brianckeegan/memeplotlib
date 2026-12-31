@@ -44,12 +44,12 @@ _UNSET: Any = object()
 def meme(
     template: ImageSource | Template,
     *lines: str,
-    font: Any = _UNSET,
-    color: Any = _UNSET,
-    outline_color: Any = _UNSET,
-    outline_width: Any = _UNSET,
-    fontsize: Any = _UNSET,
-    style: Any = _UNSET,
+    font: str | None = _UNSET,
+    color: str | None = _UNSET,
+    outline_color: str | None = _UNSET,
+    outline_width: float | None = _UNSET,
+    fontsize: float | None = _UNSET,
+    style: str | None = _UNSET,
     backend: str | None = None,
     extension: str | None = None,
     width: int | None = None,
@@ -185,14 +185,14 @@ def meme(
     Examples
     --------
     >>> import memeplotlib as memes
-    >>> fig, ax = memes.meme("buzz", "memes", "memes everywhere")  # doctest: +SKIP
+    >>> fig, ax = memes.meme("buzz", "memes", "memes everywhere")
 
-    >>> fig, ax = memes.meme(  # doctest: +SKIP
+    >>> fig, ax = memes.meme(
     ...     "drake", "writing tests", "shipping to prod",
     ...     font="impact", color="yellow",
     ... )
 
-    >>> fig, ax = memes.meme(  # doctest: +SKIP
+    >>> fig, ax = memes.meme(
     ...     "buzz", "hello", "world",
     ...     fontsize=48,  # forces pillow backend under auto
     ... )
@@ -353,9 +353,9 @@ def memify(
     --------
     >>> import matplotlib.pyplot as plt
     >>> import memeplotlib as memes
-    >>> fig, ax = plt.subplots()  # doctest: +SKIP
-    >>> ax.plot([1, 2, 3], [1, 4, 9])  # doctest: +SKIP
-    >>> memes.memify(fig, "stonks", make_room=True)  # doctest: +SKIP
+    >>> fig, ax = plt.subplots()
+    >>> lines = ax.plot([1, 2, 3], [1, 4, 9])
+    >>> fig = memes.memify(fig, "stonks", make_room=True)
     """
     check_options(memify, text_kwargs)
     render_memify(

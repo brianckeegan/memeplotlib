@@ -7,9 +7,9 @@ or use :func:`rc_context` for scoped overrides.
 Examples
 --------
 >>> import memeplotlib as memes
->>> memes.config["font"] = "comic"  # doctest: +SKIP
->>> with memes.rc_context({"color": "yellow"}):  # doctest: +SKIP
-...     memes.meme("buzz", "hello", "world")
+>>> memes.config["font"] = "comic"
+>>> with memes.rc_context({"color": "yellow"}):
+...     fig, ax = memes.meme("buzz", "hello", "world")
 """
 
 from __future__ import annotations
@@ -227,7 +227,7 @@ class MemeplotlibConfig(MutableMapping[str, Any]):
     Examples
     --------
     >>> from memeplotlib import config
-    >>> config["font"] = "comic"  # doctest: +SKIP
+    >>> config["font"] = "comic"
     >>> config["dpi"]
     150
     """
