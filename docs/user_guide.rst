@@ -3,7 +3,8 @@ User Guide
 
 Use this guide to look up how to do one thing. Each section is short, and you
 can read them in any order. If you are new to memeplotlib, start with the first
-part of the tutorial, :doc:`tutorial/plot_1_first_meme`. If you get an error message, see
+part of the tutorial, :doc:`tutorial/plot_1_first_meme`. To find the function you
+need, follow the chart in :doc:`choosing`. If you get an error message, see
 :doc:`common_errors`.
 
 This guide describes the newest version of memeplotlib. If a function or an option
@@ -93,6 +94,8 @@ If Python says that a template was not found, see
 :ref:`err-template-not-found`. For more ways to search, see
 :doc:`advanced/templates`.
 
+.. _guide-captions:
+
 Write the captions
 ------------------
 
@@ -175,6 +178,8 @@ memeplotlib shows a warning. See :ref:`err-missing-character`.
 On your own pictures, emoji are in color if your computer has a color emoji font.
 On charts, they always have one color.
 
+.. _guide-above:
+
 Write above the picture
 ~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -195,6 +200,8 @@ sentences:
 
 Captions in a bar are black and keep your own capital letters. The options in
 the next section can change both.
+
+.. _guide-look:
 
 Change the font, color, outline and size
 ----------------------------------------
@@ -289,7 +296,7 @@ are spread evenly from top to bottom:
    :alt: A tabby cat stares to one side with wide eyes. The captions "Monday", "Tuesday", "Wednesday" and "Thursday" are spread from top to bottom
    :width: 300px
 
-To choose the place of each caption yourself, see :ref:`moving-a-caption`.
+To choose the place of each caption yourself, see :ref:`guide-place`.
 
 The picture can also be something you already have in Python: a chart you made
 with matplotlib, an image you opened with Pillow, or a NumPy array of pixels. Give
@@ -308,6 +315,52 @@ it to ``memes.meme`` without quotation marks:
 
 The tutorial page :doc:`tutorial/plot_3_your_photo` goes through this step by step. If
 Python cannot find your picture, see :ref:`err-photo-not-found`.
+
+.. _guide-template-picture:
+
+Change the picture of a template
+--------------------------------
+
+**Put another picture on it.** This template has a butterfly, and ``overlays=`` puts a
+cup of coffee in its place:
+
+.. code-block:: python
+
+   coffee = "https://raw.githubusercontent.com/scikit-image/scikit-image/v0.25.2/skimage/data/coffee.png"
+
+   fig, ax = memes.meme("pigeon", "me", "coffee", "is this sleep?",
+                        overlays=[{"style": coffee}])
+
+.. image:: _static/examples/ug_overlay.png
+   :alt: Is This a Pigeon meme: a man labeled "me" points at a cup of coffee and asks "is this sleep?"
+   :width: 400px
+
+The picture must be on the web, because the memegen website draws this meme and
+can't see the files on your computer. Copy the address of the picture itself, not
+of the page it is on.
+
+To move the picture, add ``"center": (0.8, 0.5)``, the place of its middle from the
+left and from the top. To change its size, add ``"scale": 0.3``. Both numbers go
+inside the curly brackets.
+
+**Use another version.** Some templates come in several *styles*. This prints the
+styles of a template and uses one of them:
+
+.. code-block:: python
+
+   print(memes.TemplateRegistry().get("doge").styles)
+
+   fig, ax = memes.meme("doge", "such study", "very tired",
+                        template_style="full")
+
+.. image:: _static/examples/ug_template_style.png
+   :alt: Doge from farther away: the whole dog lies on a sofa. The captions say "such study" and "very tired"
+   :width: 400px
+
+A meme can have overlays or another style, but not both.
+
+The tutorial page :doc:`tutorial/plot_8_picture_in_template` goes through this step by
+step.
 
 .. _memifying-existing-figures:
 
@@ -424,6 +477,8 @@ A photo works too: write its file name first, as in
 
 The tutorial page :doc:`tutorial/plot_5_several_memes` goes through this step by step.
 
+.. _guide-next-to-chart:
+
 Put a meme next to a chart
 ~~~~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -452,6 +507,46 @@ the whole figure in inches. A meme is stretched to fill its place, and
 ``fig.tight_layout()`` narrows the gaps.
 
 In a script, add ``plt.show()`` at the end to open the window.
+
+Make many memes at once
+-----------------------
+
+A ``for`` loop makes one meme for each item in a list. Give every file its own name:
+
+.. code-block:: python
+
+   import matplotlib.pyplot as plt
+
+   for day in ["Monday", "Tuesday", "Wednesday"]:
+       fig, ax = memes.meme("fine", "", f"it is {day}", savefig=f"{day}.png")
+       plt.close(fig)
+
+The ``f`` before the quotation marks replaces ``{day}`` with the item. This saves
+``Monday.png``, ``Tuesday.png`` and ``Wednesday.png``.
+
+``plt.close(fig)`` removes each meme from memory after it is saved. Without it, a
+notebook shows all of them, and matplotlib warns you after 20.
+
+The captions can also come from a table. Save a spreadsheet as a CSV file with the
+columns ``template``, ``top`` and ``bottom``, and read one row at a time:
+
+.. code-block:: text
+
+   template,top,bottom
+   buzz,homework,homework everywhere
+   doge,such study,very tired
+
+.. code-block:: python
+
+   import csv
+
+   with open("captions.csv", newline="", encoding="utf-8") as file:
+       for number, row in enumerate(csv.DictReader(file), start=1):
+           fig, ax = memes.meme(row["template"], row["top"], row["bottom"],
+                                savefig=f"meme_{number}.png")
+           plt.close(fig)
+
+The tutorial page :doc:`tutorial/plot_7_many_memes` goes through loops step by step.
 
 .. _global-configuration:
 
@@ -518,7 +613,34 @@ For a plain caption, use ``top()``, ``bottom()``, or ``text()`` with a number,
 as in ``my_meme.text(2, "third caption")``. To save the meme, use
 ``my_meme.save("my_meme.png")``.
 
-For everything else it can do, see :doc:`advanced/meme_class`.
+.. _guide-place:
+
+Choose the place of a caption
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+``memes.TextPosition`` describes a box on the picture, and ``position=`` puts a caption
+into it. The four numbers go from 0 to 1. They are the distance of the box from the
+left and from the top, its width and its height:
+
+.. code-block:: python
+
+   left = memes.TextPosition(anchor_x=0.02, anchor_y=0.75, scale_x=0.4, scale_y=0.2)
+   right = memes.TextPosition(anchor_x=0.65, anchor_y=0.75, scale_x=0.33, scale_y=0.2)
+
+   my_meme = memes.Meme("my_photo.jpg")
+   my_meme.line(0, "my homework", position=left)
+   my_meme.line(1, "my phone", position=right, color="yellow")
+   my_meme.show()
+
+.. image:: _static/examples/ug_place.png
+   :alt: A tabby cat turns away from the words "my homework" in the lower left corner, toward the yellow words "my phone" on the right
+   :width: 400px
+
+The tutorial page :doc:`tutorial/plot_6_place_captions` shows how to find good numbers.
+
+For everything else that ``Meme`` can do, see :doc:`advanced/meme_class`.
+
+.. _guide-save:
 
 Save and share
 --------------
@@ -558,7 +680,17 @@ to get the picture without a file on your computer.
 
 Your notebook shows only the first picture of the animation. Open the file to see
 it move. This works only for memes that the memegen website draws, as explained
-in :ref:`Why captions can look different <rendering-backends>`.
+in :ref:`Why captions can look different <rendering-backends>`. The tutorial page
+:doc:`tutorial/plot_9_moving_meme` lists the templates that move and makes the file
+smaller.
+
+**Size of the file.** A saved meme is 1200 pixels wide. With ``dpi=75`` it is 600
+pixels wide, and with ``dpi=300`` it is 2400:
+
+.. code-block:: python
+
+   fig, ax = memes.meme("doge", "such study", "very tired",
+                        savefig="small_meme.png", dpi=75)
 
 **Sharper captions.** Add ``width=1200`` to ask for a picture 1200 pixels wide.
 The letters get smoother edges, but the photo behind them stays the same. This
@@ -613,6 +745,21 @@ description* and paste the description there.
 
 For how the description is stored in the file, see :doc:`advanced/alt_text`.
 
+Make a meme from the terminal
+-----------------------------
+
+The *terminal* is the window where you type commands, such as ``pip install``. There
+you can make a meme without writing a program:
+
+.. code-block:: bash
+
+   memeplotlib search dog
+   memeplotlib preview db
+   memeplotlib meme doge "such study" "very tired" --color yellow --out my_meme.png
+
+The first line lists templates that match a word. The second saves a picture of the
+places for captions, and the third saves a meme. For all commands, see :doc:`cli`.
+
 What happens behind the scenes
 ------------------------------
 
@@ -643,7 +790,8 @@ Why the second time is faster
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 memeplotlib keeps a copy of each picture it downloads. If you make the same
-meme again, it uses the copy. See :doc:`advanced/caching`.
+meme again, it uses the copy. ``memes.clear_cache()`` deletes all the copies, for
+example to free up space. See :doc:`advanced/caching`.
 
 .. _memegen-api-key:
 

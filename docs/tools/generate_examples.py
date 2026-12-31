@@ -38,6 +38,10 @@ from memeplotlib._rendering import render_meme  # noqa: E402
 from memeplotlib._template import Template, _resolve_template  # noqa: E402
 
 OUTPUT_DIR = DOCS / "_static" / "examples"
+# A free photo that the tutorial uses too (CC0, by Rachel Michetti)
+COFFEE = (
+    "https://raw.githubusercontent.com/scikit-image/scikit-image/v0.25.2/skimage/data/coffee.png"
+)
 
 # --------------------------------------------------------------------------- #
 #  Template helpers
@@ -139,6 +143,31 @@ def generate_user_guide_images() -> None:
 
     fig, _ = memes.meme(Image.open(my_photo).rotate(180), "my sleep schedule")
     _save(fig, "ug_pillow")
+
+    # Change the picture of a template
+    fig, _ = memes.meme("pigeon", "me", "coffee", "is this sleep?", overlays=[{"style": COFFEE}])
+    _save(fig, "ug_overlay")
+
+    fig, _ = memes.meme("doge", "such study", "very tired", template_style="full")
+    _save(fig, "ug_template_style")
+
+    # Choose the place of a caption
+    left = memes.TextPosition(anchor_x=0.02, anchor_y=0.75, scale_x=0.4, scale_y=0.2)
+    right = memes.TextPosition(anchor_x=0.65, anchor_y=0.75, scale_x=0.33, scale_y=0.2)
+    labels = memes.Meme(str(my_photo)).line(0, "my homework", position=left)
+    labels.line(1, "my phone", position=right, color="yellow")
+    _save(labels.render()[0], "ug_place")
+
+    # The moving picture at the top of the tutorial's last part
+    memes.meme(
+        "money",
+        "one more day for the essay",
+        "take my money",
+        extension="gif",
+        width=360,
+        savefig=OUTPUT_DIR / "moving_meme.gif",
+    )
+    plt.close("all")
 
     # Caption a chart
     days = ["Mon", "Tue", "Wed", "Thu", "Fri"]

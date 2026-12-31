@@ -12,16 +12,19 @@ import matplotlib.pyplot as plt
 import pytest
 from PIL import Image
 
+import memeplotlib
 from tests.conftest import API_BASE, RENDERED_BUZZ, memegen_rendered_pattern, template_json
 
 DOCS = Path(__file__).resolve().parents[1] / "docs"
-THREE_CAPTIONS = {"db"}
-PAGES = ["install", "user_guide", "faq", "whats_new"]
+THREE_CAPTIONS = {"db", "pigeon"}
+PAGES = ["install", "user_guide", "faq", "whats_new", "advanced/charts", "advanced/apps"]
 CODE = re.compile(r"^\.\. code-block:: python\n\n((?:   .*\n|\n)+)", re.MULTILINE)
 
 
-@pytest.mark.parametrize("page", PAGES)
-def test_code_runs(page, memegen, png_bytes, tmp_path, monkeypatch):
+@pytest.fixture
+def sandbox(memegen, png_bytes, tmp_path, monkeypatch):
+    """Stand in for memegen, in a folder that has the files the pages use."""
+
     def finished_meme(request):
         frames = [Image.new("L", (40, 30), shade) for shade in (0, 255)]
         file = io.BytesIO()
@@ -40,10 +43,43 @@ def test_code_runs(page, memegen, png_bytes, tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(plt, "show", lambda *args, **kwargs: None)
     shutil.copy(DOCS / "gallery" / "tutorial" / "my_photo.jpg", tmp_path)
+    (tmp_path / "captions.csv").write_text("template,top,bottom\nbuzz,a,b\n", encoding="utf-8")
     monkeypatch.setitem(plt.rcParams, "figure.max_open_warning", 0)
 
+
+@pytest.mark.usefixtures("sandbox")
+@pytest.mark.parametrize("page", PAGES)
+def test_code_runs(page):
     names: dict[str, object] = {}
     blocks = list(CODE.finditer((DOCS / f"{page}.rst").read_text(encoding="utf-8")))
     assert blocks
     for block in blocks:
         exec(textwrap.dedent(block[1]), names)
+
+
+@pytest.mark.usefixtures("sandbox")
+def test_code_in_the_flow_chart_runs():
+    """The boxes hold single calls, or options for one."""
+    text = (DOCS / "choosing.rst").read_text(encoding="utf-8").split("Everything has this line")[0]
+    snippets = re.findall(r"^ +``(.+)``$", text, re.MULTILINE)
+    assert len(snippets) == 16
+    shutil.copy("my_photo.jpg", "cat.jpg")
+    names: dict[str, object] = {
+        "memes": memeplotlib,
+        "my_meme": memeplotlib.Meme("doge"),
+        "place": memeplotlib.TextPosition(anchor_x=0.5),
+    }
+    for snippet in snippets:
+        names["fig"], names["ax"] = plt.subplots()
+        if snippet.startswith(("memes.", "my_meme.")):
+            exec(snippet, names)
+        elif not snippet.startswith("for "):
+            exec(f'memes.meme("doge", "wow", {snippet})', names)
+
+
+def test_every_public_name_is_in_the_table():
+    text = (DOCS / "choosing.rst").read_text(encoding="utf-8")
+    listed = set(re.findall(r"^   \* - :\w+:`~memeplotlib\.(\w+)`", text, re.MULTILINE))
+    # Not things to choose: types that other names use, and the version.
+    other = {"MemeplotlibConfig", "OverlaySpec", "TemplateNotFoundError", "__version__"}
+    assert listed == set(memeplotlib.__all__) - other

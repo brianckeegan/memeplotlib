@@ -110,6 +110,7 @@ html_theme_options = {
     ],
     "show_nav_level": 2,
     "show_toc_level": 2,
+    "header_links_before_dropdown": 5,
 }
 html_static_path = ["_static"]
 html_css_files = ["custom.css"]
@@ -120,6 +121,7 @@ html_sidebars = {
     for page in (
         "404",
         "api",
+        "choosing",
         "common_errors",
         "faq",
         "genindex",

@@ -15,6 +15,8 @@ topic in full. If you are new to memeplotlib, start with the
    api_key
    templates
    meme_class
+   charts
+   apps
    alt_text
    /cli
    /url_construction

@@ -162,6 +162,5 @@ fig, axes = memes.grid(story, savefig="my_exam_week.png")
 # Next
 # ----
 #
-# This is the last part. Read the
-# `user guide <https://brianckeegan.github.io/memeplotlib/user_guide.html>`_
-# to see what else memeplotlib can do.
+# The next part gives every caption its own look and place:
+# `Put each caption where you want it <https://brianckeegan.github.io/memeplotlib/tutorial/plot_6_place_captions.html>`_

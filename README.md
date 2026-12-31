@@ -88,7 +88,7 @@ fig = memes.memify(fig, "exam week", make_room=True, savefig="my_chart.png")
 ## Learn more
 
 - [Tutorial](https://brianckeegan.github.io/memeplotlib/tutorial/index.html):
-  five short parts that you can also download as notebooks.
+  short parts that you can also download as notebooks.
 - [User guide](https://brianckeegan.github.io/memeplotlib/user_guide.html):
   how to change the font, color or size, use emoji, put several memes in one
   picture, and more.
