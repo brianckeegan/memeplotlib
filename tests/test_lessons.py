@@ -1,4 +1,4 @@
-"""Check the sample photo that ``lessons/plot_3_your_photo.py`` offers for download."""
+"""Check the sample photo that ``docs/gallery/lessons/plot_3_your_photo.py`` offers for download."""
 
 from __future__ import annotations
 
@@ -6,13 +6,13 @@ from pathlib import Path
 
 from PIL import Image
 
-LESSONS = Path(__file__).resolve().parent.parent / "lessons"
+LESSONS = Path(__file__).resolve().parent.parent / "docs" / "gallery" / "lessons"
 
 
 def test_sample_photo_is_published_under_the_linked_name():
     """The page shows the photo, so Sphinx copies it to ``_images/``, where the link points."""
     lesson = (LESSONS / "plot_3_your_photo.py").read_text(encoding="utf-8")
-    assert ".. image:: /../lessons/my_photo.jpg\n" in lesson
+    assert ".. image:: /gallery/lessons/my_photo.jpg\n" in lesson
     assert "<https://brianckeegan.github.io/memeplotlib/_images/my_photo.jpg>`_" in lesson
 
 

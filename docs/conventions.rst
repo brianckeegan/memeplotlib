@@ -137,7 +137,7 @@ The docs use :mod:`numpydoc` (not ``napoleon``). Run
 Writing for beginners
 ----------------------
 
-These rules cover the lessons in ``lessons/`` and the beginner pages of the
+These rules cover the lessons in ``docs/gallery/lessons/`` and the beginner pages of the
 user guide.
 
 * **Reader.** A student who has run notebook cells and used variables, lists
@@ -160,9 +160,9 @@ user guide.
 Writing a lesson
 -----------------
 
-A lesson is a Python file, ``lessons/plot_<number>_<name>.py``. sphinx-gallery
+A lesson is a Python file, ``docs/gallery/lessons/plot_<number>_<name>.py``. sphinx-gallery
 runs it and builds a page, a notebook and a script from it. Lessons appear in
-file name order. ``lessons/plot_1_first_meme.py`` shows everything below.
+file name order. ``docs/gallery/lessons/plot_1_first_meme.py`` shows everything below.
 
 Give every lesson this outline:
 
@@ -222,7 +222,7 @@ little, for example after :func:`~memeplotlib.memify`:
 a script in a ``note`` that begins with ``**In a script:**``. Every notebook
 starts with a cell that installs memeplotlib, so don't add one.
 
-**Saved files.** Code runs inside ``lessons/``. Save pictures there as ``.png``,
+**Saved files.** Code runs inside ``docs/gallery/lessons/``. Save pictures there as ``.png``,
 which git ignores.
 
 **Preview one lesson**, in a few seconds, without running the others:

@@ -13,7 +13,7 @@
 # the feedstock exists, conda-forge's bot does this. Also copy any changed
 # minimum versions from pyproject.toml.
 #
-# conda-recipe/ in this repo is separate: it builds the package published to
+# packaging/conda/ in this repo is separate: it builds the package published to
 # the brianckeegan anaconda.org channel by .github/workflows/publish_conda.yml.
 
 schema_version: 1

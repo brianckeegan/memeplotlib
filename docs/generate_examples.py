@@ -103,7 +103,7 @@ def generate_user_guide_images() -> None:
     )
     _save(fig, "ug_own_capitals")
 
-    my_photo = Path(__file__).resolve().parent.parent / "lessons" / "my_photo.jpg"
+    my_photo = Path(__file__).resolve().parent / "gallery" / "lessons" / "my_photo.jpg"
     fig, _ = memes.meme(
         str(my_photo),
         "When the professor says the exam is easy and everyone else in the room laughs",

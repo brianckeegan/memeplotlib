@@ -73,14 +73,14 @@ def documentation_files() -> list[Path]:
     pages = [
         page
         for page in (ROOT / "docs").rglob("*.rst")
-        if GENERATED.isdisjoint(page.relative_to(ROOT / "docs").parts)
+        if page.relative_to(ROOT / "docs").parts[0] not in GENERATED
     ]
     return [
         ROOT / "README.md",
         ROOT / "docs" / "generate_examples.py",
         *pages,
-        *(ROOT / "examples").glob("*.py"),
-        *(ROOT / "lessons").glob("*.py"),
+        *(ROOT / "docs" / "gallery" / "examples").glob("*.py"),
+        *(ROOT / "docs" / "gallery" / "lessons").glob("*.py"),
     ]
 
 

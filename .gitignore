@@ -21,7 +21,6 @@ docs/lessons/
 docs/sg_execution_times.rst
 
 # Sphinx-gallery sometimes writes example outputs into the source dir
-examples/*.png
-lessons/*.png
+docs/gallery/*/*.png
 
 .claude/

@@ -1,4 +1,4 @@
-"""sphinx-gallery helpers for ``lessons/`` and ``examples/``.
+"""sphinx-gallery helpers for ``gallery/lessons/`` and ``gallery/examples/``.
 
 ``docs/conf.py`` refers to these by name. See "Writing a lesson" in
 ``docs/conventions.rst`` for how authors use them.

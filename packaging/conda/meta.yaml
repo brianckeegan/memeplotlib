@@ -9,7 +9,7 @@ package:
 # for a release event). conda-build's Jinja has no ``github`` context, so
 # a git_url built from ``github.repository`` is not a real repository URL.
 source:
-  path: ..
+  path: ../..
 
 build:
   noarch: python
