@@ -16,7 +16,9 @@ picks for you:
     Pillow. Used for your own images and URLs, and whenever you ask for
     something memegen can't do: an explicit ``fontsize``,
     ``outline_color`` or ``outline_width``, an outline changed in
-    ``config``, a ``style`` other than ``"upper"``, a font memegen doesn't
+    ``config``, a ``style`` other than ``"upper"``, a character that memegen
+    leaves out (it has Latin letters, common symbols and emoji), a font memegen
+    doesn't
     have, ``layout="top"`` without an option that only memegen has, or
     per-line styling with :meth:`Meme.line <memeplotlib.Meme.line>`.
 ``"matplotlib"``

@@ -18,6 +18,15 @@ experience with matplotlib (#131).
 - Rules for writing beginner pages, and a lesson format that the docs build
   checks (#133).
 - `memes.gallery("dog")` shows templates as pictures, each labeled with its ID.
+- `memes.preview("db")` numbers the caption places of a template, next to a finished
+  example.
+- `memes.grid([...])` puts several memes in one figure without stretching them.
+- Your own picture takes any number of captions. Three or more are spread from top
+  to bottom; before, all but two were ignored.
+- `meme` and `Meme` accept a Pillow image, a NumPy array or a matplotlib figure as
+  the picture.
+- Captions can hold emoji and letters of any alphabet that a font on your computer
+  has, instead of empty boxes. Emoji are in color, except on charts.
 - `memify(..., make_room=True)` makes the figure taller, so that captions don't
   cover the title or the labels.
 - `memify` can caption one chart of several: give it the axes instead of the
@@ -50,12 +59,17 @@ experience with matplotlib (#131).
 
 ### Fixed
 
+- Captions on memegen's templates no longer lose Greek, Cyrillic, Chinese and other
+  letters, or symbols such as `♥` and `–`. memegen leaves these out without saying
+  so; memeplotlib now draws such captions itself.
+- A misspelled option is always an error, and the message suggests the right one.
+  Without captions, `meme("buzz", colour="red")` used to ignore it. The error is now
+  a `TypeError`, not an `AttributeError`.
 - `memify` and the matplotlib backend no longer crash on a closed figure with
   matplotlib 3.11 (`'FigureCanvasBase' object has no attribute 'get_renderer'`).
   In a notebook, that was any chart drawn in an earlier cell.
-- Clear errors for common mistakes: a list or a number as a caption, and the axes
-  instead of the figure in `memify`. They are now `TypeError`s that say what to
-  write, where they were `AttributeError`s from inside the library.
+- A list or a number as a caption gives a `TypeError` that says what to write. It
+  was an `AttributeError` from inside the library.
 - Dollar signs in captions are drawn as typed by `memify` and the matplotlib
   backend. They were read as math, which garbled captions such as
   `"$5 to $10"` or crashed. Pass `parse_math=True` for the old behavior.

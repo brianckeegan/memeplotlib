@@ -37,14 +37,23 @@ You can create templates from local images or URLs using class methods:
    # From a URL
    t = Template.from_image("https://example.com/image.png")
 
+   # From a Pillow image, a NumPy array or a matplotlib figure
+   t = Template.from_image(image)
+
    # From the memegen API
    t = Template.from_memegen("buzz")
 
-Pass a template to :class:`~memeplotlib.Meme` to put captions on it.
-:func:`~memeplotlib.meme` takes only the ID, path or URL:
+Pass a template to :func:`~memeplotlib.meme` or :class:`~memeplotlib.Meme` to put
+captions on it:
 
 .. code-block:: python
 
    from memeplotlib import Meme
 
    Meme(t, "memes", "memes everywhere").show()
+
+A template from a picture has as many caption boxes as ``lines`` says: at the top
+and bottom for two, and otherwise bands of equal height. If you write more
+captions, it gets more bands. To place the boxes yourself, set
+``t.text_positions`` to a list of :class:`~memeplotlib.TextPosition`; extra
+captions are then ignored with a ``UserWarning``.

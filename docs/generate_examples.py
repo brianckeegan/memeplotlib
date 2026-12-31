@@ -27,6 +27,7 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
+from PIL import Image  # noqa: E402
 
 # Ensure the local source tree is importable
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
@@ -92,6 +93,8 @@ def generate_user_guide_images() -> None:
     plt.close(fig)
 
     # Write the captions
+    memes.preview("gb", savefig=OUTPUT_DIR / "ug_preview.png")
+
     fig, _ = memes.meme("fine", "", "exam week")
     _save(fig, "ug_skip_caption")
 
@@ -107,6 +110,9 @@ def generate_user_guide_images() -> None:
         layout="top",
     )
     _save(fig, "ug_bar")
+
+    fig, _ = memes.meme(str(my_photo), "exam week 😂", "удачи ♥")
+    _save(fig, "ug_emoji")
 
     # Change the font, color, outline and size
     captions = ["thought it was due today", "it is due next week"]
@@ -126,6 +132,12 @@ def generate_user_guide_images() -> None:
     # Use your own picture: the sample photo of the photo lesson (CC0)
     fig, _ = memes.meme(str(my_photo), "did you say", "exam tomorrow")
     _save(fig, "ug_own_picture")
+
+    fig, _ = memes.meme(str(my_photo), "Monday", "Tuesday", "Wednesday", "Thursday")
+    _save(fig, "ug_four_captions")
+
+    fig, _ = memes.meme(Image.open(my_photo).rotate(180), "my sleep schedule")
+    _save(fig, "ug_pillow")
 
     # Caption a chart
     days = ["Mon", "Tue", "Wed", "Thu", "Fri"]
@@ -158,11 +170,17 @@ def generate_user_guide_images() -> None:
     _save(fig, "ug_one_chart")
 
     # Put several memes side by side
+    memes.grid(
+        [("buzz", "homework", "homework everywhere"), ("doge", "such study", "very tired")],
+        savefig=OUTPUT_DIR / "ug_side_by_side.png",
+    )
+
     fig, (left, right) = plt.subplots(1, 2, figsize=(12, 5))
-    memes.meme("buzz", "homework", "homework everywhere", ax=left)
+    left.bar(days, cups)
+    left.set_title("Cups of coffee this week")
     memes.meme("doge", "such study", "very tired", ax=right)
     fig.tight_layout()
-    _save(fig, "ug_side_by_side")
+    _save(fig, "ug_meme_and_chart")
 
     # Use the same style for every meme
     with memes.rc_context({"color": "yellow"}):
