@@ -15,7 +15,7 @@ from memeplotlib._alt import default_meme_alt_text, get_alt_text, set_alt_text
 from memeplotlib._cache import default_cache
 from memeplotlib._config import config
 from memeplotlib._rendering import render_meme
-from memeplotlib._save import save_figure
+from memeplotlib._save import check_not_a_source, save_figure
 from memeplotlib._template import Template, TextPosition, _picture_array, _resolve_template
 from memeplotlib._url import OverlaySpec
 
@@ -465,6 +465,7 @@ class Meme:
             embedded as PNG/SVG ``Description`` (PDF ``Subject``) metadata;
             entries in a ``metadata`` kwarg take precedence.
         """
+        check_not_a_source(path, self._get_template())
         if self._fig is None:
             self.render(dpi=dpi)
             self._render_dpi = None  # this dpi is for one file only

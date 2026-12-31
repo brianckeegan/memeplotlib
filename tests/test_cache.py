@@ -51,7 +51,7 @@ class TestCatalogCache:
         assert cache.get_catalog(ttl=86400) is None
 
     def test_corrupted_json_returns_none(self, cache):
-        cache._ensure_dirs()
+        cache._images_dir.mkdir(parents=True)
         (cache._cache_dir / "catalog.json").write_text("not valid json{{{")
         assert cache.get_catalog() is None
 
@@ -60,7 +60,7 @@ class TestCatalogCache:
         [b"\xff\xfe\x00", b"[]", b'{"timestamp": "x", "templates": []}', b'{"templates": []}'],
     )
     def test_malformed_file_is_a_miss(self, cache, content):
-        cache._ensure_dirs()
+        cache._images_dir.mkdir(parents=True)
         (cache._cache_dir / "catalog.json").write_bytes(content)
         assert cache.get_catalog() is None
 
@@ -141,7 +141,7 @@ class TestAtomicWrites:
     def test_failed_write_keeps_the_old_file(self, cache, mocker):
         cache.set_catalog([{"id": "old"}])
         mocker.patch("memeplotlib._cache.os.replace", side_effect=OSError("disk full"))
-        with pytest.raises(OSError, match="disk full"):
+        with pytest.warns(UserWarning, match="disk full"):
             cache.set_catalog([{"id": "new"}])
         assert cache.get_catalog() == [{"id": "old"}]
         assert not list(cache._cache_dir.glob(".memeplotlib-tmp-*"))
@@ -161,20 +161,21 @@ class TestCacheDirCreation:
         assert cache_dir.exists()
         assert (cache_dir / "images").exists()
 
-    def test_permission_error_raises_clear_message(self, tmp_path, mocker):
+    def test_permission_error_is_a_warning(self, tmp_path, mocker, sample_png_bytes):
         cache = TemplateCache(cache_dir=tmp_path / "cache")
         mocker.patch.object(
             type(cache._cache_dir),
             "mkdir",
             side_effect=PermissionError("Permission denied"),
         )
-        with pytest.raises(PermissionError, match="Cannot create cache directory"):
-            cache._ensure_dirs()
+        with pytest.warns(UserWarning, match=r"Set config\['cache_dir'\] to a folder"):
+            image = cache.set_image("https://example.com/a.png", sample_png_bytes)
+        assert image is not None
 
 
 class TestCorruptImageHandling:
     def test_corrupt_disk_image_returns_none(self, cache):
-        cache._ensure_dirs()
+        cache._images_dir.mkdir(parents=True)
         key = cache._image_key("https://example.com/corrupt.png")
         disk_path = cache._images_dir / f"{key}.png"
         disk_path.write_bytes(b"not a valid image")

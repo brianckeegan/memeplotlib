@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import io
+import math
 import os
 import re
 import threading
@@ -175,6 +176,14 @@ class TextPosition:
     align: str = "center"
     style: str = "upper"
     angle: float = 0.0
+
+    def __post_init__(self) -> None:
+        if not all(map(math.isfinite, (self.anchor_x, self.anchor_y))):
+            raise ValueError("anchor_x and anchor_y must be ordinary numbers.")
+        if not all(math.isfinite(size) and size > 0 for size in (self.scale_x, self.scale_y)):
+            raise ValueError("scale_x and scale_y must be more than 0.")
+        if self.align not in ("left", "center", "right"):
+            raise ValueError(f"align must be 'left', 'center' or 'right', not {self.align!r}.")
 
 
 # Classic top/bottom meme layout
@@ -518,13 +527,16 @@ def _picture_array(picture: Image.Image | np.ndarray | Figure) -> np.ndarray:
             f"An array of shape {picture.shape} is not a picture. The shape must be "
             f"(height, width), (height, width, 3) or (height, width, 4)."
         )
-    is_whole = np.issubdtype(picture.dtype, np.integer)
-    highest = 255 if is_whole else 1
-    if not (picture.min() >= 0 and picture.max() <= highest):
-        kind = "Whole numbers" if is_whole else "Fractions"
-        raise ValueError(f"{kind} in a picture array must be from 0 to {highest}.")
+    if picture.dtype.kind not in "biuf":
+        raise TypeError(f"A picture array must hold numbers, not {picture.dtype}.")
+    is_whole = picture.dtype.kind in "iu"
     if not is_whole:
+        # Rounding first forgives values such as 1.0000001, from earlier calculations.
         picture = np.round(picture.astype(float) * 255)
+    if not (picture.min() >= 0 and picture.max() <= 255):
+        kind = "Whole numbers" if is_whole else "Fractions"
+        highest = 255 if is_whole else 1
+        raise ValueError(f"{kind} in a picture array must be from 0 to {highest}.")
     # Captions need more pixels than a small array has.
     factor = max(1, _MIN_ARRAY_PIXELS // max(picture.shape[:2]))
     picture = picture.repeat(factor, axis=0).repeat(factor, axis=1)

@@ -58,6 +58,7 @@ _WRAP_BASE_CHARS = 28
 # the margin around the text as a share of the font size.
 BAR_WIDTH_PER_FONTSIZE = 14.0
 BAR_PADDING = 0.5
+_MAX_FONTSIZE = 5000  # Pillow fails at some size above this
 
 
 @functools.lru_cache(maxsize=256)
@@ -329,8 +330,16 @@ def _wrap_for_box(
 
     wrapped = fill()
 
+    def is_too_wide() -> bool:
+        # One long line is quicker to measure than the whole text.
+        longest = max(wrapped.split("\n"), key=len)
+        return (
+            font.getlength(longest) > box_width + font.size
+            or _measure(font, wrapped, stroke)[0] > box_width
+        )
+
     # If still too wide, shrink wrap width until it fits.
-    while chars_per_line > 4 and _measure(font, wrapped, stroke)[0] > box_width:
+    while chars_per_line > 4 and is_too_wide():
         chars_per_line = max(4, chars_per_line - 2)
         wrapped = fill()
 
@@ -352,17 +361,46 @@ def wrap_paragraph(text: str, font: Font, width: int) -> str:
                 continue
             if line:
                 lines.append(line)
-            while font.getlength(word) > width and len(word) > 1:
-                end = next(
-                    n
-                    for n in range(len(word) - 1, 0, -1)
-                    if n == 1 or font.getlength(word[:n]) <= width
-                )
+            while len(word) > 1:
+                # Find the most characters that fit, but at least one. Doubling the
+                # number avoids measuring all of a long text for every line.
+                end, too_many = 1, 2
+                while too_many < len(word) and font.getlength(word[:too_many]) <= width:
+                    end, too_many = too_many, too_many * 2
+                if too_many >= len(word):
+                    if font.getlength(word) <= width:
+                        break
+                    too_many = len(word)
+                while too_many - end > 1:
+                    middle = (end + too_many) // 2
+                    if font.getlength(word[:middle]) <= width:
+                        end = middle
+                    else:
+                        too_many = middle
                 lines.append(word[:end])
                 word = word[end:]
             line = word
         lines.append(line)
     return "\n".join(lines)
+
+
+def _is_too_long(text: str, font: Font, box: tuple[int, int]) -> bool:
+    """Tell quickly that *text* can't fit in *box*, however it is wrapped.
+
+    Wrapping a long caption to find that out takes much longer. ``False`` means
+    that it may fit.
+    """
+    width, height = box
+    slack = font.size  # letters may be a little narrower than the space they take
+    if "\n" in text:
+        return font.getlength(max(text.split("\n"), key=len)) > width + slack
+    words = text.split() or [""]
+    if not is_wide(text) and font.getlength(max(words, key=len)) > width + slack:
+        return True
+    # The start of a very long text is enough to tell.
+    lines = font.getlength("".join(words)[:2000]) // (width + slack)
+    # Lines are never closer together than two thirds of the font size.
+    return (lines - 1) * font.size * 2 / 3 > height
 
 
 def _fit_font_to_box(
@@ -394,16 +432,18 @@ def _fit_font_to_box(
         minimum font size.
     """
     box_w, box_h = box
-    size = max(_FIT_MIN_FONTSIZE, int(initial))
+    # No letter is wide enough to need more than this.
+    size = max(_FIT_MIN_FONTSIZE, int(min(initial, _MAX_FONTSIZE)))
     while True:
         font = caption_font(font_path, size, text)
         stroke = _stroke_width(size, outline_width)
         # Shrink rather than split a long word, until shrinking runs out.
         at_minimum = size <= _FIT_MIN_FONTSIZE
-        wrapped = _wrap_for_box(text, font, box_w, stroke, break_words=at_minimum)
-        w, h = _measure(font, wrapped, stroke)
-        if at_minimum or (w <= box_w and h <= box_h):
-            return font, wrapped
+        if at_minimum or not _is_too_long(text, font, box):
+            wrapped = _wrap_for_box(text, font, box_w, stroke, break_words=at_minimum)
+            w, h = _measure(font, wrapped, stroke)
+            if at_minimum or (w <= box_w and h <= box_h):
+                return font, wrapped
         size = max(_FIT_MIN_FONTSIZE, int(size * _FIT_SHRINK_FACTOR))
 
 
@@ -600,7 +640,7 @@ def render_caption_bar(
     """
     width = image.shape[1]
     base_size = fontsize if fontsize is not None else width / BAR_WIDTH_PER_FONTSIZE
-    margin = max(1, round(base_size * BAR_PADDING))
+    margin = min(max(1, round(base_size * BAR_PADDING)), width // 4)
 
     paragraphs = []
     y = margin
@@ -619,7 +659,8 @@ def render_caption_bar(
         _, font_path = resolve_font(options["font"])
         text = apply_style(line, options["style"])
         _warn_missing_characters(text, font_path)
-        pil_font = caption_font(font_path, max(1, round(options["fontsize"])), text)
+        size = max(1, round(min(options["fontsize"], _MAX_FONTSIZE)))
+        pil_font = caption_font(font_path, size, text)
         stroke = _stroke_width(pil_font.size, options["outline_width"])
         text = wrap_paragraph(text, pil_font, width - 2 * margin - 2 * stroke)
         left, top, _, bottom = _text_bbox(pil_font, text, stroke=stroke, align="left")

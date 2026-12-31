@@ -27,6 +27,7 @@ import logging
 import textwrap
 from dataclasses import replace
 from pathlib import PurePosixPath
+from types import ModuleType
 from typing import TYPE_CHECKING, Any, cast
 from urllib.parse import urlsplit
 
@@ -38,6 +39,7 @@ from matplotlib.axes import Axes
 from matplotlib.backends.backend_agg import RendererAgg
 from matplotlib.cbook import normalize_kwargs
 from matplotlib.colors import to_hex
+from matplotlib.figure import Figure, SubFigure
 from matplotlib.patches import Rectangle
 from matplotlib.text import Text
 from matplotlib.transforms import Bbox
@@ -74,7 +76,7 @@ from memeplotlib._template import (
     _auth_headers,
     _get_session,
 )
-from memeplotlib._text import apply_style, check_captions
+from memeplotlib._text import apply_style, check_captions, check_sizes, clean_caption
 from memeplotlib._url import OverlaySpec, build_memegen_url, memegen_drops, memegen_font_for
 from memeplotlib._warn import warn_user
 
@@ -82,7 +84,6 @@ if TYPE_CHECKING:
     from collections.abc import Iterator, Sequence
 
     from matplotlib.backend_bases import RendererBase
-    from matplotlib.figure import Figure, SubFigure
 
 # --- Constants ---
 
@@ -92,6 +93,7 @@ _FIT_TOLERANCE = 1.1  # allow text to exceed box by 10% before shrinking
 _FIT_MAX_ITERATIONS = 20  # maximum iterations for text-fitting loop
 _FIT_SHRINK_FACTOR = 0.95  # multiply by this when shrinking font to fit
 _MIN_TEXT_EXTENT = 0.01  # guard against near-zero text dimensions
+_MAX_FIGURE_PIXELS = 30_000  # height of the figure for one meme
 
 # --- Auto font sizing ---
 
@@ -389,6 +391,22 @@ def _warn_ignored_options(options: dict[str, bool], backend: str) -> None:
         warn_user(f"{', '.join(ignored)} ignored: not supported by backend={backend!r}.")
 
 
+def _wrong_target(problem: str, target: object) -> str:
+    """Explain what to pass instead of *target*, which isn't what the caller needs."""
+    if isinstance(target, str):
+        return f"{problem}, but it is the text {target!r}. Write the captions after it."
+    if isinstance(target, ModuleType):
+        return f"{problem}, not {target.__name__}. Write fig = plt.gcf() to get the figure."
+    if type(target) in (np.ndarray, list, tuple):
+        return f"{problem}, but it holds several. Choose one of them, such as axes[0]."
+    if isinstance(target, Figure):
+        return f"{problem}, not the whole figure. Write fig, ax = plt.subplots() to get both."
+    return (
+        f"{problem}, not {type(target).__name__}. "
+        f"After you draw a chart, fig = plt.gcf() gets its figure and ax = plt.gca() its axes."
+    )
+
+
 def _figure_for_image(
     img: np.ndarray,
     ax: Axes | None,
@@ -403,7 +421,10 @@ def _figure_for_image(
         if figsize is None:
             fig_w = DEFAULT_FIGSIZE_WIDTH
             fig_h = fig_w / aspect
-            figsize = (fig_w, fig_h)
+            # A long, thin picture would need more memory than a computer has.
+            shrink = min(1.0, _MAX_FIGURE_PIXELS / dpi / fig_h)
+            smallest = 2 / dpi  # a figure of less than one pixel can't be saved
+            figsize = (max(smallest, fig_w * shrink), max(smallest, fig_h * shrink))
         fig, ax = plt.subplots(figsize=figsize, dpi=dpi)
         # Only for figures we create; a caller's layout is theirs to manage.
         fig.subplots_adjust(left=0, right=1, top=1, bottom=0)
@@ -749,6 +770,16 @@ def render_meme(
         The matplotlib Figure and Axes containing the rendered meme.
     """
     check_captions(lines)
+    lines = [clean_caption(line) if line else line for line in lines]
+    if ax is not None and not isinstance(ax, Axes):
+        raise TypeError(_wrong_target("ax must be one chart (ax)", ax))
+    check_sizes(
+        fontsize=fontsize, outline_width=outline_width, dpi=dpi, width=width, height=height
+    )
+    for override in (per_line_overrides or {}).values():
+        check_sizes(**{k: override.get(k) for k in ("fontsize", "outline_width")})
+    if layout not in (None, "", "default", "top"):
+        raise ValueError(f"Invalid layout {layout!r}. Must be 'top' or None.")
     dpi_val = dpi if dpi is not None else config["dpi"]
     font_val = font or config["font"]
     color_val = color or config["color"]
@@ -1048,7 +1079,11 @@ def render_memify(
     Figure or Axes
         *target*, with the captions added.
     """
+    if not isinstance(target, Figure | SubFigure | Axes):
+        raise TypeError(_wrong_target("The first argument must be a figure (fig)", target))
     check_captions(lines)
+    lines = [clean_caption(line) if line else line for line in lines]
+    check_sizes(fontsize=fontsize, outline_width=outline_width)
     if layout not in (None, "top"):
         raise ValueError(f"Invalid layout {layout!r}. Must be 'top' or None.")
     if position not in _MEMIFY_POSITIONS:

@@ -5,6 +5,7 @@ from __future__ import annotations
 import textwrap
 from collections.abc import Iterable, Sequence
 from concurrent.futures import ThreadPoolExecutor
+from operator import index
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -14,7 +15,7 @@ from memeplotlib._alt import get_alt_text, set_alt_text
 from memeplotlib._cache import default_cache
 from memeplotlib._config import config
 from memeplotlib._meme import Meme
-from memeplotlib._save import save_figure
+from memeplotlib._save import check_not_a_source, save_figure
 from memeplotlib._template import Template, TemplateNotFoundError, _default_registry
 
 if TYPE_CHECKING:
@@ -112,6 +113,7 @@ def gallery(
     >>> import memeplotlib as memes
     >>> fig, axes = memes.gallery("dog")  # doctest: +SKIP
     """
+    limit, columns = index(limit), index(columns)  # raises TypeError for 1.5
     if limit < 1 or columns < 1:
         raise ValueError("limit and columns must be >= 1")
 
@@ -183,6 +185,7 @@ def grid(
     ...     memes.Meme("doge", "such study", color="yellow"),
     ... ])
     """
+    columns = index(columns)
     if columns < 1:
         raise ValueError("columns must be >= 1")
     entries = []
@@ -195,6 +198,8 @@ def grid(
         entries.append(entry if isinstance(entry, Meme) else Meme(*entry))
     if not entries:
         raise ValueError("There are no memes to show.")
+    if savefig is not None:
+        check_not_a_source(savefig, *(entry._get_template() for entry in entries))
 
     fig, axes = _draw_grid([entry._picture() for entry in entries], columns, _GRID_INCHES)
     for ax, entry in zip(axes, entries, strict=True):

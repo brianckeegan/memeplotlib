@@ -563,6 +563,23 @@ Create the folder first, then save:
 
 You can also leave out the folder and write ``savefig="my_meme.png"``.
 
+.. _err-replace-picture:
+
+Would replace your own picture
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. code-block:: text
+
+   ValueError: Saving as 'my_photo.jpg' would replace your own picture. Choose another file name.
+
+The name after ``savefig=`` is the name of the photo that you put captions on.
+Saving there would erase the photo without captions, so memeplotlib stops. Choose
+another name:
+
+.. code-block:: python
+
+   memes.meme("my_photo.jpg", "did you say", "exam tomorrow", savefig="my_photo_meme.jpg")
+
 .. _err-save-format:
 
 Format 'docx' is not supported
@@ -631,6 +648,31 @@ the square brackets needs a comma after it, as in the example above.
 
 Charts
 ------
+
+.. _err-needs-a-figure:
+
+The first argument must be a figure (fig)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. code-block:: text
+
+   TypeError: The first argument must be a figure (fig), but it is the text 'exam week'. Write the captions after it.
+   TypeError: The first argument must be a figure (fig), not matplotlib.pyplot. Write fig = plt.gcf() to get the figure.
+
+:func:`~memeplotlib.memify` writes on a figure that you already have, so it needs the
+figure first and the captions after it:
+
+.. code-block:: python
+
+   import matplotlib.pyplot as plt
+
+   plt.bar(["Mon", "Tue", "Wed"], [1, 2, 4])
+   fig = plt.gcf()
+   fig = memes.memify(fig, "exam week", make_room=True)
+
+``plt.gcf()`` gets the figure of the chart you just drew. Run it in the same cell as
+the chart. If you made the chart with ``fig, ax = plt.subplots()``, you have ``fig``
+already.
 
 .. _err-pass-the-figure:
 

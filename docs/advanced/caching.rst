@@ -29,6 +29,9 @@ Changing ``config["cache_dir"]`` takes effect immediately:
 
    memes.config["cache_dir"] = "/tmp/meme-cache"
 
+If memeplotlib can't write to that directory, it warns once and keeps images in
+memory only.
+
 To clear the cache, in memory and on disk:
 
 .. code-block:: python

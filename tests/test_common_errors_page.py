@@ -107,6 +107,11 @@ def _rare_character() -> None:
     memes.meme("my_photo.png", "hello 🥹")
 
 
+def _save_over_the_photo() -> None:
+    Image.new("RGB", (160, 80), "navy").save("my_photo.jpg")
+    memes.meme("my_photo.jpg", "hello", savefig="my_photo.jpg")
+
+
 def _grid_without_a_comma() -> None:
     first, second = ("buzz", "hello"), ("buzz", "hello")
     memes.grid([first(second)])
@@ -140,6 +145,9 @@ CASES = [
     ("err-grid-brackets", lambda: memes.grid(("buzz", "hello"), ("buzz", "hello"))),
     ("err-grid-tuple", lambda: memes.grid(["buzz", "hello"])),
     ("err-grid-comma", _grid_without_a_comma),
+    ("err-needs-a-figure", lambda: memes.memify("exam week")),
+    ("err-needs-a-figure", lambda: memes.memify(plt, "exam week")),
+    ("err-replace-picture", _save_over_the_photo),
     ("err-pass-the-figure", lambda: memes.memify(plt.subplots()[1], "hello", make_room=True)),
 ]
 

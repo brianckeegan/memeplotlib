@@ -13,6 +13,8 @@ from memeplotlib._rendering import fetch_animation
 if TYPE_CHECKING:
     from matplotlib.figure import Figure
 
+    from memeplotlib._template import Template
+
 
 def output_path(path: str | Path) -> Path:
     """Return the file ``savefig`` really writes for *path*.
@@ -24,6 +26,26 @@ def output_path(path: str | Path) -> Path:
     if out.suffix not in ("", "."):  # Python 3.14+ calls the "." of "out." a suffix
         return out
     return out.with_name(f"{out.name.rstrip('.')}.{mpl.rcParams['savefig.format']}")
+
+
+def check_not_a_source(path: str | Path, *templates: Template) -> None:
+    """Raise ``ValueError`` if saving to *path* would replace a picture used in the meme."""
+    out = output_path(path)
+    for template in templates:
+        # Web addresses and pictures from memory never exist as files.
+        source = Path(template.image_url or "/")
+        if not template.is_memegen and out.is_file() and _same_file(out, source):
+            raise ValueError(
+                f"Saving as {str(path)!r} would replace your own picture. "
+                f"Choose another file name."
+            )
+
+
+def _same_file(first: Path, second: Path) -> bool:
+    try:
+        return first.samefile(second)
+    except OSError:
+        return False
 
 
 def save_figure(fig: Figure, path: str | Path, alt_text: str | None, **kwargs: Any) -> Path:

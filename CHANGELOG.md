@@ -97,6 +97,20 @@ experience with matplotlib (#131).
   Windows.
 - `memify` and the matplotlib backend no longer print `findfont: Failed to find
   font weight bold for Anton`.
+- Captions with Windows line endings (`\r\n`) no longer crash on your own pictures.
+  Tabs, other control characters and broken emoji don't cause errors either.
+- If the cache folder can't be written, there is a warning and the meme is still
+  made. It was an error.
+- `memify(plt, ...)`, `memify` without a figure, and `ax=fig` give a `TypeError` that
+  says what to pass.
+- Saving a meme under the name of the picture that it uses is an error, so that it
+  can't replace your photo.
+- Impossible sizes, such as `fontsize=0`, `dpi=0` or `width=-1`, an unknown `layout`
+  and a `TextPosition` without a size are errors, in `config` too.
+- Long captions are drawn much faster on your own pictures. 10,000 characters take
+  seconds, and Chinese or Japanese text of that length no longer takes minutes.
+- Very tall and very flat pictures no longer fail or use up the memory.
+- Arrays with small rounding errors, such as `1.0000001`, are accepted.
 - Examples in the docs that crashed, showed nothing or put captions on the wrong
   part of a template (#132).
 
