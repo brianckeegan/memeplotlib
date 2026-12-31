@@ -54,7 +54,7 @@ from memeplotlib._config import (
     DEFAULT_STYLE,
     config,
 )
-from memeplotlib._fallback import is_wide, stand_in_fonts
+from memeplotlib._fallback import is_wide, stand_in_fonts, without_color
 from memeplotlib._fonts import caption_weight, resolve_font
 from memeplotlib._layout import extend_figure
 from memeplotlib._pillow import (
@@ -279,7 +279,7 @@ def _draw_meme_text(
     Text
         The matplotlib Text object.
     """
-    display_text = apply_style(text, style)
+    display_text = without_color(apply_style(text, style))
 
     # Word-wrap long text
     display_text = _smart_wrap(display_text, pos.scale_x)
@@ -1189,7 +1189,7 @@ def _add_caption_bar(
     family, font_path = resolve_font(font)
     text = "\n".join(
         wrap_paragraph(
-            apply_style(line, style),
+            without_color(apply_style(line, style)),
             caption_font(font_path, max(1, round(size)), line),
             int(points_wide - 2 * size * BAR_PADDING),
         )

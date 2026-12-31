@@ -15,7 +15,7 @@ from matplotlib.font_manager import fontManager
 import memeplotlib as memes
 from memeplotlib import _fallback, _pillow
 from memeplotlib import _rendering as rendering
-from memeplotlib._fallback import is_emoji, is_wide, split_symbols, stand_in_fonts
+from memeplotlib._fallback import is_emoji, is_wide, split_symbols, stand_in_fonts, without_color
 from memeplotlib._fonts import resolve_font
 from memeplotlib._pillow import MixedFont, caption_font, render_pillow, wrap_paragraph
 from memeplotlib._template import DEFAULT_TEXT_POSITIONS, Template
@@ -58,6 +58,9 @@ class TestSymbols:
         assert all(map(is_emoji, ["😂", "❤️", "☕", "1️⃣", "🇺🇸"]))
         assert not any(map(is_emoji, ["a", "1", "❤", "★", "你"]))
 
+    def test_extras_of_color_emoji(self):
+        assert without_color("👍🏽 ❤️ 1️⃣ é") == "👍 ❤ 1 é"
+
     def test_wide(self):
         assert is_wide("ok 你好")
         assert not is_wide("ok 😂 привет")
@@ -78,6 +81,21 @@ class TestStandIns:
 
 
 class TestMixedFont:
+    def test_missing_characters_are_boxes(self):
+        # Mona Sans would draw a logo.
+        font = caption_font(FONT, 20, "你")
+        ((_, chosen),) = font._runs("你")
+        assert Path(chosen.path).stem == "DejaVuSans"
+
+    def test_emoji_in_one_color(self, recwarn):
+        blank = np.zeros((100, 300, 4), dtype=np.uint8)
+        plain, colored = (
+            render_pillow(blank, [text], DEFAULT_TEXT_POSITIONS, **STYLE)
+            for text in ("1❤", "1️⃣❤️")
+        )
+        assert (plain == colored).all()
+        assert not user_warnings(recwarn)
+
     def test_draws_borrowed_letters(self):
         blank = np.full((100, 300, 4), 128, dtype=np.uint8)
         drawn = [
@@ -132,7 +150,7 @@ class TestMatplotlib:
     def test_charts_borrow_letters_quietly(self, tmp_path, caplog, recwarn):
         fig, _ = plt.subplots()
         with caplog.at_level(logging.WARNING, "matplotlib.font_manager"):
-            memes.memify(fig, "привет ♥", savefig=tmp_path / "a.png")
+            memes.memify(fig, "привет ❤️", savefig=tmp_path / "a.png")
         assert fig.axes[-1].texts[0].get_fontfamily()[1:] == ["DejaVu Sans"]
         assert not caplog.records
         assert not [w for w in recwarn if "Glyph" in str(w.message)]

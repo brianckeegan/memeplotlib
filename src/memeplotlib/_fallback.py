@@ -7,7 +7,14 @@ import re
 import unicodedata
 from pathlib import Path
 
-from matplotlib.font_manager import FontEntry, findSystemFonts, fontManager, get_font, weight_dict
+from matplotlib import get_data_path
+from matplotlib.font_manager import (
+    FontEntry,
+    findSystemFonts,
+    fontManager,
+    get_font,
+    weight_dict,
+)
 
 # Characters that are emoji on their own, below U+1F000. The others there, such as
 # "❤", are plain symbols unless U+FE0F follows.
@@ -20,6 +27,7 @@ _EMOJI = (
 _FLAG = "[\U0001f1e6-\U0001f1ff]{2}"
 # Skin tones, accents and joiners that change the character before them.
 _MODIFIER = "[\u0300-\u036f\u20e3\ufe00-\ufe0f\U0001f3fb-\U0001f3ff\U000e0020-\U000e007f]"
+_COLOR_EXTRAS = re.compile("[\u20e3\ufe00-\ufe0f\U0001f3fb-\U0001f3ff\U000e0020-\U000e007f]")
 # One visible symbol, which may be several characters: a flag, or a family of emoji
 # held together by U+200D.
 _SYMBOL = re.compile(f"{_FLAG}|.{_MODIFIER}*(?:\u200d.{_MODIFIER}*)*", re.DOTALL)
@@ -39,20 +47,35 @@ def is_emoji(symbol: str) -> bool:
     return _EMOJI_SYMBOL.match(symbol) is not None
 
 
+def without_color(text: str) -> str:
+    """Return *text* without skin tones, frames and other extras of color emoji.
+
+    Fonts with letters and one-color symbols would draw them as separate boxes.
+    """
+    return _COLOR_EXTRAS.sub("", text)
+
+
 def is_wide(text: str) -> bool:
     """Whether *text* has Chinese, Japanese or Korean, which needs no spaces to wrap."""
     return any(unicodedata.east_asian_width(c) in "WF" and c.isalpha() for c in text)
 
 
 def _needs_glyph(char: str) -> bool:
-    is_invisible = unicodedata.category(char) in ("Cf", "Cc", "Zs", "Zl", "Zp")
-    return not is_invisible and not "\ufe00" <= char <= "\ufe0f"
+    return unicodedata.category(char) not in ("Cf", "Cc", "Zs", "Zl", "Zp")
 
 
 def missing_characters(text: str, font_path: str | Path) -> list[str]:
-    """Return the characters of *text* that the font would draw as empty boxes."""
+    """Return the characters of *text* that the font can't draw."""
     font = get_font(str(font_path))
     return [c for c in dict.fromkeys(text) if _needs_glyph(c) and not font.get_char_index(ord(c))]
+
+
+def box_font() -> Path:
+    """Return a font that draws a plain box for characters it lacks.
+
+    Mona Sans draws a cat instead, the logo of the company that made it.
+    """
+    return Path(get_data_path(), "fonts", "ttf", "DejaVuSans.ttf")
 
 
 @functools.lru_cache(maxsize=1)

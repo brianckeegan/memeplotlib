@@ -29,12 +29,14 @@ from matplotlib.colors import to_rgba
 from PIL import Image, ImageColor, ImageDraw, ImageFont
 
 from memeplotlib._fallback import (
+    box_font,
     emoji_font,
     is_emoji,
     is_wide,
     missing_characters,
     split_symbols,
     stand_in_fonts,
+    without_color,
 )
 from memeplotlib._fonts import resolve_font
 from memeplotlib._template import TextPosition
@@ -100,7 +102,7 @@ class MixedFont:
         for path, font in zip(self._paths, self._fonts, strict=True):
             if not missing_characters(symbol, path):
                 return font
-        return self._fonts[0]
+        return load_font(box_font(), self.size)
 
     def _runs(self, line: str) -> list[tuple[str, ImageFont.FreeTypeFont]]:
         """Split *line* into pieces that one font can draw."""
@@ -110,6 +112,10 @@ class MixedFont:
                 runs.append((part, self._fonts[0]))
                 continue
             for symbol in split_symbols(part):
+                if self._emoji is None or not is_emoji(symbol):
+                    symbol = without_color(symbol)
+                if not symbol:
+                    continue
                 font = self._font_for(symbol)
                 if runs and runs[-1][1] is font:
                     runs[-1] = (runs[-1][0] + symbol, font)
@@ -214,9 +220,9 @@ Font = ImageFont.FreeTypeFont | MixedFont
 
 
 def _letters(text: str) -> str:
-    """Return *text* without the emoji that the color emoji font draws."""
+    """Return the part of *text* that a color emoji font doesn't draw."""
     if _load_emoji_font() is None:
-        return text
+        return without_color(text)
     return "".join(symbol for symbol in split_symbols(text) if not is_emoji(symbol))
 
 
