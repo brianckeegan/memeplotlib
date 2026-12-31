@@ -22,7 +22,7 @@ KNOWN_IDS = frozenset(
 )
 
 # Build output and internal notes, not documentation sources.
-GENERATED = {"_build", "auto_examples", "lessons"}
+GENERATED = {"_build", "auto_examples", "tutorial"}
 
 # Real memegen IDs that work with one function only: ``custom`` is not in the
 # catalog, so meme() can't look it up, but memegen renders URLs that use it.
@@ -80,7 +80,7 @@ def documentation_files() -> list[Path]:
         ROOT / "docs" / "tools" / "generate_examples.py",
         *pages,
         *(ROOT / "docs" / "gallery" / "examples").glob("*.py"),
-        *(ROOT / "docs" / "gallery" / "lessons").glob("*.py"),
+        *(ROOT / "docs" / "gallery" / "tutorial").glob("*.py"),
     ]
 
 

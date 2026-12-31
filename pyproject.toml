@@ -104,7 +104,7 @@ include = [
 exclude = [
     "docs/_build/**",
     "docs/auto_examples/**",
-    "docs/lessons/**",
+    "docs/tutorial/**",
 ]
 
 [tool.pytest.ini_options]
@@ -145,7 +145,7 @@ skip_covered = false
 [tool.ruff]
 target-version = "py311"
 line-length = 99
-extend-exclude = ["docs/_build", "docs/auto_examples", "docs/lessons"]
+extend-exclude = ["docs/_build", "docs/auto_examples", "docs/tutorial"]
 
 [tool.ruff.lint]
 select = [
@@ -165,7 +165,7 @@ ignore = [
 
 [tool.ruff.lint.per-file-ignores]
 "docs/conf.py" = ["E402"]  # late imports for path setup
-"docs/gallery/lessons/**" = ["E402", "F811"]  # each lesson repeats its imports in "The complete code"
+"docs/gallery/tutorial/**" = ["E402", "F811"]  # each part repeats its imports in "The complete code"
 
 [tool.black]
 target-version = ["py311", "py312", "py313", "py314", "py315"]

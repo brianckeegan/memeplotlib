@@ -49,8 +49,8 @@ sphinx-build -W docs docs/_build
 ```
 
 Then open `docs/_build/index.html` in a browser. The build needs an internet
-connection, because it runs the lessons and examples. See
-[docs/conventions.rst](docs/conventions.rst) for how to write lessons and other
+connection, because it runs the tutorial and the examples. See
+[docs/conventions.rst](docs/conventions.rst) for how to write tutorial pages and other
 beginner pages.
 
 ## Pull Request Process

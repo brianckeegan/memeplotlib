@@ -22,9 +22,9 @@ template, your own photo, or a chart you made in Python.
 New here?
 ---------
 
-:doc:`Start with lesson 1 <lessons/plot_1_first_meme>`. You will install
+:doc:`Start with part 1 of the tutorial <tutorial/plot_1_first_meme>`. You will install
 memeplotlib, make a meme and save it. You need a few weeks of Python, and no
-experience with matplotlib. Four more :doc:`lessons <lessons/index>` cover
+experience with matplotlib. The :doc:`other four parts <tutorial/index>` cover
 templates, your own photos, your own charts, and several memes in one picture.
 
 Look something up
@@ -47,7 +47,7 @@ next to its result, and the :doc:`API reference <api>` describes every function.
    :hidden:
 
    Install <install>
-   Lessons <lessons/index>
+   Tutorial <tutorial/index>
    User guide <user_guide>
    Fixing Common Errors <common_errors>
    Advanced guides <advanced/index>

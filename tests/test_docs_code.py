@@ -39,7 +39,7 @@ def test_code_runs(page, memegen, png_bytes, tmp_path, monkeypatch):
     memegen.add_callback("GET", memegen_rendered_pattern(), callback=finished_meme)
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(plt, "show", lambda *args, **kwargs: None)
-    shutil.copy(DOCS / "gallery" / "lessons" / "my_photo.jpg", tmp_path)
+    shutil.copy(DOCS / "gallery" / "tutorial" / "my_photo.jpg", tmp_path)
     monkeypatch.setitem(plt.rcParams, "figure.max_open_warning", 0)
 
     names: dict[str, object] = {}

@@ -15,7 +15,7 @@ Every example needs this line first:
 Version 1.1.0
 -------------
 
-Five new :doc:`lessons <lessons/index>` teach memeplotlib step by step.
+A new :doc:`tutorial <tutorial/index>` teaches memeplotlib step by step, in five parts.
 
 **See the templates.** ``gallery`` shows the templates that match a word. ``preview``
 shows one template and numbers the places for captions:

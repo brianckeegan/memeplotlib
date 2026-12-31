@@ -2,7 +2,7 @@
 """Generate static example images for the README and documentation.
 
 This script produces PNG images for the code examples in the README, home
-page, user guide, and advanced guides. The build draws the lesson images.
+page, user guide, and advanced guides. The build draws the tutorial's images.
 
 It needs the memegen API (``api.memegen.link``) and stops with an error if a
 template ID does not exist or the API cannot be reached. The release workflow
@@ -104,7 +104,7 @@ def generate_user_guide_images() -> None:
     )
     _save(fig, "ug_own_capitals")
 
-    my_photo = DOCS / "gallery" / "lessons" / "my_photo.jpg"
+    my_photo = DOCS / "gallery" / "tutorial" / "my_photo.jpg"
     fig, _ = memes.meme(
         str(my_photo),
         "When the professor says the exam is easy and everyone else in the room laughs",
@@ -130,7 +130,7 @@ def generate_user_guide_images() -> None:
     )
     _save(fig, "ug_outline_size")
 
-    # Use your own picture: the sample photo of the photo lesson (CC0)
+    # Use your own picture: the sample photo of the tutorial (CC0)
     fig, _ = memes.meme(str(my_photo), "did you say", "exam tomorrow")
     _save(fig, "ug_own_picture")
 

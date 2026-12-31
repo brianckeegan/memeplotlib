@@ -3,7 +3,7 @@ User Guide
 
 Use this guide to look up how to do one thing. Each section is short, and you
 can read them in any order. If you are new to memeplotlib, start with the first
-lesson, :doc:`lessons/plot_1_first_meme`. If you get an error message, see
+part of the tutorial, :doc:`tutorial/plot_1_first_meme`. If you get an error message, see
 :doc:`common_errors`.
 
 This guide describes the newest version of memeplotlib. If a function or an option
@@ -306,7 +306,7 @@ it to ``memes.meme`` without quotation marks:
    :alt: The tabby cat upside down, with the caption "my sleep schedule"
    :width: 300px
 
-The lesson :doc:`lessons/plot_3_your_photo` goes through this step by step. If
+The tutorial page :doc:`tutorial/plot_3_your_photo` goes through this step by step. If
 Python cannot find your picture, see :ref:`err-photo-not-found`.
 
 .. _memifying-existing-figures:
@@ -394,7 +394,7 @@ that begins ``findfont: Failed to find font weight bold``. It is harmless.
 If your chart was made with ``plt.bar()`` or with pandas, you may not have a
 ``fig``. Write ``fig = plt.gcf()`` in the same cell, after the chart, to get it.
 
-The lesson :doc:`lessons/plot_4_your_chart` goes through this step by step.
+The tutorial page :doc:`tutorial/plot_4_your_chart` goes through this step by step.
 
 .. _rendering-onto-existing-axes:
 
@@ -423,7 +423,7 @@ its parentheses.
 A photo works too: write its file name first, as in
 ``("my_photo.jpg", "did you say", "exam tomorrow")``.
 
-The lesson :doc:`lessons/plot_5_several_memes` goes through this step by step.
+The tutorial page :doc:`tutorial/plot_5_several_memes` goes through this step by step.
 
 Put a meme next to a chart
 ~~~~~~~~~~~~~~~~~~~~~~~~~~

@@ -46,7 +46,7 @@ fig, ax = memes.meme(
 `savefig` saves the meme as a picture file.
 
 **New here?
-[Start with lesson 1](https://brianckeegan.github.io/memeplotlib/lessons/plot_1_first_meme.html).**
+[Start with part 1 of the tutorial](https://brianckeegan.github.io/memeplotlib/tutorial/plot_1_first_meme.html).**
 It explains each step. You need a few weeks of Python, and no experience with
 matplotlib.
 
@@ -87,8 +87,8 @@ fig = memes.memify(fig, "exam week", make_room=True, savefig="my_chart.png")
 
 ## Learn more
 
-- [Lessons](https://brianckeegan.github.io/memeplotlib/lessons/index.html):
-  five short tutorials that you can also download as notebooks.
+- [Tutorial](https://brianckeegan.github.io/memeplotlib/tutorial/index.html):
+  five short parts that you can also download as notebooks.
 - [User guide](https://brianckeegan.github.io/memeplotlib/user_guide.html):
   how to change the font, color or size, use emoji, put several memes in one
   picture, and more.

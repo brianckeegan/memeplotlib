@@ -2,10 +2,10 @@
 Make your first meme
 ====================
 
-In this lesson you will put your own words on a well-known picture, change how
+In this part you will put your own words on a well-known picture, change how
 they look, and save the result as a picture file.
 
-.. image:: /lessons/images/thumb/sphx_glr_plot_1_first_meme_thumb.png
+.. image:: /tutorial/images/thumb/sphx_glr_plot_1_first_meme_thumb.png
    :alt: Buzz Lightyear shows a worried Woody the view. Yellow captions say 'Homework' and 'Homework everywhere'.
 """
 
@@ -34,7 +34,7 @@ they look, and save the result as a picture file.
 # Install memeplotlib
 # -------------------
 #
-# In a notebook, run this in a cell. If you downloaded this lesson as a notebook,
+# In a notebook, run this in a cell. If you downloaded this part as a notebook,
 # its first cell already does this.
 #
 # .. code-block:: none
@@ -80,7 +80,7 @@ fig, ax = memes.meme("buzz", "homework", "homework everywhere")
 # * ``"homework everywhere"`` is the second caption, at the bottom.
 #
 # The names ``fig`` and ``ax`` hold the finished picture. You will use ``fig`` at
-# the end of this lesson. Keep ``fig, ax =`` at the start of the line, because
+# the end of this part. Keep ``fig, ax =`` at the start of the line, because
 # without it a notebook also prints a line of text above the picture.
 #
 # A notebook shows the meme under the cell.
@@ -207,7 +207,7 @@ fig, ax = memes.meme(
 # The complete code
 # -----------------
 #
-# This block uses everything from this lesson. You can copy it and run it on its
+# This block uses everything from this part. You can copy it and run it on its
 # own.
 
 # sphinx_gallery_thumbnail_number = -1
@@ -247,6 +247,6 @@ fig, ax = memes.meme(
 # Next
 # ----
 #
-# You used three templates in this lesson. The next lesson shows how to search for
+# You used three templates in this part. The next part shows how to search for
 # others, and how to find out where each caption goes:
-# `Find a template and fill in every caption <https://brianckeegan.github.io/memeplotlib/lessons/plot_2_templates.html>`_
+# `Find a template and fill in every caption <https://brianckeegan.github.io/memeplotlib/tutorial/plot_2_templates.html>`_

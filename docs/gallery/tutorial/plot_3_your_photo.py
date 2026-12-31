@@ -2,11 +2,11 @@
 Caption your own photo
 ======================
 
-In this lesson you will put captions on a photo from your own computer. You will
+In this part you will put captions on a photo from your own computer. You will
 learn how Python finds a file, which is the part that most often goes wrong, and
 see what else you can write on a photo.
 
-.. image:: /lessons/images/thumb/sphx_glr_plot_3_your_photo_thumb.png
+.. image:: /tutorial/images/thumb/sphx_glr_plot_3_your_photo_thumb.png
    :alt: A tabby cat stares to one side with wide eyes. The captions say 'when the group chat' and 'goes quiet before the deadline'.
 """
 
@@ -15,7 +15,7 @@ see what else you can write on a photo.
 # -------------
 #
 # You need Python 3.11 or later, an internet connection, and memeplotlib. The
-# notebook version of this lesson installs memeplotlib in its first cell. To
+# notebook version of this part installs memeplotlib in its first cell. To
 # install it in a terminal instead, run:
 #
 # .. code-block:: bash
@@ -26,9 +26,9 @@ see what else you can write on a photo.
 # Put a photo next to your code
 # -----------------------------
 #
-# The code in this lesson uses this sample photo of a cat named Chelsea.
+# The code in this part uses this sample photo of a cat named Chelsea.
 #
-# .. image:: /gallery/lessons/my_photo.jpg
+# .. image:: /gallery/tutorial/my_photo.jpg
 #    :alt: Close-up of a tabby cat with green eyes, looking to one side.
 #
 # Open the `sample photo <https://brianckeegan.github.io/memeplotlib/_images/my_photo.jpg>`_
@@ -209,7 +209,7 @@ fig, ax = memes.meme(
 # If your photo shows other people, ask for their permission before you share the
 # meme. Most pictures on the web are protected by copyright, even when the page
 # doesn't say so, and adding captions doesn't change that. The two photos in this
-# lesson, by Stefan van der Walt and Rachel Michetti, are free for anyone to use
+# part, by Stefan van der Walt and Rachel Michetti, are free for anyone to use
 # because the photographers released them under a license called CC0.
 
 # %%
@@ -248,7 +248,7 @@ fig, ax = memes.meme(
 # * **SyntaxError: (unicode error)** means that a Windows path is missing the ``r``
 #   in front of it.
 # * **Only two of your captions appear**, or **an emoji is an empty box**: your
-#   memeplotlib may be too old for this lesson. Run
+#   memeplotlib may be too old for this tutorial. Run
 #   ``pip install --upgrade memeplotlib``. In a notebook, write ``%`` in front of
 #   that line and restart the notebook afterward.
 #
@@ -258,5 +258,5 @@ fig, ax = memes.meme(
 # Next
 # ----
 #
-# The next lesson puts captions on a chart that you draw with Python:
-# `Add a caption to your own chart <https://brianckeegan.github.io/memeplotlib/lessons/plot_4_your_chart.html>`_
+# The next part puts captions on a chart that you draw with Python:
+# `Add a caption to your own chart <https://brianckeegan.github.io/memeplotlib/tutorial/plot_4_your_chart.html>`_

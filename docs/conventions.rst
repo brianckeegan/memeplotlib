@@ -137,7 +137,7 @@ The docs use :mod:`numpydoc` (not ``napoleon``). Run
 Writing for beginners
 ----------------------
 
-These rules cover the lessons in ``docs/gallery/lessons/`` and the beginner pages of the
+These rules cover the tutorial in ``docs/gallery/tutorial/`` and the beginner pages of the
 user guide.
 
 * **Reader.** A student who has run notebook cells and used variables, lists
@@ -157,14 +157,14 @@ user guide.
 * **Memes for a classroom**, on subjects any student knows. No software jokes.
 * **Alt text on every image**, and no exercises.
 
-Writing a lesson
------------------
+Writing a part of the tutorial
+-------------------------------
 
-A lesson is a Python file, ``docs/gallery/lessons/plot_<number>_<name>.py``. sphinx-gallery
-runs it and builds a page, a notebook and a script from it. Lessons appear in
-file name order. ``docs/gallery/lessons/plot_1_first_meme.py`` shows everything below.
+Each part is a Python file, ``docs/gallery/tutorial/plot_<number>_<name>.py``. sphinx-gallery
+runs it and builds a page, a notebook and a script from it. The parts appear in
+file name order. ``docs/gallery/tutorial/plot_1_first_meme.py`` shows everything below.
 
-Give every lesson this outline:
+Give every part this outline:
 
 1. What you will make, with the finished picture
 2. What you need
@@ -199,7 +199,7 @@ show the small version of that picture in the docstring:
 
 .. code-block:: rst
 
-   .. image:: /lessons/images/thumb/sphx_glr_plot_1_first_meme_thumb.png
+   .. image:: /tutorial/images/thumb/sphx_glr_plot_1_first_meme_thumb.png
       :alt: Describe the picture here, on one line and without double quotes.
 
 **Other pictures.** The build adds the figure that each code block draws, so
@@ -222,21 +222,21 @@ little, for example after :func:`~memeplotlib.memify`:
 a script in a ``note`` that begins with ``**In a script:**``. Every notebook
 starts with a cell that installs memeplotlib, so don't add one.
 
-**Saved files.** Code runs inside ``docs/gallery/lessons/``. Save pictures there as ``.png``,
+**Saved files.** Code runs inside ``docs/gallery/tutorial/``. Save pictures there as ``.png``,
 which git ignores.
 
-**Preview one lesson**, in a few seconds, without running the others:
+**Preview one part**, in a few seconds, without running the others:
 
 .. code-block:: bash
 
    sphinx-build -D sphinx_gallery_conf.filename_pattern=plot_2 docs docs/_build
 
-Then open ``docs/_build/lessons/`` in a browser. Before committing, run the full
-build, ``sphinx-build -W docs docs/_build``. It skips lessons that haven't
-changed; delete ``docs/lessons/`` to run them all again. Run the lesson as a script as well, and open its notebook,
-``docs/lessons/plot_<number>_<name>.ipynb``.
+Then open ``docs/_build/tutorial/`` in a browser. Before committing, run the full
+build, ``sphinx-build -W docs docs/_build``. It skips parts that haven't
+changed; delete ``docs/tutorial/`` to run them all again. Run the part as a script as well, and open its notebook,
+``docs/tutorial/plot_<number>_<name>.ipynb``.
 
-**Failures.** Lessons use the live memegen service, and any error in a lesson or
+**Failures.** The tutorial uses the live memegen service, and any error in it or in an
 example fails the build. ``docs/conf.py`` says what to do during an outage.
 
 Test conventions
