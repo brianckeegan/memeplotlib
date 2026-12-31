@@ -10,6 +10,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - The lessons in the documentation are now called the tutorial. Links to the old
   addresses still work.
+- `help(meme)` shows `font=<default>` instead of `font=<object object at 0x...>`.
 
 ## [1.1.0] — 2026-12-31
 

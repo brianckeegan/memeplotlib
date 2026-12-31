@@ -3,7 +3,8 @@ API Reference
 
 .. currentmodule:: memeplotlib
 
-For every name in alphabetical order, see the :ref:`genindex`.
+All functions and classes of memeplotlib, with their options. For a list of names in
+alphabetical order, see the :ref:`genindex`.
 
 Top-level functions
 --------------------

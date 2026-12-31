@@ -1,0 +1,18 @@
+:orphan:
+
+.. Full addresses, because this page appears at any address, inside folders too.
+
+Page not found
+==============
+
+There is no page at this address. It may have moved, or the address may have a
+typo.
+
+- To make a meme step by step, start with the `tutorial
+  <https://brianckeegan.github.io/memeplotlib/tutorial/index.html>`_.
+- To look something up, open the `user guide
+  <https://brianckeegan.github.io/memeplotlib/user_guide.html>`_.
+- If you got an error message in Python, see `Fixing Common Errors
+  <https://brianckeegan.github.io/memeplotlib/common_errors.html>`_.
+
+You can also search the documentation with the box at the top of the page.

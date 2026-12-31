@@ -14,10 +14,13 @@ import memeplotlib
 # -- Project information -----------------------------------------------------
 
 project = "memeplotlib"
-copyright = "2025, Brian Keegan"
+copyright = "2023-%Y, Brian Keegan"
 author = "Brian Keegan"
 html_title = "memeplotlib"
-html_logo = "_static/logo.png"
+html_favicon = "_static/favicon.png"
+# Where https://brianckeegan.github.io/memeplotlib/ forwards to. Search engines list
+# pages under this address.
+html_baseurl = "https://www.brianckeegan.com/memeplotlib/"
 release = memeplotlib.__version__
 
 # -- General configuration ---------------------------------------------------
@@ -28,6 +31,8 @@ extensions = [
     "sphinx.ext.viewcode",
     "numpydoc",
     "sphinx_gallery.gen_gallery",
+    "sphinxext.opengraph",
+    "notfound.extension",
     "gallery_tools",
 ]
 
@@ -67,6 +72,9 @@ sphinx_gallery_conf = {
     "remove_config_comments": True,
     "plot_gallery": "True",
     "only_warn_on_example_error": False,
+    # Leave out "Total running time of the script" and the page of running times.
+    "min_reported_time": 3600,
+    "write_computation_times": False,
     # Notebooks: install memeplotlib first, and embed pictures from the text.
     "first_notebook_cell": (
         "# Install memeplotlib. You only need to run this cell once.\n%pip install memeplotlib"
@@ -88,6 +96,11 @@ exclude_patterns = ["_build", "gallery", "Thumbs.db", ".DS_Store"]
 
 html_theme = "pydata_sphinx_theme"
 html_theme_options = {
+    "logo": {
+        "image_light": "_static/logo.png",
+        "image_dark": "_static/logo_dark.png",
+        "alt_text": "memeplotlib - Home",
+    },
     "icon_links": [
         {
             "name": "GitHub",
@@ -99,3 +112,33 @@ html_theme_options = {
     "show_toc_level": 2,
 }
 html_static_path = ["_static"]
+html_css_files = ["custom.css"]
+
+# These pages belong to no section, so the left sidebar would be empty.
+html_sidebars = {
+    page: []
+    for page in (
+        "404",
+        "api",
+        "common_errors",
+        "faq",
+        "genindex",
+        "install",
+        "search",
+        "user_guide",
+        "whats_new",
+    )
+}
+
+# -- Descriptions for search engines and link previews -----------------------
+
+ogp_site_url = html_baseurl
+ogp_site_name = "memeplotlib"
+ogp_image = "_static/examples/first_meme.png"
+ogp_image_alt = 'Buzz Lightyear and Woody, with the caption "homework, homework everywhere"'
+ogp_social_cards = {"enable": False}
+ogp_description_length = 140  # about the first paragraph
+
+# The page for wrong addresses (404.rst) can appear at any address, so its links
+# must start at the top of the site.
+notfound_urls_prefix = "/memeplotlib/"

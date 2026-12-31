@@ -1,0 +1,11 @@
+/* sphinx-gallery hides the text of the links on its picture overviews, which
+   leaves screen readers with links that have no name. Hide it from sight only. */
+.sphx-glr-thumbcontainer p a span {
+  display: block;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

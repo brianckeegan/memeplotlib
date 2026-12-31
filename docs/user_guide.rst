@@ -388,8 +388,7 @@ The caption is on the chart itself here, because ``make_room`` and ``layout``
 work only on a whole figure.
 
 The options for font, color and outline work here too. In a script, add
-``show=True`` to see the chart. You may see a message
-that begins ``findfont: Failed to find font weight bold``. It is harmless.
+``show=True`` to see the chart.
 
 If your chart was made with ``plt.bar()`` or with pandas, you may not have a
 ``fig``. Write ``fig = plt.gcf()`` in the same cell, after the chart, to get it.

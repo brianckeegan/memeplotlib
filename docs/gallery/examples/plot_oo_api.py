@@ -27,7 +27,7 @@ fig, ax = m.render()
 #
 # The fluent interface lets you build a meme in a single expression.
 
-Meme("doge").top("such code").bottom("very bug").render()
+fig, ax = Meme("doge").top("such code").bottom("very bug").render()
 
 # %%
 # Constructor Shorthand
@@ -36,4 +36,4 @@ Meme("doge").top("such code").bottom("very bug").render()
 # Text lines can also be passed directly to the constructor.
 
 m = Meme("buzz", "memes", "memes everywhere")
-m.render()
+fig, ax = m.render()
