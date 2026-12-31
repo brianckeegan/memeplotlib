@@ -22,6 +22,13 @@ import memeplotlib as memes
 SITE = "https://brianckeegan.github.io/memeplotlib/"
 _SITE_LINK = re.compile(rf"`([^`<]+?)\s*<{re.escape(SITE)}([\w/]+)\.html>`_")
 
+# sphinx-gallery puts this at the top of each page, and has no setting for it.
+_DOWNLOAD_NOTE = re.compile(
+    r"\.\. only:: html\n\n"
+    r" +\.\. note::\n +:class: sphx-glr-download-link-note\n\n"
+    r"(?: +\S.*\n)+"
+)
+
 
 def _is_lesson(directory: Path) -> bool:
     return directory.name == "lessons"
@@ -80,7 +87,17 @@ def link_within_site(app: Any, docname: str, source: list[str]) -> None:
         source[0] = _SITE_LINK.sub(r":doc:`\1 </\2>`", source[0])
 
 
+def remove_download_note(app: Any, docname: str, source: list[str]) -> None:
+    """Remove "Go to the end to download the full example code".
+
+    The download buttons at the end of the page stay.
+    """
+    if docname.startswith(("lessons/", "auto_examples/")):
+        source[0] = _DOWNLOAD_NOTE.sub("", source[0])
+
+
 def setup(app: Any) -> dict[str, Any]:
-    """Register the link handler with Sphinx."""
+    """Register the page handlers with Sphinx."""
     app.connect("source-read", link_within_site)
+    app.connect("source-read", remove_download_note)
     return {"parallel_read_safe": True, "parallel_write_safe": True}
