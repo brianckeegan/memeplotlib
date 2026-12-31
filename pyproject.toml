@@ -100,7 +100,7 @@ include = [
     "CHANGELOG.md",
     "CITATION.cff",
     "SECURITY.md",
-    "CLAUDE.md",
+    "AGENTS.md",
     "pyproject.toml",
 ]
 exclude = [
