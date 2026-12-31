@@ -25,7 +25,8 @@ from memeplotlib._template import DEFAULT_TEXT_POSITIONS, Template
 from memeplotlib._url import memegen_drops
 from tests.conftest import user_warnings
 
-FONT = resolve_font("impact")[1]
+# Not "impact": Windows and macOS have the real one, which has more characters.
+FONT = resolve_font("Mona Sans Condensed Black")[1]
 STYLE = {
     "font": "impact",
     "color": "white",

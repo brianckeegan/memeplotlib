@@ -132,7 +132,6 @@ jobs:
         run: |
           python -m venv /tmp/wheel-venv
           /tmp/wheel-venv/bin/pip install --upgrade pip
-          /tmp/wheel-venv/bin/pip install "$(ls dist/*.whl)[mcp]"
-          /tmp/wheel-venv/bin/pip install pytest pytest-mock responses pytest-mpl pytest-httpserver pytest-socket
+          /tmp/wheel-venv/bin/pip install "$(ls dist/*.whl)[dev,mcp]"
           # The package is under src/, so the tests import the installed wheel.
           /tmp/wheel-venv/bin/python -m pytest
