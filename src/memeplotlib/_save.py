@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 from typing import IO, TYPE_CHECKING, Any, TypeAlias
 
@@ -34,7 +35,7 @@ def output_path(path: str | Path) -> Path:
 
 def check_not_a_source(path: SaveTarget, *templates: Template) -> None:
     """Raise ``ValueError`` if saving to *path* would replace a picture used in the meme."""
-    if not isinstance(path, str | Path):
+    if not isinstance(path, str | os.PathLike):
         return
     out = output_path(path)
     for template in templates:
@@ -65,7 +66,7 @@ def save_figure(fig: Figure, path: SaveTarget, alt_text: str | None, **kwargs: A
     """
     fmt = kwargs.get("format")
     metadata = kwargs.pop("metadata", None) or {}
-    if isinstance(path, str | Path):
+    if isinstance(path, str | os.PathLike):
         out = output_path(path) if fmt is None else Path(path).expanduser()
         animation = fetch_animation(fig, out.suffix) if fmt is None else None
         if animation is not None:
@@ -81,5 +82,5 @@ def save_figure(fig: Figure, path: SaveTarget, alt_text: str | None, **kwargs: A
         metadata = {**savefig_metadata("", alt_text, fmt), **metadata}
     if metadata:
         kwargs["metadata"] = metadata
-    target = str(out) if isinstance(path, str | Path) else path
+    target = str(out) if isinstance(path, str | os.PathLike) else path
     fig.savefig(target, **{"bbox_inches": "tight", "pad_inches": 0, **kwargs})

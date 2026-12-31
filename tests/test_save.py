@@ -91,3 +91,13 @@ class TestOpenFile:
         file = io.BytesIO()
         Meme(sample_image_file, "a").save(file, format="svg", metadata={"Title": "Mine"})
         assert b"Mine" in file.getvalue() and b"Top text" in file.getvalue()
+
+
+def test_any_path_object(tmp_path, sample_image_file):
+    class MyPath:
+        def __fspath__(self):
+            return str(tmp_path / "a.pdf")
+
+    meme(sample_image_file, "a", savefig=MyPath())
+    assert (tmp_path / "a.pdf").read_bytes().startswith(b"%PDF")
+    assert b"/Subject" in (tmp_path / "a.pdf").read_bytes()
