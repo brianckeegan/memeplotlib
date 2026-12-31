@@ -123,7 +123,8 @@ code or the docs, read
 
 memeplotlib is released under the
 [MIT License](https://github.com/brianckeegan/memeplotlib/blob/main/LICENSE).
-It includes the Anton font, under the
-[SIL Open Font License 1.1](https://github.com/brianckeegan/memeplotlib/blob/main/src/memeplotlib/fonts/OFL.txt).
+It includes two fonts under the SIL Open Font License 1.1:
+[Mona Sans](https://github.com/brianckeegan/memeplotlib/blob/main/src/memeplotlib/fonts/OFL-MonaSans.txt)
+and [Anton](https://github.com/brianckeegan/memeplotlib/blob/main/src/memeplotlib/fonts/OFL.txt).
 The templates come from [memegen](https://github.com/jacebrowning/memegen), a
 free and open-source website.

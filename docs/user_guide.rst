@@ -183,8 +183,8 @@ different way, and the font can change too.
 :ref:`Why captions can look different <rendering-backends>` explains this.
 
 Most fonts must be installed on your computer. If memeplotlib cannot find the
-one you asked for, it shows a warning and uses its own font, Anton. The meme is
-still made. See :ref:`err-font-not-found`.
+one you asked for, it shows a warning and uses its own font, Mona Sans. The
+meme is still made. See :ref:`err-font-not-found`.
 
 Use your own picture
 --------------------

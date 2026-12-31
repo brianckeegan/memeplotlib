@@ -22,6 +22,10 @@ experience with matplotlib (#131).
 
 ### Changed
 
+- Captions look much closer to Impact on computers without that font. The
+  stand-in is now Mona Sans Condensed Black instead of Anton. At the same font
+  size, captions are about as wide as before, but the letters are 15% shorter.
+  Use `font="Anton"` for the old look.
 - The user guide is a short, plain reference for one task at a time (#140).
   Backends, configuration, caching, API keys, templates and the `Meme` class
   moved to their own advanced guides (#139).

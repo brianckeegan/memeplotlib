@@ -89,15 +89,6 @@ fig = memes.memify(fig, "I can stop anytime")
 #   own at the end of that cell to see the result. ``plt.show()`` closes the
 #   picture too, so if your own code has that line, remove it.
 #
-# matplotlib may print this message once or twice when you add captions:
-#
-# .. code-block:: text
-#
-#    findfont: Failed to find font weight bold for Anton, now using 400.
-#
-# It is harmless, and your picture is fine. Anton is the font of the captions, and
-# it comes in only one thickness.
-#
 # .. note::
 #
 #    **In a script:** a script does not show the picture by itself. Add

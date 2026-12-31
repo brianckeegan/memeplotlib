@@ -7,9 +7,9 @@ name = "memeplotlib"
 version = "1.0.0"
 description = "Memes with Python's matplotlib"
 readme = "README.md"
-# OFL-1.1 covers the bundled Anton font.
+# OFL-1.1 covers the bundled fonts, Mona Sans and Anton.
 license = "MIT AND OFL-1.1"
-license-files = ["LICENSE", "src/memeplotlib/fonts/OFL.txt"]
+license-files = ["LICENSE", "src/memeplotlib/fonts/OFL*.txt"]
 requires-python = ">=3.11"
 authors = [
     { name = "Brian Keegan" },
@@ -81,7 +81,9 @@ packages = ["src/memeplotlib"]
 
 [tool.hatch.build.targets.wheel.force-include]
 "src/memeplotlib/fonts/Anton-Regular.ttf" = "memeplotlib/fonts/Anton-Regular.ttf"
+"src/memeplotlib/fonts/MonaSansCondensed-Black.ttf" = "memeplotlib/fonts/MonaSansCondensed-Black.ttf"
 "src/memeplotlib/fonts/OFL.txt" = "memeplotlib/fonts/OFL.txt"
+"src/memeplotlib/fonts/OFL-MonaSans.txt" = "memeplotlib/fonts/OFL-MonaSans.txt"
 
 [tool.hatch.build.targets.sdist]
 include = [

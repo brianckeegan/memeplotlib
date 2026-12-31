@@ -3,19 +3,28 @@
 from __future__ import annotations
 
 import shutil
+from pathlib import Path
 
 import matplotlib.pyplot as plt
 import pytest
-from matplotlib.font_manager import fontManager
+from matplotlib.font_manager import FontProperties, findfont, fontManager
 
 from memeplotlib import _fonts, memify
 from memeplotlib._fonts import resolve_font
 from tests.conftest import user_warnings
 
 
-def test_impact_falls_back_to_anton_silently(recwarn):
-    family, path = resolve_font("impact")
-    assert family in ("Impact", "Anton")
+def test_impact_falls_back_to_mona_sans_silently(recwarn, monkeypatch):
+    lookup = _fonts._lookup
+    monkeypatch.setattr(_fonts, "_lookup", lambda f: None if f == "impact" else lookup(f))
+    _, path = resolve_font("impact")
+    assert path.name == "MonaSansCondensed-Black.ttf"
+    assert not user_warnings(recwarn)
+
+
+def test_anton_is_still_bundled(recwarn):
+    family, path = resolve_font("Anton")
+    assert family == "Anton"
     assert path.is_file()
     assert not user_warnings(recwarn)
 
@@ -59,12 +68,18 @@ def test_missing_bundled_font_is_a_clear_error(monkeypatch):
         resolve_font("impact")
 
 
+@pytest.mark.parametrize("font", ["Mona Sans Condensed Black", "Anton"])
+def test_bundled_fonts_are_found_by_matplotlib_too(font):
+    family, path = resolve_font(font)
+    props = FontProperties(family=family, weight=_fonts.caption_weight(family))
+    assert Path(findfont(props, fallback_to_default=False)) == path
+
+
 def test_bold_is_requested_only_where_it_exists(caplog):
-    assert _fonts.caption_weight("DejaVu Sans") == "bold"
-    resolve_font("Anton")
-    assert _fonts.caption_weight("Anton") == "normal"
+    assert _fonts.caption_weight("DejaVu Sans") == 700
+    family, _ = resolve_font("Mona Sans Condensed Black")
 
     fig = plt.figure()
-    memify(fig, "hello", font="Anton")
+    memify(fig, "hello", font=family)
     fig.canvas.draw()
     assert "findfont" not in caplog.text

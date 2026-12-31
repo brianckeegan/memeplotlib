@@ -117,10 +117,12 @@ jobs:
       - name: Build wheel and sdist
         run: python -m build
 
-      - name: Verify wheel includes the Anton font and license
+      - name: Verify wheel includes the fonts and licenses
         run: |
           unzip -l dist/*.whl | tee /tmp/wheel-files
-          grep -q "memeplotlib/fonts/Anton-Regular.ttf" /tmp/wheel-files
+          for file in MonaSansCondensed-Black.ttf OFL-MonaSans.txt Anton-Regular.ttf OFL.txt; do
+            grep -q "memeplotlib/fonts/$file" /tmp/wheel-files
+          done
           grep -q "LICENSE" /tmp/wheel-files
 
       - name: Validate metadata with twine check
