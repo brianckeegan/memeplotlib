@@ -94,6 +94,10 @@ fig = memes.memify(fig, "exam week", make_room=True, savefig="my_chart.png")
   picture, and more.
 - [Fixing Common Errors](https://brianckeegan.github.io/memeplotlib/common_errors.html):
   what each message means and what to do.
+- [Questions and answers](https://brianckeegan.github.io/memeplotlib/faq.html):
+  privacy, using memes in class or in a paper, and more.
+- [What's new](https://brianckeegan.github.io/memeplotlib/whats_new.html):
+  the newest features, with examples.
 - [Advanced guides](https://brianckeegan.github.io/memeplotlib/advanced/index.html):
   rendering backends, every setting, caching, alt text and the `Meme` class.
 - [API reference](https://brianckeegan.github.io/memeplotlib/api.html):
@@ -119,6 +123,11 @@ Bug reports and ideas are welcome in the
 [issues](https://github.com/brianckeegan/memeplotlib/issues). To change the
 code or the docs, read
 [CONTRIBUTING.md](https://github.com/brianckeegan/memeplotlib/blob/main/CONTRIBUTING.md).
+
+## Citing
+
+To cite memeplotlib in a paper, choose *Cite this repository* on
+[GitHub](https://github.com/brianckeegan/memeplotlib).
 
 ## License
 

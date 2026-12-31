@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: If you use memeplotlib in your work, please cite it as below.
+type: software
+title: memeplotlib
+abstract: Put captions on templates, photos and matplotlib charts to make memes.
+authors:
+  - given-names: Brian
+    family-names: Keegan
+version: 1.0.0
+date-released: 2026-12-25
+license: MIT
+repository-code: https://github.com/brianckeegan/memeplotlib
+url: https://brianckeegan.github.io/memeplotlib/
+keywords:
+  - python
+  - matplotlib
+  - memes
+  - visualization

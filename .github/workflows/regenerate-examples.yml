@@ -33,7 +33,7 @@ jobs:
           pip install -e .
 
       - name: Regenerate example images
-        run: python docs/generate_examples.py
+        run: python docs/tools/generate_examples.py
 
       - name: Check for changes
         id: changes

@@ -96,6 +96,8 @@ include = [
     "CONTRIBUTING.md",
     "LICENSE",
     "CHANGELOG.md",
+    "CITATION.cff",
+    "SECURITY.md",
     "CLAUDE.md",
     "pyproject.toml",
 ]
@@ -103,7 +105,6 @@ exclude = [
     "docs/_build/**",
     "docs/auto_examples/**",
     "docs/lessons/**",
-    "docs/_internal/**",
 ]
 
 [tool.pytest.ini_options]
@@ -144,7 +145,7 @@ skip_covered = false
 [tool.ruff]
 target-version = "py311"
 line-length = 99
-extend-exclude = ["docs/_build", "docs/auto_examples", "docs/lessons", "docs/_internal"]
+extend-exclude = ["docs/_build", "docs/auto_examples", "docs/lessons"]
 
 [tool.ruff.lint]
 select = [
