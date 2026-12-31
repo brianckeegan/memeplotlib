@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import contextlib
 import functools
 import re
 import unicodedata
+from collections.abc import Iterable
 from pathlib import Path
 
 from matplotlib import get_data_path
@@ -103,11 +105,39 @@ def _preference(entry: FontEntry) -> tuple[bool, bool, bool, int, str]:
     )
 
 
+@functools.lru_cache(maxsize=1)
+def _find_new_fonts() -> list[FontEntry]:
+    """Return fonts that were installed after matplotlib made its list of fonts.
+
+    matplotlib keeps that list between sessions, and updates it only when it can't
+    find a font by name.
+    """
+    count = len(fontManager.ttflist)
+    known = {Path(entry.fname) for entry in fontManager.ttflist}
+    for path in map(Path, findSystemFonts()):
+        if path not in known and path.name.lower() not in _EMOJI_FONT_FILES:
+            with contextlib.suppress(Exception):  # a font that matplotlib can't read
+                fontManager.addfont(path)
+    return fontManager.ttflist[count:]
+
+
 @functools.lru_cache(maxsize=256)
 def _best_font(characters: frozenset[str]) -> FontEntry | None:
     """Return the installed font that has the most of *characters*."""
+    best, count = _best_of(fontManager.ttflist, characters)
+    if count < len(characters):
+        new, new_count = _best_of(_find_new_fonts(), characters)
+        if new_count > count:
+            best = new
+    return best
+
+
+def _best_of(
+    entries: Iterable[FontEntry], characters: frozenset[str]
+) -> tuple[FontEntry | None, int]:
+    """Return the font that has the most of *characters*, and how many it has."""
     best, best_count = None, 0
-    for entry in sorted(fontManager.ttflist, key=_preference):
+    for entry in sorted(entries, key=_preference):
         # Has a placeholder for every character there is.
         if "last resort" in entry.name.lower() or "lastresort" in entry.name.lower():
             continue
@@ -119,7 +149,7 @@ def _best_font(characters: frozenset[str]) -> FontEntry | None:
             best, best_count = entry, count
         if best_count == len(characters):
             break
-    return best
+    return best, best_count
 
 
 def _alphabet(char: str) -> str:

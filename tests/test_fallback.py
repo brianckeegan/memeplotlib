@@ -41,11 +41,14 @@ def _bundled_fonts_only(monkeypatch):
     data = str(Path(memes.__file__).parent), "mpl-data"
     fonts = [entry for entry in fontManager.ttflist if any(part in entry.fname for part in data)]
     monkeypatch.setattr(fontManager, "ttflist", fonts)
+    monkeypatch.setitem(plt.rcParams, "font.family", ["DejaVu Sans"])
+    monkeypatch.setattr(_fallback, "findSystemFonts", list)
     monkeypatch.setattr(_pillow, "emoji_font", lambda: None)
-    for function in (_fallback._best_font, _pillow._load_emoji_font):
+    cached = (_fallback._best_font, _fallback._find_new_fonts, _pillow._load_emoji_font)
+    for function in cached:
         function.cache_clear()
     yield
-    for function in (_fallback._best_font, _pillow._load_emoji_font):
+    for function in cached:
         function.cache_clear()
 
 
@@ -74,6 +77,14 @@ class TestStandIns:
     def test_found_for_each_alphabet(self):
         (entry,) = stand_in_fonts("привет Ελλάς ♥", FONT)
         assert entry.name == "DejaVu Sans"
+
+    def test_finds_fonts_that_matplotlib_does_not_know_yet(self, monkeypatch):
+        path = str(_fallback.box_font())
+        monkeypatch.setattr(fontManager, "ttflist", [])
+        monkeypatch.setattr(_fallback, "findSystemFonts", lambda: ["gone.ttf", path])
+        found = _fallback._best_font(frozenset("a"))
+        assert found is not None
+        assert found.fname == path
 
     def test_placeholder_fonts_do_not_count(self):
         # matplotlib's "Last Resort" font draws a box for every character.
