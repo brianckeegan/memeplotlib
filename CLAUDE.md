@@ -119,7 +119,7 @@ re-exported from `memeplotlib/__init__.py`. The source lives under
 including a `**kwargs` forward test if applicable; entry in `docs/api.rst`;
 addition to `__init__.__all__` and re-export.
 
-**Adding or editing a lesson or beginner page** — `lessons/plot_*.py` become
+**Adding or editing a lesson or beginner page** — `docs/gallery/lessons/plot_*.py` become
 pages and notebooks under `docs/lessons/` (generated, not committed). Follow
 "Writing for beginners" and "Writing a lesson" in
 [docs/conventions.rst](docs/conventions.rst).
@@ -131,13 +131,13 @@ commit body.
 
 **Bumping a runtime dependency** — update `pyproject.toml`, the
 `oldest-dependencies` job in `release-tests.yml`, and the conda recipe at
-`conda-recipe/meta.yaml`. `packaging/conda-forge/recipe.yaml` describes the
+`packaging/conda/meta.yaml`. `packaging/conda-forge/recipe.yaml` describes the
 latest *published* release, so update its requirements when releasing (v1 format; uses `matplotlib-base`,
 not `matplotlib`).
 
 **Cutting a release** — bump `pyproject.toml::project.version` and
 `src/memeplotlib/__init__.py::__version__` together (they must match), and
-`conda-recipe/meta.yaml`.
+`packaging/conda/meta.yaml`.
 Dispatch the "Release tests" workflow on the release branch first.
 Add a CHANGELOG entry. Open a PR to `main`. After merge, the release
 workflow takes over via OIDC trusted publishing — no API token in

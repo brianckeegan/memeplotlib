@@ -47,7 +47,8 @@ autodoc_default_options = {
 
 # -- Sphinx-Gallery configuration -------------------------------------------
 
-# examples/ is a gallery for developers; lessons/ holds the beginner lessons.
+# gallery/examples/ is for developers; gallery/lessons/ holds the beginner lessons.
+# The pages made from them go into auto_examples/ and lessons/, which git ignores.
 # "Writing a lesson" in conventions.rst explains the format.
 #
 # Every example and lesson runs against the live memegen service. If one fails
@@ -58,7 +59,7 @@ autodoc_default_options = {
 # https://api.memegen.link is back. Don't turn on `only_warn_on_example_error`
 # or suppress sphinx-gallery's warnings to get past it.
 sphinx_gallery_conf = {
-    "examples_dirs": ["../lessons", "../examples"],
+    "examples_dirs": ["gallery/lessons", "gallery/examples"],
     "gallery_dirs": ["lessons", "auto_examples"],
     "filename_pattern": r"/plot_",
     "within_subsection_order": "lesson_tools.GallerySortKey",
@@ -81,7 +82,7 @@ intersphinx_mapping = {
     "PIL": ("https://pillow.readthedocs.io/en/stable/", None),
 }
 
-exclude_patterns = ["_build", "_internal", "Thumbs.db", ".DS_Store"]
+exclude_patterns = ["_build", "_internal", "gallery", "Thumbs.db", ".DS_Store"]
 
 # -- Options for HTML output -------------------------------------------------
 

@@ -91,8 +91,6 @@ include = [
     "src/memeplotlib/**",
     "tests/**",
     "docs/**",
-    "examples/**",
-    "lessons/**",
     "scripts/**",
     "README.md",
     "CONTRIBUTING.md",
@@ -158,7 +156,7 @@ ignore = [
 
 [tool.ruff.lint.per-file-ignores]
 "docs/conf.py" = ["E402"]  # late imports for path setup
-"lessons/**" = ["E402", "F811"]  # each lesson repeats its imports in "The complete code"
+"docs/gallery/lessons/**" = ["E402", "F811"]  # each lesson repeats its imports in "The complete code"
 
 [tool.black]
 target-version = ["py311", "py312", "py313", "py314", "py315"]

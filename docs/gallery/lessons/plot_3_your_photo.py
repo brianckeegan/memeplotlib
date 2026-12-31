@@ -28,7 +28,7 @@ see what else you can write on a photo.
 #
 # The code in this lesson uses this sample photo of a cat named Chelsea.
 #
-# .. image:: /../lessons/my_photo.jpg
+# .. image:: /gallery/lessons/my_photo.jpg
 #    :alt: Close-up of a tabby cat with green eyes, looking to one side.
 #
 # Open the `sample photo <https://brianckeegan.github.io/memeplotlib/_images/my_photo.jpg>`_
