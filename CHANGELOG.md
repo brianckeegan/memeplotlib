@@ -8,8 +8,15 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- Four new parts of the tutorial: place each caption, make many memes with a loop, put a
+  picture into a template, and make a meme that moves.
+- A flow chart for choosing the right function, new sections in the user guide, and
+  advanced guides on charts and on using memeplotlib in apps.
 - The lessons in the documentation are now called the tutorial. Links to the old
   addresses still work.
+- A mistake in `overlays` is an error that says what to write. An unknown key, such as
+  `url`, was ignored. A file name in `overlays` or `background` is an error as well,
+  because memegen can only use pictures on the web.
 - `help(meme)` shows `font=<default>` instead of `font=<object object at 0x...>`.
 
 ## [1.1.0] — 2026-12-31

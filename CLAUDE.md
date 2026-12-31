@@ -121,7 +121,8 @@ re-exported from `memeplotlib/__init__.py`. The source lives under
 
 **Adding a new public function** — needs all of: numpy-format docstring;
 `ax=None` if it draws; type hints; tests in the matching `tests/test_*.py`
-including a `**kwargs` forward test if applicable; entry in `docs/api.rst`;
+including a `**kwargs` forward test if applicable; entry in `docs/api.rst`; row in
+the table of `docs/choosing.rst` (and a box in its flow chart if beginners need it);
 addition to `__init__.__all__` and re-export.
 
 **Adding or editing a part of the tutorial or a beginner page** — `docs/gallery/tutorial/plot_*.py` become

@@ -9,3 +9,174 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* The flow chart in choosing.rst: plain containers with text and links, so it can
+   be read from top to bottom without this file. The selectors are long because the
+   theme has styles for every container. */
+div.flow {
+  --flow-line: #6b7785;
+  --flow-question: #fff1d6;
+  --flow-question-edge: #c77700;
+  --flow-answer: #ddf3e8;
+  --flow-answer-edge: #1b7f55;
+  container-type: inline-size;
+  margin: 1.5rem 0 2rem;
+  padding: 0;
+}
+
+html[data-theme="dark"] div.flow {
+  --flow-line: #8b98a8;
+  --flow-question: #40300f;
+  --flow-question-edge: #e0a03a;
+  --flow-answer: #113c2b;
+  --flow-answer-edge: #4cc38a;
+}
+
+div.flow p {
+  margin: 0;
+}
+
+div.flow div.flow-start {
+  width: fit-content;
+  margin: 0 auto;
+  padding: 0.5rem 1.5rem;
+  border-radius: 2rem;
+  background: #11557c;
+  color: #fff;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+div.flow div.flow-lanes,
+div.flow div.flow-finish {
+  display: grid;
+  gap: 1.5rem 1rem;
+  margin-top: 1.25rem;
+  padding: 0;
+}
+
+div.flow div.flow-lanes {
+  margin-bottom: 2rem;
+}
+
+div.flow div.flow-lane,
+div.flow div.flow-label {
+  padding: 0;
+}
+
+div.flow div.flow-head {
+  margin-bottom: 0.75rem;
+  padding-bottom: 0.25rem;
+  border-bottom: 3px solid var(--flow-line);
+  font-size: 1.1rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+div.flow div.flow-question,
+div.flow div.flow-answer {
+  position: relative;
+  padding: 0.5rem 0.7rem;
+  border: 2px solid;
+  line-height: 1.35;
+}
+
+div.flow div.flow-question {
+  border-color: var(--flow-question-edge);
+  border-radius: 0.9rem;
+  background: var(--flow-question);
+}
+
+div.flow div.flow-answer {
+  border-color: var(--flow-answer-edge);
+  border-radius: 0.3rem;
+  background: var(--flow-answer);
+}
+
+div.flow div.flow-answer a {
+  color: inherit;
+  font-weight: 700;
+}
+
+/* The whole box is the link. */
+div.flow div.flow-answer a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+div.flow div.flow-answer:hover,
+div.flow div.flow-answer:focus-within {
+  outline: 3px solid var(--flow-answer-edge);
+}
+
+div.flow div.flow-answer code {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: 0.72rem;
+  overflow-wrap: anywhere;
+}
+
+div.flow div.flow-answer code .pre {
+  white-space: normal;
+}
+
+/* The line on the left leads down to the next question, and a branch leads right. */
+div.flow div.flow-side,
+div.flow div.flow-down {
+  margin-left: 0.9rem;
+  border-left: 2px solid var(--flow-line);
+}
+
+div.flow div.flow-side {
+  position: relative;
+  width: auto;
+  padding: 0.6rem 0 0.4rem 1.1rem;
+}
+
+div.flow div.flow-side::before {
+  content: "";
+  position: absolute;
+  top: 1.25rem;
+  left: 0;
+  width: 0.8rem;
+  border-top: 2px solid var(--flow-line);
+}
+
+div.flow div.flow-label,
+div.flow div.flow-down {
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+div.flow div.flow-down {
+  position: relative;
+  width: auto;
+  padding: 0 0 0.5rem 1.1rem;
+}
+
+div.flow div.flow-down::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: -7px;
+  border: 6px solid transparent;
+  border-top: 8px solid var(--flow-line);
+  border-bottom: 0;
+}
+
+@container (min-width: 30rem) {
+  div.flow div.flow-lanes,
+  div.flow div.flow-finish {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container (min-width: 52rem) {
+  div.flow div.flow-lanes,
+  div.flow div.flow-finish {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
