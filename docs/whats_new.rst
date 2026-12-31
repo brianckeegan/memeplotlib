@@ -59,6 +59,16 @@ with templates, your own photos and charts:
 
    fig, ax = memes.meme("buzz", "домашняя работа", "😱")
 
+**Start again with fresh downloads.** ``clear_cache`` deletes the pictures and the
+list of templates that memeplotlib keeps on your computer:
+
+.. code-block:: python
+
+   memes.clear_cache()
+
+**See templates from a terminal.** ``memeplotlib gallery dog`` and ``memeplotlib
+preview db`` save the pictures as files.
+
 **Use more kinds of pictures.** Besides a file name, ``meme`` accepts a Pillow image,
 a NumPy array or another figure. Your own picture can hold any number of captions.
 

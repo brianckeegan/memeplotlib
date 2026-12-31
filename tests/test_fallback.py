@@ -6,11 +6,13 @@ import logging
 import re
 from pathlib import Path
 
+import matplotlib
 import matplotlib.pyplot as plt
 import numpy as np
 import pytest
 import responses
 from matplotlib.font_manager import fontManager
+from PIL import ImageFont
 
 import memeplotlib as memes
 from memeplotlib import _fallback
@@ -195,3 +197,27 @@ class TestMemegen:
         )
         with pytest.warns(UserWarning, match="memegen can't draw 'п', 'р'"):
             memes.meme(buzz, "пр", backend="memegen")
+
+
+class TestRightToLeft:
+    """Some versions of matplotlib and Pillow draw this text backward."""
+
+    HEBREW = "שלום עולם"
+
+    @pytest.mark.parametrize("options", [{}, {"layout": "top"}])
+    def test_warns_on_charts_with_old_matplotlib(self, options, monkeypatch):
+        monkeypatch.setattr(matplotlib, "__version_info__", (3, 10, 9, "final", 0))
+        with pytest.warns(UserWarning, match="Install matplotlib 3.11 or later"):
+            memes.memify(plt.figure(), self.HEBREW, **options)
+
+    @pytest.mark.parametrize("options", [{}, {"layout": "top"}])
+    def test_warns_without_raqm(self, options, monkeypatch, sample_image_file):
+        monkeypatch.setattr(ImageFont.core, "HAVE_RAQM", False)
+        with pytest.warns(UserWarning, match="backend='matplotlib'"):
+            memes.meme(sample_image_file, self.HEBREW, **options)
+
+    def test_no_warning_otherwise(self, monkeypatch, sample_image_file):
+        monkeypatch.setattr(matplotlib, "__version_info__", (3, 11, 0, "final", 0))
+        memes.memify(plt.figure(), self.HEBREW)
+        monkeypatch.setattr(ImageFont.core, "HAVE_RAQM", True)
+        memes.meme(sample_image_file, self.HEBREW)

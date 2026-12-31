@@ -43,6 +43,11 @@ experience with matplotlib (#131).
 - Type checkers such as mypy and Pyright see memeplotlib's type hints.
 - Pages on installing memeplotlib, questions and answers, and what's new.
 - `CITATION.cff`, so that GitHub shows how to cite memeplotlib, and `SECURITY.md`.
+- `memes.clear_cache()` deletes the templates and memes kept on your computer.
+- `memeplotlib gallery dog` and `memeplotlib preview db` save pictures of templates
+  from the command line.
+- `savefig=` and `Meme.save` accept an open file, such as `io.BytesIO()`.
+- `memify(..., dpi=200)` sets the resolution of the saved file.
 
 ### Changed
 
@@ -116,6 +121,11 @@ experience with matplotlib (#131).
 - Arrays with small rounding errors, such as `1.0000001`, are accepted.
 - Examples in the docs that crashed, showed nothing or put captions on the wrong
   part of a template (#132).
+- Hebrew, Arabic and other right-to-left captions give a warning where the installed
+  matplotlib or Pillow would draw them backward. The warning says how to fix it.
+- A `Meme` can be copied and pickled, for example for `multiprocessing`.
+- A file that isn't a picture, such as an SVG, gives an error that says so. It used to
+  say that there is no such template.
 
 ## [1.0.0] — 2026-12-25
 

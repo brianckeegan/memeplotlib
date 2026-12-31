@@ -2,13 +2,15 @@
 
 from __future__ import annotations
 
+import io
 from pathlib import Path
 
 import matplotlib as mpl
+import matplotlib.pyplot as plt
 import pytest
 from PIL import Image
 
-from memeplotlib import Meme, meme, memify
+from memeplotlib import Meme, grid, meme, memify
 from memeplotlib._save import output_path
 
 
@@ -64,3 +66,28 @@ def test_empty_alt_text_means_decorative_everywhere(sample_image_file):
     assert get_alt_text(meme(sample_image_file, "hi", alt_text="")[1]) == ""
     assert get_alt_text(Meme(sample_image_file, "hi", alt_text="").render()[1]) == ""
     assert get_alt_text(memify(plt.figure(), "hi", alt_text="")) == ""
+
+
+class TestOpenFile:
+    """``savefig`` accepts an open file, as matplotlib's does."""
+
+    @pytest.mark.parametrize(
+        "save",
+        [
+            lambda file, picture: meme(picture, "a", savefig=file, alt_text="A cat"),
+            lambda file, picture: Meme(picture, "a", alt_text="A cat").save(file),
+            lambda file, picture: memify(plt.figure(), "a", savefig=file, alt_text="A cat"),
+            lambda file, picture: grid([Meme(picture, "a", alt_text="A cat")], savefig=file),
+        ],
+        ids=["meme", "Meme", "memify", "grid"],
+    )
+    def test_gets_a_png_with_alt_text(self, save, sample_image_file):
+        file = io.BytesIO()
+        save(file, sample_image_file)
+        with Image.open(file) as image:
+            assert (image.format, image.info["Description"]) == ("PNG", "A cat")
+
+    def test_other_format(self, sample_image_file):
+        file = io.BytesIO()
+        Meme(sample_image_file, "a").save(file, format="svg", metadata={"Title": "Mine"})
+        assert b"Mine" in file.getvalue() and b"Top text" in file.getvalue()

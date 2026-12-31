@@ -7,6 +7,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 import responses
+from PIL import UnidentifiedImageError
 
 from memeplotlib._cache import TemplateCache
 from memeplotlib._template import (
@@ -447,3 +448,21 @@ def test_ids_that_lead_to_other_pages_are_not_found(template_id):
 
 def test_template_objects_pass_through(sample_template):
     assert _resolve_template(sample_template) is sample_template
+
+
+class TestFilesThatAreNotPictures:
+    def test_message_names_the_file(self, tmp_path, monkeypatch):
+        monkeypatch.chdir(tmp_path)
+        Path("drawing.svg").write_text("<svg/>")
+        with pytest.raises(UnidentifiedImageError, match="'drawing.svg' is not a picture"):
+            _resolve_template("drawing.svg").get_image()
+
+    @pytest.mark.parametrize("name", ["drawing.svg", "report.pdf"])
+    def test_missing_file(self, name):
+        with pytest.raises(FileNotFoundError, match=name):
+            _resolve_template(name)
+
+    def test_a_name_with_a_dot_is_a_template(self, memegen):
+        memegen.get(f"{API_BASE}/templates/mr.bean", status=404)
+        with pytest.raises(TemplateNotFoundError):
+            _resolve_template("mr.bean")

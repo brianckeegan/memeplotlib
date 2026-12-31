@@ -4,10 +4,15 @@ from __future__ import annotations
 
 import argparse
 import sys
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from memeplotlib import __version__
 from memeplotlib._template import EXPECTED_ERRORS
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
+    from matplotlib.figure import Figure
 
 
 def _build_parser() -> argparse.ArgumentParser:
@@ -25,6 +30,32 @@ def _build_parser() -> argparse.ArgumentParser:
 
     sp_info = sub.add_parser("info", help="Show details for a template.")
     sp_info.add_argument("template_id", help="Template ID (e.g. 'buzz', 'drake').")
+
+    sp_gallery = sub.add_parser("gallery", help="Save a picture that shows several templates.")
+    sp_gallery.add_argument(
+        "query", nargs="?", default="", help="Search term (default: start of the full list)."
+    )
+    sp_gallery.add_argument(
+        "--limit", type=int, default=None, help="The most templates to show (default: 12)."
+    )
+    sp_gallery.add_argument(
+        "--columns", type=int, default=None, help="Pictures per row (default: 4)."
+    )
+
+    sp_preview = sub.add_parser(
+        "preview", help="Save a picture that shows where a template's captions go."
+    )
+    sp_preview.add_argument("template_id", help="Template ID (e.g. 'buzz', 'drake').")
+
+    for sp, name in ((sp_gallery, "gallery.png"), (sp_preview, "preview.png")):
+        sp.add_argument(
+            "-o",
+            "--out",
+            "--output",
+            dest="out",
+            default=name,
+            help=f"Output file path (default: {name}).",
+        )
 
     # 'meme' (canonical) and 'create' (alias for backward compatibility)
     for name, help_text in (
@@ -134,6 +165,10 @@ def main(argv: list[str] | None = None) -> int:
             return _cmd_search(args.query)
         if args.command == "info":
             return _cmd_info(args.template_id)
+        if args.command == "gallery":
+            return _cmd_gallery(args)
+        if args.command == "preview":
+            return _cmd_preview(args)
         if args.command in ("meme", "create"):
             return _cmd_meme(args)
     except EXPECTED_ERRORS as exc:
@@ -196,16 +231,47 @@ def _cmd_info(template_id: str) -> int:
     return 0
 
 
-def _cmd_meme(args: argparse.Namespace) -> int:
+def _draw_and_save(
+    args: argparse.Namespace,
+    function: Callable[..., tuple[Figure, object]],
+    *inputs: str,
+    **options: Any,
+) -> int:
+    """Run *function*, save its figure, and say where the file is and what it shows."""
     import matplotlib
 
     matplotlib.use("Agg")
 
-    from memeplotlib._api import meme
+    from memeplotlib._alt import get_alt_text
     from memeplotlib._save import output_path
 
     out = output_path(args.out)
-    kwargs: dict[str, Any] = {"show": False, "savefig": out}
+    fig, _ = function(*inputs, savefig=out, **options)
+    print(f"Saved to {out}")
+    alt = get_alt_text(fig)
+    if alt:
+        print(f"Alt text: {alt}")
+    return 0
+
+
+def _cmd_gallery(args: argparse.Namespace) -> int:
+    from memeplotlib._gallery import gallery
+
+    sizes = {"limit": args.limit, "columns": args.columns}
+    given = {name: value for name, value in sizes.items() if value is not None}
+    return _draw_and_save(args, gallery, args.query, **given)
+
+
+def _cmd_preview(args: argparse.Namespace) -> int:
+    from memeplotlib._gallery import preview
+
+    return _draw_and_save(args, preview, args.template_id)
+
+
+def _cmd_meme(args: argparse.Namespace) -> int:
+    from memeplotlib._api import meme
+
+    kwargs: dict[str, Any] = {}
     for key in (
         "font",
         "color",
@@ -227,14 +293,7 @@ def _cmd_meme(args: argparse.Namespace) -> int:
         if value is not None:
             kwargs[key] = value
 
-    from memeplotlib._alt import get_alt_text
-
-    fig, _ = meme(args.template, *args.lines, **kwargs)
-    print(f"Saved to {out}")
-    alt = get_alt_text(fig)
-    if alt:
-        print(f"Alt text: {alt}")
-    return 0
+    return _draw_and_save(args, meme, args.template, *args.lines, **kwargs)
 
 
 if __name__ == "__main__":

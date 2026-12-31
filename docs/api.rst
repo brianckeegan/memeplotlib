@@ -20,6 +20,8 @@ Top-level functions
 
 .. autofunction:: rc_context
 
+.. autofunction:: clear_cache
+
 .. autofunction:: get_alt_text
 
 .. autofunction:: build_memegen_url

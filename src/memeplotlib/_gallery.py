@@ -6,7 +6,6 @@ import textwrap
 from collections.abc import Iterable, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from operator import index
-from pathlib import Path
 from typing import TYPE_CHECKING
 
 import matplotlib.pyplot as plt
@@ -15,7 +14,7 @@ from memeplotlib._alt import get_alt_text, set_alt_text
 from memeplotlib._cache import default_cache
 from memeplotlib._config import config
 from memeplotlib._meme import Meme
-from memeplotlib._save import check_not_a_source, save_figure
+from memeplotlib._save import SaveTarget, check_not_a_source, save_figure
 from memeplotlib._template import Template, TemplateNotFoundError, _default_registry
 
 if TYPE_CHECKING:
@@ -59,7 +58,7 @@ def _draw_grid(
 
 
 def _finish(
-    fig: Figure, axes: np.ndarray, show: bool, savefig: str | Path | None
+    fig: Figure, axes: np.ndarray, show: bool, savefig: SaveTarget | None
 ) -> tuple[Figure, np.ndarray]:
     if savefig is not None:
         save_figure(fig, savefig, get_alt_text(fig), dpi=config["dpi"], pad_inches=0.1)
@@ -74,7 +73,7 @@ def gallery(
     limit: int = 12,
     columns: int = 4,
     show: bool = False,
-    savefig: str | Path | None = None,
+    savefig: SaveTarget | None = None,
 ) -> tuple[Figure, np.ndarray]:
     """Show templates as a grid of pictures, each labeled with its ID.
 
@@ -91,8 +90,8 @@ def gallery(
         Pictures per row (default: 4).
     show : bool, optional
         Whether to call :func:`matplotlib.pyplot.show` (default: ``False``).
-    savefig : str, Path, or None, optional
-        Path to save the gallery to.
+    savefig : str, Path, file object, or None, optional
+        Path to save the gallery to, or an open file such as ``io.BytesIO()``.
 
     Returns
     -------
@@ -147,7 +146,7 @@ def grid(
     *,
     columns: int = 2,
     show: bool = False,
-    savefig: str | Path | None = None,
+    savefig: SaveTarget | None = None,
 ) -> tuple[Figure, np.ndarray]:
     """Put several memes in one figure, without stretching them.
 
@@ -160,8 +159,8 @@ def grid(
         Memes per row (default: 2).
     show : bool, optional
         Whether to call :func:`matplotlib.pyplot.show` (default: ``False``).
-    savefig : str, Path, or None, optional
-        Path to save the figure to.
+    savefig : str, Path, file object, or None, optional
+        Path to save the figure to, or an open file such as ``io.BytesIO()``.
 
     Returns
     -------
@@ -211,7 +210,7 @@ def preview(
     template: str,
     *,
     show: bool = False,
-    savefig: str | Path | None = None,
+    savefig: SaveTarget | None = None,
 ) -> tuple[Figure, np.ndarray]:
     """Show where each caption of a template goes, next to a finished example.
 
@@ -221,8 +220,8 @@ def preview(
         The ID of a memegen template, such as ``"db"``.
     show : bool, optional
         Whether to call :func:`matplotlib.pyplot.show` (default: ``False``).
-    savefig : str, Path, or None, optional
-        Path to save the figure to.
+    savefig : str, Path, file object, or None, optional
+        Path to save the figure to, or an open file such as ``io.BytesIO()``.
 
     Returns
     -------

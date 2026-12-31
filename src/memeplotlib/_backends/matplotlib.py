@@ -7,6 +7,7 @@ import logging
 import textwrap
 from typing import TYPE_CHECKING, Any, cast
 
+import matplotlib as mpl
 import matplotlib.pyplot as plt
 from matplotlib import patheffects
 from matplotlib.axes import Axes
@@ -18,11 +19,12 @@ from matplotlib.text import Text
 from memeplotlib._backends.pillow import warn_unfittable
 from memeplotlib._cache import TemplateCache
 from memeplotlib._config import config
-from memeplotlib._fallback import is_wide, stand_in_fonts, without_color
+from memeplotlib._fallback import is_right_to_left, is_wide, stand_in_fonts, without_color
 from memeplotlib._fonts import caption_weight, resolve_font
 from memeplotlib._layout import figure_for_image
 from memeplotlib._template import Template, TextPosition
 from memeplotlib._text import apply_style
+from memeplotlib._warn import warn_user
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
@@ -174,6 +176,15 @@ def _caption_point(pos: TextPosition) -> tuple[float, float]:
     return pos.anchor_x + offset, 1.0 - (pos.anchor_y + pos.scale_y / 2)
 
 
+def warn_backward(text: str) -> None:
+    """Warn if this version of matplotlib draws *text* in the wrong direction."""
+    if is_right_to_left(text) and mpl.__version_info__ < (3, 11):
+        warn_user(
+            f"matplotlib {mpl.__version__} draws right-to-left text, such as Hebrew and "
+            f"Arabic, backward. Install matplotlib 3.11 or later."
+        )
+
+
 def draw_caption(
     ax: Axes,
     text: str,
@@ -227,6 +238,7 @@ def draw_caption(
             display_text, pos.scale_x, pos.scale_y, base_size=config["fontsize"]
         )
 
+    warn_backward(display_text)
     font_family, font_path = resolve_font(font)
     stand_ins = [entry.name for entry in stand_in_fonts(display_text, font_path)]
 

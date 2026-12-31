@@ -31,7 +31,8 @@ Do I need the internet?
 
 You need it for templates. You do not need it to caption your own photos and charts.
 memeplotlib keeps a copy of each meme it makes, so repeating one can also work
-without the internet. :doc:`advanced/caching` gives the details.
+without the internet. ``memes.clear_cache()`` deletes the copies.
+:doc:`advanced/caching` gives the details.
 
 Is it free?
 -----------

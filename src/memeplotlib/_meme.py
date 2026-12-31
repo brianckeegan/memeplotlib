@@ -15,7 +15,7 @@ from memeplotlib._alt import default_meme_alt_text, get_alt_text, set_alt_text
 from memeplotlib._cache import default_cache
 from memeplotlib._config import config
 from memeplotlib._rendering import render_meme
-from memeplotlib._save import check_not_a_source, save_figure
+from memeplotlib._save import SaveTarget, check_not_a_source, save_figure
 from memeplotlib._template import Template, TextPosition, _picture_array, _resolve_template
 from memeplotlib._url import OverlaySpec
 
@@ -142,7 +142,17 @@ class Meme:
         self._fig: Figure | None = None
         self._ax: Axes | None = None
         self._render_dpi: int | None = None
-        self._cache = default_cache()
+
+    def __getstate__(self) -> dict[str, Any]:
+        """Leave out the drawn figure, so that a copy or a pickle draws its own."""
+        return {
+            **self.__dict__,
+            "_lines": list(self._lines),
+            "_per_line_overrides": {i: dict(o) for i, o in self._per_line_overrides.items()},
+            "_fig": None,
+            "_ax": None,
+            "_render_dpi": None,
+        }
 
     def __repr__(self) -> str:
         template = self._template_ref if self._template is None else self._template.id
@@ -417,7 +427,7 @@ class Meme:
             outline_width=self._outline_width,
             fontsize=self._fontsize,
             style=self._style,
-            cache=self._cache,
+            cache=default_cache(),
             backend=backend_val,
             extension=self._extension,
             width=self._width,
@@ -446,13 +456,14 @@ class Meme:
             self.render(dpi=self._render_dpi)
         plt.show()
 
-    def save(self, path: str | Path, dpi: int | None = None, **kwargs: Any) -> None:
+    def save(self, path: SaveTarget, dpi: int | None = None, **kwargs: Any) -> None:
         """Render and save the meme to a file.
 
         Parameters
         ----------
-        path : str or Path
-            Output file path (e.g., ``"meme.png"``).
+        path : str, Path, or file object
+            Output file path (e.g., ``"meme.png"``), or an open file such as
+            ``io.BytesIO()``, which gets a PNG unless you pass ``format=``.
         dpi : int or None, optional
             Dots per inch for the saved image. Defaults to the ``dpi`` given
             to :meth:`render`, then to ``config["dpi"]``.

@@ -10,7 +10,10 @@ import pytest
 import responses
 from PIL import Image
 
+import memeplotlib as memes
+from memeplotlib import config
 from memeplotlib._cache import TemplateCache, decode_image
+from tests.conftest import API_BASE, template_json
 
 
 @pytest.fixture
@@ -170,14 +173,13 @@ class TestCacheDirCreation:
 
 
 class TestSharedDefaultCache:
-    def test_meme_api_meme_class_and_registry_share_one_cache(self, sample_template):
-        from memeplotlib import Meme, TemplateRegistry
+    def test_meme_and_registry_share_one_cache(self):
+        from memeplotlib import TemplateRegistry
         from memeplotlib._api import _cache as api_cache
         from memeplotlib._cache import default_cache
 
         shared = default_cache()
         assert api_cache is shared
-        assert Meme(sample_template)._cache is shared
         assert TemplateRegistry()._cache is shared
 
     def test_explicit_registry_cache_is_respected(self, tmp_path):
@@ -254,3 +256,16 @@ def test_16_bit_grayscale_is_scaled(tmp_path, suffix):
     path = tmp_path / f"scan{suffix}"
     Image.fromarray(np.array([[0, 32896, 65535]], dtype=np.uint16)).save(path)
     assert decode_image(path)[0].tolist() == [[v, v, v, 255] for v in (0, 128, 255)]
+
+
+def test_clear_cache(memegen, tmp_path):
+    """Afterward, everything is downloaded again."""
+    memegen.upsert("GET", f"{API_BASE}/templates/", json=[template_json()])
+    config["cache_dir"] = str(tmp_path / "cache")
+    for _ in range(2):
+        memes.meme("buzz", "a")
+    before = len(memegen.calls)
+    memes.clear_cache()
+    assert not (tmp_path / "cache").exists()
+    memes.meme("buzz", "a")
+    assert (before, len(memegen.calls)) == (2, 4)

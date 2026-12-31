@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
-from pathlib import Path
 from typing import TYPE_CHECKING, Any, TypeVar
 
 import matplotlib.pyplot as plt
@@ -18,10 +17,11 @@ from memeplotlib._cache import default_cache
 from memeplotlib._config import config
 from memeplotlib._memify import render_memify
 from memeplotlib._rendering import render_meme
-from memeplotlib._save import check_not_a_source, save_figure
+from memeplotlib._save import SaveTarget, check_not_a_source, save_figure
 from memeplotlib._template import _resolve_template
-from memeplotlib._text import check_options
+from memeplotlib._text import check_options, check_sizes
 from memeplotlib._url import OverlaySpec
+from memeplotlib._warn import warn_user
 
 if TYPE_CHECKING:
     from matplotlib.axes import Axes
@@ -61,7 +61,7 @@ def meme(
     template_style: str | None = None,
     alt_text: str | None = None,
     show: bool = False,
-    savefig: str | Path | None = None,
+    savefig: SaveTarget | None = None,
     figsize: tuple[float, float] | None = None,
     dpi: int | None = None,
     ax: Axes | None = None,
@@ -149,8 +149,10 @@ def meme(
         ``Subject``).
     show : bool, optional
         Whether to call :func:`matplotlib.pyplot.show` after rendering.
-    savefig : str, Path, or None, optional
-        Path to save the meme image to.
+    savefig : str, Path, file object, or None, optional
+        Path to save the meme image to, or an open file such as
+        ``io.BytesIO()``. An open file gets a PNG, or the animation if
+        ``extension`` asks for one.
     figsize : tuple of (float, float) or None, optional
         Figure size as ``(width, height)`` in inches.
     dpi : int or None, optional
@@ -277,7 +279,8 @@ def memify(
     make_room: bool = False,
     alt_text: str | None = None,
     show: bool = False,
-    savefig: str | Path | None = None,
+    savefig: SaveTarget | None = None,
+    dpi: int | None = None,
     **text_kwargs: Any,
 ) -> _Target:
     """Add meme-style text to an existing matplotlib figure or chart.
@@ -330,8 +333,11 @@ def memify(
     show : bool, optional
         Whether to call :func:`matplotlib.pyplot.show` after rendering
         (default: ``False``).
-    savefig : str, Path, or None, optional
-        Path to save the result to.
+    savefig : str, Path, file object, or None, optional
+        Path to save the result to, or an open file such as ``io.BytesIO()``.
+    dpi : int or None, optional
+        Dots per inch of the file that ``savefig`` writes (default:
+        ``config["dpi"]``). The figure keeps its own.
     **text_kwargs
         Additional keyword arguments forwarded to :meth:`matplotlib.axes.Axes.text` for each
         rendered caption.
@@ -359,6 +365,9 @@ def memify(
     >>> fig = memes.memify(fig, "stonks", make_room=True)
     """
     check_options(memify, text_kwargs)
+    check_sizes(dpi=dpi)
+    if dpi is not None and savefig is None:
+        warn_user("dpi has no effect without savefig. Use fig.set_dpi() to change the figure.")
     render_memify(
         fig,
         list(lines),
@@ -382,7 +391,9 @@ def memify(
     if savefig is not None:
         # From an axes, or from a subfigure, to the figure that holds it.
         root = fig.figure.figure
-        save_figure(root, savefig, get_alt_text(root), dpi=config["dpi"])
+        save_figure(
+            root, savefig, get_alt_text(root), dpi=dpi if dpi is not None else config["dpi"]
+        )
 
     if show:
         plt.show()

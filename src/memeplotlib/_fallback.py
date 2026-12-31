@@ -152,6 +152,11 @@ def _best_of(
     return best, best_count
 
 
+def is_right_to_left(text: str) -> bool:
+    """Return whether *text* has letters that are written from right to left."""
+    return any(unicodedata.bidirectional(char) in ("R", "AL") for char in text)
+
+
 def _alphabet(char: str) -> str:
     """Return ``"GREEK"``, ``"CJK"`` and so on, the first word of the character's name."""
     return unicodedata.name(char, "").partition(" ")[0]

@@ -543,6 +543,9 @@ directory, see :ref:`err-save-folder`.
 **File types.** The ending of the name decides the type. ``.png`` suits almost
 everything. You can also use ``.jpg``, or ``.pdf`` for printing.
 
+**A web app or an email.** Give ``savefig`` an open file, such as ``io.BytesIO()``,
+to get the picture without a file on your computer.
+
 **Several memes in one file.** Use ``memes.grid`` with ``savefig=``, as in
 `Put several memes side by side`_.
 
