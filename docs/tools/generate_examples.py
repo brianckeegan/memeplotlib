@@ -13,7 +13,7 @@ Usage
 -----
 Run from the repository root::
 
-    python docs/generate_examples.py
+    python docs/tools/generate_examples.py
 
 Images are written to ``docs/_static/examples/``.
 """
@@ -30,13 +30,14 @@ import matplotlib.pyplot as plt  # noqa: E402
 from PIL import Image  # noqa: E402
 
 # Ensure the local source tree is importable
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
+DOCS = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(DOCS.parent / "src"))
 
 import memeplotlib as memes  # noqa: E402
 from memeplotlib._rendering import render_meme  # noqa: E402
 from memeplotlib._template import Template, _resolve_template  # noqa: E402
 
-OUTPUT_DIR = Path(__file__).resolve().parent / "_static" / "examples"
+OUTPUT_DIR = DOCS / "_static" / "examples"
 
 # --------------------------------------------------------------------------- #
 #  Template helpers
@@ -103,7 +104,7 @@ def generate_user_guide_images() -> None:
     )
     _save(fig, "ug_own_capitals")
 
-    my_photo = Path(__file__).resolve().parent / "gallery" / "lessons" / "my_photo.jpg"
+    my_photo = DOCS / "gallery" / "lessons" / "my_photo.jpg"
     fig, _ = memes.meme(
         str(my_photo),
         "When the professor says the exam is easy and everyone else in the room laughs",

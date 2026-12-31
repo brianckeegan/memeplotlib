@@ -7,7 +7,7 @@ import sys
 
 # Make sure the source directory is importable for autodoc
 sys.path.insert(0, os.path.abspath("../src"))
-sys.path.insert(0, os.path.abspath("."))  # for lesson_tools
+sys.path.insert(0, os.path.abspath("tools"))  # for lesson_tools
 
 import memeplotlib
 
@@ -82,7 +82,7 @@ intersphinx_mapping = {
     "PIL": ("https://pillow.readthedocs.io/en/stable/", None),
 }
 
-exclude_patterns = ["_build", "_internal", "gallery", "Thumbs.db", ".DS_Store"]
+exclude_patterns = ["_build", "gallery", "Thumbs.db", ".DS_Store"]
 
 # -- Options for HTML output -------------------------------------------------
 

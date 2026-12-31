@@ -98,6 +98,7 @@ re-exported from `memeplotlib/__init__.py`. The source lives under
   addresses that were asked for, and `template_json()` for a template's data.
 - Unexpected warnings fail the test (`filterwarnings` in `pyproject.toml`).
 - `tests/test_docstrings.py` runs the docstring examples, so don't mark them `+SKIP`.
+  `tests/test_docs_code.py` runs the code on the docs pages that it lists.
 - HTTP responses are mocked with `responses`. For retry / timeout
   behavior `responses` cannot model, use `pytest-httpserver`.
 - `tests/test_docs_templates.py` checks the template IDs in the README, docs,
@@ -139,7 +140,8 @@ not `matplotlib`).
 
 **Cutting a release** — bump `pyproject.toml::project.version` and
 `src/memeplotlib/__init__.py::__version__` together (they must match), and
-`packaging/conda/meta.yaml`.
+`packaging/conda/meta.yaml` and `CITATION.cff` (`tests/test_versions.py` compares
+them; also update `date-released` and the first heading of `docs/whats_new.rst`).
 Dispatch the "Release tests" workflow on the release branch first.
 Add a CHANGELOG entry. Open a PR to `main`. After merge, the release
 workflow takes over via OIDC trusted publishing — no API token in

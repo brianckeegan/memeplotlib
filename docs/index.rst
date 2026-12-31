@@ -32,7 +32,8 @@ Look something up
 
 The :doc:`user guide <user_guide>` shows how to do one thing at a time, such as
 changing the color or saving a meme. If you get an error message, find it in
-:doc:`common_errors`.
+:doc:`common_errors`. The :doc:`faq` answers questions such as whether other people
+can see your captions, and :doc:`whats_new` lists the newest features.
 
 Advanced guides and reference
 -----------------------------
@@ -45,9 +46,12 @@ next to its result, and the :doc:`API reference <api>` describes every function.
 .. toctree::
    :hidden:
 
+   Install <install>
    Lessons <lessons/index>
    User guide <user_guide>
    Fixing Common Errors <common_errors>
    Advanced guides <advanced/index>
    Example gallery <auto_examples/index>
    Reference <api>
+   Questions and answers <faq>
+   What's new <whats_new>

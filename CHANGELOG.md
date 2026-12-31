@@ -41,6 +41,8 @@ experience with matplotlib (#131).
 - `meme`, `Meme` and `Template.from_image` accept `pathlib.Path` objects, and
   `meme` accepts a `Template`.
 - Type checkers such as mypy and Pyright see memeplotlib's type hints.
+- Pages on installing memeplotlib, questions and answers, and what's new.
+- `CITATION.cff`, so that GitHub shows how to cite memeplotlib, and `SECURITY.md`.
 
 ### Changed
 

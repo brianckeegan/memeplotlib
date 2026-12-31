@@ -22,7 +22,7 @@ KNOWN_IDS = frozenset(
 )
 
 # Build output and internal notes, not documentation sources.
-GENERATED = {"_build", "_internal", "auto_examples", "lessons"}
+GENERATED = {"_build", "auto_examples", "lessons"}
 
 # Real memegen IDs that work with one function only: ``custom`` is not in the
 # catalog, so meme() can't look it up, but memegen renders URLs that use it.
@@ -77,7 +77,7 @@ def documentation_files() -> list[Path]:
     ]
     return [
         ROOT / "README.md",
-        ROOT / "docs" / "generate_examples.py",
+        ROOT / "docs" / "tools" / "generate_examples.py",
         *pages,
         *(ROOT / "docs" / "gallery" / "examples").glob("*.py"),
         *(ROOT / "docs" / "gallery" / "lessons").glob("*.py"),
@@ -144,7 +144,7 @@ def test_ignores_everything_else(text):
 def test_example_image_script_rejects_unknown_ids():
     """The script once drew a placeholder, which hid two broken examples."""
     spec = importlib.util.spec_from_file_location(
-        "generate_examples", ROOT / "docs" / "generate_examples.py"
+        "generate_examples", ROOT / "docs" / "tools" / "generate_examples.py"
     )
     script = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(script)
