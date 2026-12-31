@@ -46,7 +46,10 @@ wrongly typed value raises ``ValueError``):
      - ``"impact"``
      - Font name: a friendly name (``"comic"``), any font family
        matplotlib can find, or a font file name without its extension. A
-       missing font falls back to the bundled Anton font with a warning.
+       missing font falls back to the bundled Mona Sans Condensed Black
+       with a warning. For Impact there is no warning, because Mona Sans is
+       its stand-in. Anton, the stand-in before version 1.1, is bundled too:
+       use ``"Anton"``.
        memegen templates keep the font they were designed with unless you
        set another value than the default.
    * - ``color``

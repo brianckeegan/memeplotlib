@@ -16,15 +16,19 @@ from memeplotlib._warn import warn_user
 
 _FONTS_DIR = Path(__file__).parent / "fonts"
 
-_FALLBACK_FAMILY = "Anton"  # bundled; close to Impact
+# Bundled, and the closest open font to Impact. Anton is bundled too, by name only:
+# it was the fallback before 1.1.
+_FALLBACK_FAMILY = "Mona Sans Condensed Black"
 
-# User-friendly font name -> font family name.
+# User-friendly font name -> font family name, or file name without extension.
 _FONT_MAP = {
     "impact": "Impact",
     "arial": "Arial",
     "comic": "Comic Sans MS",
     "times": "Times New Roman",
     "courier": "Courier New",
+    # A file name, because matplotlib versions disagree on the family name.
+    "mona sans condensed black": "MonaSansCondensed-Black",
 }
 
 _bundled_font_registered = False
@@ -41,37 +45,44 @@ def _register_bundled_fonts() -> None:
             _bundled_font_registered = True
 
 
+def _nearest_weight(family: str, wanted: int) -> int:
+    """Return the weight closest to *wanted* that *family* is installed in.
+
+    Asking matplotlib for a weight that a font lacks prints a message for every
+    new font size.
+    """
+    weights = [
+        weight_dict[entry.weight] if isinstance(entry.weight, str) else entry.weight
+        for entry in fontManager.ttflist
+        if entry.name == family
+    ]
+    return min(weights, key=lambda weight: abs(weight - wanted), default=wanted)
+
+
+def caption_weight(family: str) -> int:
+    """Return the weight for drawing captions: bold, or the closest to it."""
+    return _nearest_weight(family, weight_dict["bold"])
+
+
 def _lookup(font: str) -> tuple[str, str] | None:
     """Return ``(family, path)`` of an installed font, or ``None``."""
     family = _FONT_MAP.get(font.lower(), font)
     try:
         # matplotlib caches both hits and misses.
-        return family, str(findfont(FontProperties(family=family), fallback_to_default=False))
+        weight = _nearest_weight(family, weight_dict["normal"])
+        props = FontProperties(family=family, weight=weight)
+        return family, str(findfont(props, fallback_to_default=False))
     except ValueError:
         pass
     # Not a family name; accept a font file's name too ("Roboto-Bold").
     for entry in fontManager.ttflist:
-        if Path(entry.fname).stem.lower() == font.lower():
+        if Path(entry.fname).stem.lower() == family.lower():
             return entry.name, entry.fname
     return None
 
 
-def caption_weight(family: str) -> str:
-    """Return ``"bold"`` if *family* has a bold font installed, else ``"normal"``.
-
-    Asking matplotlib for a weight that a font lacks prints a message for every
-    new font size. Display fonts such as Anton have only one weight.
-    """
-    for entry in fontManager.ttflist:
-        if entry.name == family:
-            weight = entry.weight
-            if (weight_dict[weight] if isinstance(weight, str) else weight) >= 600:
-                return "bold"
-    return "normal"
-
-
 def resolve_font(font: str) -> tuple[str, Path]:
-    """Find *font*, falling back to the bundled Anton font.
+    """Find *font*, falling back to the bundled Mona Sans font.
 
     Parameters
     ----------
@@ -87,7 +98,7 @@ def resolve_font(font: str) -> tuple[str, Path]:
     _register_bundled_fonts()
     found = _lookup(font)
     if found is None:
-        # Anton is the intended stand-in for Impact, so that swap is silent.
+        # Mona Sans is the intended stand-in for Impact, so that swap is silent.
         if font.lower() != "impact":
             warn_user(
                 f"Font {font!r} not found. Using the bundled {_FALLBACK_FAMILY} font instead. "

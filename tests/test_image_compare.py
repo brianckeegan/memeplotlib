@@ -3,12 +3,9 @@
 Run ``pytest --mpl`` to compare against committed baselines, or
 ``pytest --mpl-generate-path=tests/baseline`` to regenerate them.
 
-All tests pass ``font="Anton"`` explicitly. Anton is the bundled font
-that ships with the package, so every platform — macOS dev (which has
-Impact installed) and Linux/Windows CI (which don't) — renders with the
-same glyph shapes. Without this, baselines generated on macOS with
-Impact diverge from CI's Anton renderings by ~36-48 RMS, far past any
-reasonable tolerance.
+All tests ask for the bundled Mona Sans font by name. The default font is
+Impact where it is installed (macOS and Windows), so without this the
+pictures would differ between platforms.
 """
 
 from __future__ import annotations
@@ -25,7 +22,7 @@ from memeplotlib import meme, memify  # noqa: E402
 # Text rasterization varies slightly between platforms. A missing caption, or one
 # in the wrong color, differs by more than this.
 _TOLERANCE = 8
-_BUNDLED_FONT = "Anton"
+_BUNDLED_FONT = "Mona Sans Condensed Black"
 
 # matplotlib 3.11 measures text extents differently, so auto-fit captions
 # come out slightly smaller than on earlier releases -- beyond _TOLERANCE.

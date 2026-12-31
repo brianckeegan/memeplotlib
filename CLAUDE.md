@@ -20,7 +20,7 @@ re-exported from `memeplotlib/__init__.py`. The source lives under
 | `_url.py` | memegen URL builder: `build_memegen_url`, `OverlaySpec`, `MEMEGEN_FONT_ALIASES`, `memegen_font_for`. |
 | `_rendering.py` | Three-backend dispatcher (`render_meme` / `render_memify`): server-side memegen URL fetch, Pillow client-side draw, and the legacy matplotlib `Axes.text` path. Backend auto-selection lives in `_select_backend`. |
 | `_pillow.py` | Pillow renderer: multiline shrink-to-fit via `ImageDraw.textbbox`, stroke-aware caption drawing, color specs. |
-| `_fonts.py` | Font lookup shared by the Pillow and matplotlib backends (matplotlib's font manager, Anton fallback). |
+| `_fonts.py` | Font lookup shared by the Pillow and matplotlib backends (matplotlib's font manager, Mona Sans fallback). |
 | `_save.py` | `output_path` / `save_figure`: the one place that writes image files, with borderless defaults and alt text metadata. |
 | `_warn.py` | `warn_user`: a `UserWarning` attributed to the caller's line, not to memeplotlib. |
 | `_alt.py` | Alt text: generated descriptions for `meme`/`memify`/`Meme`, `get_alt_text`, and savefig metadata (PNG/SVG `Description`, PDF `Subject`). |
@@ -29,7 +29,7 @@ re-exported from `memeplotlib/__init__.py`. The source lives under
 | `_cache.py` | `decode_image` (EXIF-aware, read-only RGBA). Two-level cache: in-memory LRU + disk cache via `platformdirs`. Caches both blanks and memegen-rendered URLs (keyed by URL hash). |
 | `__main__.py` | Argparse CLI: `memeplotlib {list,search,info,meme}`. |
 | `_mcp.py` | MCP server using the official `mcp` SDK. |
-| `fonts/Anton-Regular.ttf` | Bundled SIL OFL display font, registered at import time. |
+| `fonts/` | Bundled SIL OFL display fonts: Mona Sans Condensed Black (stands in for Impact) and Anton (by name only). Ship the files unmodified: "Mona Sans" is a reserved font name. |
 
 ## API contract — match this for new code
 
@@ -158,7 +158,7 @@ sphinx-build -D sphinx_gallery_conf.filename_pattern=plot_2 docs docs/_build
 numpydoc lint src/memeplotlib/_api.py src/memeplotlib/_meme.py src/memeplotlib/_url.py
 
 # Build & inspect wheel
-python -m build && unzip -l dist/*.whl | grep -E "Anton|LICENSE"
+python -m build && unzip -l dist/*.whl | grep -E "fonts/|LICENSE"
 
 # CLI
 memeplotlib list
@@ -191,7 +191,7 @@ memeplotlib-mcp   # reads JSON-RPC on stdin
 - **Hatch's default file-include misses `src/memeplotlib/fonts/*.ttf`**
   in some configurations — we set
   `[tool.hatch.build.targets.wheel.force-include]` explicitly to
-  guarantee the bundled Anton font ships in the wheel.
+  guarantee the bundled fonts ship in the wheel.
 - **`responses` doesn't model timeout / connection errors** — use
   `pytest-httpserver` for retry-and-timeout tests, opt out of the global
   socket block with `@pytest.mark.allow_network`.

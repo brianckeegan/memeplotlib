@@ -444,12 +444,12 @@ Font not found
 
 .. code-block:: text
 
-   UserWarning: Font 'Papyrus' not found. Using the bundled Anton font instead. Install 'Papyrus' for best results.
+   UserWarning: Font 'Papyrus' not found. Using the bundled Mona Sans Condensed Black font instead. Install 'Papyrus' for best results.
 
 This is a warning. The font is not installed on your computer, so memeplotlib
-used Anton, a font that comes with it. The meme was made and is safe to use.
+used Mona Sans, a font that comes with it. The meme was made and is safe to use.
 
-If you are happy with Anton, there is nothing to fix. Otherwise, choose a
+If you are happy with Mona Sans, there is nothing to fix. Otherwise, choose a
 font from the ones on your computer. This prints their names:
 
 .. code-block:: python
