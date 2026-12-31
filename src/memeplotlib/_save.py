@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING, Any
 import matplotlib as mpl
 
 from memeplotlib._alt import savefig_metadata
-from memeplotlib._rendering import fetch_animation
+from memeplotlib._backends.memegen import fetch_animation
 
 if TYPE_CHECKING:
     from matplotlib.figure import Figure

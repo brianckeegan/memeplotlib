@@ -8,13 +8,9 @@ import pytest
 from matplotlib import patheffects
 from matplotlib.backend_bases import FigureCanvasBase
 
-from memeplotlib._rendering import (
-    _auto_fontsize,
-    _draw_meme_text,
-    _smart_wrap,
-    render_meme,
-    render_memify,
-)
+from memeplotlib._backends.matplotlib import _auto_fontsize, _smart_wrap, draw_caption
+from memeplotlib._memify import render_memify
+from memeplotlib._rendering import render_meme
 from memeplotlib._template import Template, TextPosition
 
 pytestmark = pytest.mark.usefixtures("matplotlib_backend")
@@ -54,7 +50,7 @@ class TestAutoFontsizeConfig:
     def test_explicit_fontsize_overrides_auto(self):
         fig, ax = plt.subplots()
         pos = TextPosition()
-        txt = _draw_meme_text(ax, "hello", pos, fontsize=24.0)
+        txt = draw_caption(ax, "hello", pos, fontsize=24.0)
         assert txt.get_fontsize() == 24.0
 
 
@@ -76,14 +72,14 @@ class TestDrawMemeText:
     def test_creates_text_object(self):
         fig, ax = plt.subplots()
         pos = TextPosition()
-        txt = _draw_meme_text(ax, "hello", pos)
+        txt = draw_caption(ax, "hello", pos)
         assert txt is not None
         assert txt.get_text() == "HELLO"  # default style is upper
 
     def test_text_has_path_effects(self):
         fig, ax = plt.subplots()
         pos = TextPosition()
-        txt = _draw_meme_text(ax, "hello", pos)
+        txt = draw_caption(ax, "hello", pos)
         effects = txt.get_path_effects()
         assert len(effects) == 2
         assert isinstance(effects[0], patheffects.Stroke)
@@ -91,7 +87,7 @@ class TestDrawMemeText:
     def test_custom_color(self):
         fig, ax = plt.subplots()
         pos = TextPosition()
-        txt = _draw_meme_text(ax, "hello", pos, color="yellow")
+        txt = draw_caption(ax, "hello", pos, color="yellow")
         assert txt.get_color() == "yellow"
 
 
@@ -238,13 +234,13 @@ class TestAnimatedMemegenResponses:
         import numpy as np
         from PIL import Image
 
-        from memeplotlib._rendering import _still_frame
+        from memeplotlib._backends.memegen import _still_frame
 
         still = Image.open(io.BytesIO(_still_frame(self._gif(["black", "red"])))).convert("RGB")
         assert tuple(np.array(still)[0, 0]) == (255, 0, 0)
 
     def test_static_images_pass_through_unchanged(self):
-        from memeplotlib._rendering import _still_frame
+        from memeplotlib._backends.memegen import _still_frame
 
         single = self._gif(["blue"])
         assert _still_frame(single) == single

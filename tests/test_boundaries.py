@@ -10,11 +10,12 @@ import pytest
 from PIL import Image, ImageDraw
 
 import memeplotlib as memes
-from memeplotlib import Meme, Template, TextPosition, _gallery, _pillow, config, rc_context
+from memeplotlib import Meme, Template, TextPosition, _gallery, config, rc_context
+from memeplotlib._backends import pillow as _pillow
+from memeplotlib._backends.pillow import MixedFont, load_font, render_caption_bar
 from memeplotlib._cache import TemplateCache
 from memeplotlib._fallback import box_font
 from memeplotlib._fonts import resolve_font
-from memeplotlib._pillow import MixedFont, load_font, render_caption_bar
 from memeplotlib._text import clean_caption
 from tests.conftest import user_warnings
 

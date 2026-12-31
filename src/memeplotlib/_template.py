@@ -1,10 +1,9 @@
-"""Template system: data classes, registry, and memegen API client."""
+"""Templates: their caption places, their pictures and the catalog."""
 
 from __future__ import annotations
 
 import io
 import math
-import os
 import re
 import threading
 from collections.abc import Mapping, Sequence
@@ -15,89 +14,12 @@ from typing import Any, TypeAlias
 from urllib.parse import quote, unquote, urlsplit
 
 import numpy as np
-import requests
 from matplotlib.figure import Figure
 from PIL import Image
-from requests.adapters import HTTPAdapter
-from urllib3.util.retry import Retry
 
 from memeplotlib._cache import TemplateCache, decode_image, default_cache
+from memeplotlib._client import auth_headers, get_session, normalize_base
 from memeplotlib._config import IMAGE_EXTENSIONS, config
-
-_session_local = threading.local()
-
-_API_KEY_HEADER = "X-API-KEY"
-
-
-class _Session(requests.Session):
-    """Session that never forwards the memegen API key to another host.
-
-    On a redirect, requests drops ``Authorization`` when the host changes
-    (or https becomes http) but keeps custom headers such as ours.
-    """
-
-    def rebuild_auth(
-        self, prepared_request: requests.PreparedRequest, response: requests.Response
-    ) -> None:
-        parent: Any = super()  # types-requests leaves these methods untyped
-        parent.rebuild_auth(prepared_request, response)
-        if parent.should_strip_auth(response.request.url, prepared_request.url):
-            prepared_request.headers.pop(_API_KEY_HEADER, None)
-
-
-def _get_session() -> requests.Session:
-    """Return this thread's requests session, with retry logic from config.
-
-    Sessions are reused so consecutive requests share pooled connections
-    (no fresh TCP + TLS handshake per request). One session is kept per
-    thread because ``requests.Session`` is not documented as thread-safe,
-    and it is rebuilt whenever the retry settings in ``config`` change.
-    """
-    key = (config["max_retries"], config["retry_backoff"])
-    cached: tuple[tuple[int, float], requests.Session] | None = getattr(
-        _session_local, "entry", None
-    )
-    if cached is not None and cached[0] == key:
-        return cached[1]
-    if cached is not None:
-        cached[1].close()
-
-    session = _Session()
-    retry = Retry(
-        total=config["max_retries"],
-        backoff_factor=config["retry_backoff"],
-        status_forcelist=[429, 500, 502, 503, 504],
-        # After the last retry, return the error response so callers get the
-        # usual HTTPError from raise_for_status() instead of a RetryError.
-        raise_on_status=False,
-    )
-    adapter = HTTPAdapter(max_retries=retry)
-    session.mount("https://", adapter)
-    session.mount("http://", adapter)
-    _session_local.entry = (key, session)
-    return session
-
-
-def _api_key() -> str | None:
-    """The memegen API key from ``config["api_key"]`` or ``MEMEPLOTLIB_API_KEY``."""
-    return config["api_key"] or os.environ.get("MEMEPLOTLIB_API_KEY") or None
-
-
-def _normalize_base(api_base: str | None) -> str:
-    """*api_base* (default ``config["api_base"]``) without a trailing slash."""
-    return str(api_base or config["api_base"]).rstrip("/")
-
-
-def _auth_headers(url: str, api_base: str | None = None) -> dict[str, str]:
-    """``X-API-KEY`` header for requests to the memegen API, else nothing.
-
-    The key is only ever sent to *api_base* (default ``config["api_base"]``),
-    never to arbitrary template or background image hosts.
-    """
-    key = _api_key()
-    if key and url.startswith(_normalize_base(api_base) + "/"):
-        return {_API_KEY_HEADER: key}
-    return {}
 
 
 class TemplateNotFoundError(LookupError):
@@ -293,10 +215,10 @@ class Template:
         """
         if not template_id.strip("."):
             raise _not_found(template_id)  # "/templates/.." is another page
-        base = _normalize_base(api_base)
+        base = normalize_base(api_base)
         url = f"{base}/templates/{quote(template_id, safe='')}"
-        resp = _get_session().get(
-            url, timeout=config["api_timeout"], headers=_auth_headers(url, base)
+        resp = get_session().get(
+            url, timeout=config["api_timeout"], headers=auth_headers(url, base)
         )
 
         if resp.status_code == 404:
@@ -459,10 +381,10 @@ class Template:
 
         # Load from local file or URL
         if self.image_url.startswith(("http://", "https://")):
-            resp = _get_session().get(
+            resp = get_session().get(
                 self.image_url,
                 timeout=config["image_timeout"],
-                headers=_auth_headers(self.image_url, self.api_base),
+                headers=auth_headers(self.image_url, self.api_base),
             )
             resp.raise_for_status()
             image_bytes = resp.content
@@ -566,7 +488,7 @@ class TemplateRegistry:
         api_base: str | None = None,
         cache: TemplateCache | None = None,
     ):
-        self._api_base = _normalize_base(api_base)
+        self._api_base = normalize_base(api_base)
         self._cache = cache or default_cache()
         self._catalog: list[dict[str, Any]] | None = None
 
@@ -587,8 +509,8 @@ class TemplateRegistry:
     def _download_catalog(self) -> list[dict[str, Any]]:
         """Fetch the catalog from the API and cache it."""
         url = f"{self._api_base}/templates/"
-        resp = _get_session().get(
-            url, timeout=config["api_timeout"], headers=_auth_headers(url, self._api_base)
+        resp = get_session().get(
+            url, timeout=config["api_timeout"], headers=auth_headers(url, self._api_base)
         )
         resp.raise_for_status()
         catalog: list[dict[str, Any]] = resp.json()
@@ -756,6 +678,6 @@ def _default_registry() -> TemplateRegistry:
     """Shared registry, rebuilt when ``config["api_base"]`` changes."""
     global _registry
     with _registry_lock:
-        if _registry is None or _registry._api_base != _normalize_base(None):
+        if _registry is None or _registry._api_base != normalize_base(None):
             _registry = TemplateRegistry()
         return _registry

@@ -12,8 +12,8 @@ from matplotlib.patches import Rectangle
 from PIL import ImageFont
 
 from memeplotlib import Meme, get_alt_text, meme, memify, rc_context
+from memeplotlib._backends.pillow import wrap_paragraph
 from memeplotlib._layout import extend_figure
-from memeplotlib._pillow import wrap_paragraph
 from tests.conftest import user_warnings
 
 

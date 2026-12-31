@@ -7,9 +7,16 @@ import pytest
 from PIL import ImageDraw
 
 from memeplotlib import TextPosition
+from memeplotlib._backends.matplotlib import _smart_wrap
+from memeplotlib._backends.memegen import _memegen_color
+from memeplotlib._backends.pillow import (
+    _fit_font_to_box,
+    _measure,
+    _stroke_width,
+    _to_rgba,
+    render_pillow,
+)
 from memeplotlib._fonts import resolve_font
-from memeplotlib._pillow import _fit_font_to_box, _measure, _stroke_width, _to_rgba, render_pillow
-from memeplotlib._rendering import _memegen_color, _smart_wrap
 from tests.conftest import user_warnings
 
 BOTTOM = TextPosition(anchor_y=0.8, scale_y=0.2)
@@ -119,8 +126,8 @@ class TestColors:
 
 class TestFontCaching:
     def test_loaded_fonts_are_reused(self):
+        from memeplotlib._backends.pillow import load_font
         from memeplotlib._fonts import resolve_font
-        from memeplotlib._pillow import load_font
 
         _, path = resolve_font("anton")
         assert load_font(path, 40) is load_font(path, 40)

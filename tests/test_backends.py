@@ -234,7 +234,7 @@ class TestBarBackend:
     @pytest.fixture
     def used(self, monkeypatch):
         used = []
-        for name in ("_render_via_memegen", "render_caption_bar"):
+        for name in ("render_via_memegen", "render_caption_bar"):
             original = getattr(rendering, name)
 
             def spy(*args, _name=name, _original=original, **kwargs):
@@ -248,6 +248,6 @@ class TestBarBackend:
         meme("buzz", "As typed", layout="top")
         meme("buzz", "As typed", layout="top", width=300)
         meme("buzz", "As typed", layout="top", backend="memegen")
-        assert [name for name, _ in used] == ["render_caption_bar"] + ["_render_via_memegen"] * 2
+        assert [name for name, _ in used] == ["render_caption_bar"] + ["render_via_memegen"] * 2
         assert "As_typed.png?" in requested(memegen)[-1]
         assert not user_warnings(recwarn)

@@ -17,7 +17,8 @@ import responses
 from PIL import Image
 
 import memeplotlib as memes
-from memeplotlib import _fallback, _fonts, _pillow, config
+from memeplotlib import _fallback, _fonts, config
+from memeplotlib._backends import pillow as _pillow
 from tests.conftest import API_BASE, RENDERED_BUZZ, template_json, user_warnings
 
 PAGE = Path(__file__).parents[1] / "docs" / "common_errors.rst"

@@ -25,9 +25,12 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
+from matplotlib.axes import Axes
 from matplotlib.colors import to_rgba
+from matplotlib.figure import Figure
 from PIL import Image, ImageColor, ImageDraw, ImageFont
 
+from memeplotlib._cache import TemplateCache
 from memeplotlib._fallback import (
     box_font,
     emoji_font,
@@ -39,7 +42,8 @@ from memeplotlib._fallback import (
     without_color,
 )
 from memeplotlib._fonts import resolve_font
-from memeplotlib._template import TextPosition
+from memeplotlib._layout import figure_for_image
+from memeplotlib._template import Template, TextPosition
 from memeplotlib._text import apply_style
 from memeplotlib._warn import warn_user
 
@@ -683,3 +687,36 @@ def render_caption_bar(
             align="left",
         )
     return np.array(result)
+
+
+def render_via_pillow(
+    template: Template,
+    lines: list[str],
+    *,
+    ax: Axes | None,
+    figsize: tuple[float, float] | None,
+    dpi: int,
+    font: str,
+    color: str,
+    outline_color: str,
+    outline_width: float,
+    fontsize: float | None,
+    style: str,
+    per_line_overrides: dict[int, dict[str, object]] | None,
+    cache: TemplateCache | None,
+) -> tuple[Figure, Axes]:
+    """Render via ``PIL.ImageDraw`` and ``imshow`` the result."""
+    blank = template.get_image(cache=cache)
+    composed = render_pillow(
+        blank,
+        lines,
+        template.text_positions,
+        font=font,
+        color=color,
+        outline_color=outline_color,
+        outline_width=outline_width,
+        fontsize=fontsize,
+        style=style,
+        per_line_overrides=per_line_overrides,
+    )
+    return figure_for_image(composed, ax, figsize, dpi)

@@ -16,7 +16,8 @@ from memeplotlib._alt import (
 )
 from memeplotlib._cache import default_cache
 from memeplotlib._config import config
-from memeplotlib._rendering import render_meme, render_memify
+from memeplotlib._memify import render_memify
+from memeplotlib._rendering import render_meme
 from memeplotlib._save import check_not_a_source, save_figure
 from memeplotlib._template import _resolve_template
 from memeplotlib._text import check_options

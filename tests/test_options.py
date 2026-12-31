@@ -27,7 +27,7 @@ def used_backend(monkeypatch):
             used.append(_name)
             return plt.subplots()
 
-        monkeypatch.setattr(rendering, f"_render_via_{name}", fake)
+        monkeypatch.setattr(rendering, f"render_via_{name}", fake)
     return used
 
 
