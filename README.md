@@ -114,8 +114,9 @@ memeplotlib meme buzz "homework" "homework everywhere" -o my_meme.png
 AI assistants can make memes through the included
 [Model Context Protocol](https://modelcontextprotocol.io) (MCP) server. To
 install it, run `pip install "memeplotlib[mcp]"`.
-[Command Line and MCP](https://brianckeegan.github.io/memeplotlib/cli.html)
-covers both.
+The docs cover
+[the command line](https://brianckeegan.github.io/memeplotlib/cli.html) and
+[AI assistants](https://brianckeegan.github.io/memeplotlib/advanced/mcp.html).
 
 ## Contributing
 

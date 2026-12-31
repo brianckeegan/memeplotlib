@@ -18,6 +18,7 @@ topic in full. If you are new to memeplotlib, start with the
    charts
    apps
    alt_text
+   mcp
    /cli
    /url_construction
    /conventions

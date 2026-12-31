@@ -1,8 +1,9 @@
 memeplotlib
 ===========
 
-memeplotlib puts your words on a picture to make a meme, using a well-known
-template, your own photo, or a chart you made in Python.
+One does not simply make memes in Python. Now one does: memeplotlib slaps big white
+captions on the classics, on your cat, and on any matplotlib chart that was asking for
+it. Such plot. Very caption. Wow.
 
 .. code-block:: python
 
@@ -42,8 +43,8 @@ Advanced guides and reference
 -----------------------------
 
 If you already know matplotlib, the :doc:`advanced guides <advanced/index>`
-explain how memes are drawn, every setting, the command line and the MCP server
-for AI assistants. The :doc:`example gallery <auto_examples/index>` shows code
+explain how memes are drawn, every setting and the command line. You can also
+:doc:`let an AI assistant make the memes <advanced/mcp>`. The :doc:`example gallery <auto_examples/index>` shows code
 next to its result, and the :doc:`API reference <api>` describes every function.
 
 .. toctree::
