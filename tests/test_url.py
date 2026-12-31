@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import pytest
 
+from memeplotlib import meme
 from memeplotlib._url import (
     build_memegen_url,
     memegen_font_for,
@@ -177,3 +178,32 @@ def test_dot_captions_are_not_resolved_away(caption, segment):
     url = build_memegen_url("buzz", [caption, "hi"], api_base="https://api.memegen.link")
     sent = requests.Request("GET", url).prepare().url
     assert sent == f"https://api.memegen.link/images/buzz/{segment}/hi.png"
+
+
+class TestWrongPictures:
+    """memegen would ignore these mistakes or answer with an unclear error."""
+
+    @pytest.mark.parametrize(
+        ("overlays", "message"),
+        [
+            ([{"url": "https://x/a.png"}], "no key 'url'. Write the address"),
+            ([{"style": "https://x/a.png", "scael": 0.3}], "Did you mean 'scale'"),
+            (["https://x/a.png"], "must be a list of dictionaries"),
+            ({"style": "https://x/a.png"}, "must be a list of dictionaries"),
+            ("https://x/a.png", "must be a list of dictionaries"),
+        ],
+    )
+    def test_overlays_of_the_wrong_kind(self, overlays, message):
+        with pytest.raises(TypeError, match=message):
+            build_memegen_url("pigeon", ["a"], api_base=API_BASE, overlays=overlays)
+
+    def test_overlay_from_a_file(self):
+        with pytest.raises(ValueError, match="can't see files on your computer"):
+            build_memegen_url(
+                "pigeon", ["a"], api_base=API_BASE, overlays=[{"style": "my_photo.jpg"}]
+            )
+
+    def test_checked_by_meme_with_every_backend(self, sample_template):
+        for backend in ("auto", "pillow", "memegen", "matplotlib"):
+            with pytest.raises(ValueError, match="use it in place of the template"):
+                meme(sample_template, "a", background="my_photo.jpg", backend=backend)

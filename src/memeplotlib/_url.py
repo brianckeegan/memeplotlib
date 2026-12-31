@@ -29,7 +29,8 @@ Query parameters cover:
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, TypedDict
+from difflib import get_close_matches
+from typing import TYPE_CHECKING, Any, TypedDict
 from urllib.parse import quote
 
 from memeplotlib._fallback import is_emoji, split_symbols
@@ -80,6 +81,51 @@ class OverlaySpec(TypedDict, total=False):
     """Overlay anchor as ``(x, y)`` fractions in the range ``[0, 1]`` (first overlay only)."""
     scale: float
     """Overlay scale factor (first overlay only)."""
+
+
+def check_web_pictures(overlays: Any, background: Any) -> None:
+    """Raise an error for an overlay or a background that memegen can't use.
+
+    Parameters
+    ----------
+    overlays : object
+        What the caller passed as ``overlays``.
+    background : object
+        What the caller passed as ``background``.
+    """
+    example = 'overlays=[{"style": "https://example.com/picture.png"}]'
+    if background:
+        _check_address(
+            background,
+            "background",
+            "To write on a file of your own, use it in place of the template: "
+            "meme('my_photo.jpg', ...).",
+        )
+    if overlays is None:
+        return
+    if isinstance(overlays, str | dict) or any(not isinstance(ov, dict) for ov in overlays):
+        raise TypeError(f"overlays must be a list of dictionaries, such as {example}.")
+    known = list(OverlaySpec.__annotations__)
+    for overlay in overlays:
+        for key in overlay:
+            if key not in known:
+                similar = get_close_matches(str(key), known, n=1)
+                hint = (
+                    f"Did you mean {similar[0]!r}?"
+                    if similar
+                    else f"Write the address of the picture as in {example}."
+                )
+                raise TypeError(f"An overlay has no key {key!r}. {hint}")
+        if overlay.get("style") is not None:
+            _check_address(overlay["style"], "The 'style' of an overlay", "")
+
+
+def _check_address(value: object, what: str, hint: str) -> None:
+    if not str(value).lower().startswith(("https://", "http://")):
+        raise ValueError(
+            f"{what} must be the web address of a picture (https://...), not {value!r}. "
+            f"memegen can't see files on your computer. {hint}".rstrip()
+        )
 
 
 _VALID_EXTENSIONS = frozenset({"png", "jpg", "jpeg", "gif", "webp"})
@@ -244,8 +290,12 @@ def build_memegen_url(
 
     Raises
     ------
+    TypeError
+        If *overlays* isn't a list of dictionaries with the keys of
+        :class:`OverlaySpec`.
     ValueError
-        If *extension* is unsupported.
+        If *extension* is unsupported, or if *background* or an overlay isn't a
+        web address.
 
     Examples
     --------
@@ -271,6 +321,7 @@ def build_memegen_url(
             f"Unsupported extension {extension!r}. " f"Must be one of: {sorted(_VALID_EXTENSIONS)}"
         )
 
+    check_web_pictures(overlays, background)
     if background is not None and template_id != "custom":
         warn_user(
             f"memegen ignores background= except on the 'custom' template; "

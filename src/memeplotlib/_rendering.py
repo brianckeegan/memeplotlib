@@ -43,7 +43,12 @@ from memeplotlib._config import (
 from memeplotlib._layout import figure_for_image
 from memeplotlib._template import Template
 from memeplotlib._text import check_captions, check_sizes, clean_caption
-from memeplotlib._url import OverlaySpec, memegen_drops, memegen_font_for
+from memeplotlib._url import (
+    OverlaySpec,
+    check_web_pictures,
+    memegen_drops,
+    memegen_font_for,
+)
 from memeplotlib._warn import warn_dropped_lines, warn_ignored_options, warn_user, wrong_target
 
 if TYPE_CHECKING:
@@ -159,6 +164,7 @@ def render_meme(
     height_val = height if height is not None else config["height"]
     layout_val = layout if layout is not None else config["layout"]
     background_val = background if background is not None else config["background"]
+    check_web_pictures(overlays, background_val)
 
     # `auto` first delegates to ``config["backend"]`` (which may itself be
     # ``"auto"``) so callers reach into the same global override.
