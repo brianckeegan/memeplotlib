@@ -46,7 +46,15 @@ def _describe(subject: str, labels: Sequence[str], lines: Sequence[str]) -> str:
     return " ".join([f"{subject}.", *parts])
 
 
-def default_meme_alt_text(template: Template, lines: Sequence[str]) -> str:
+def _describe_bar(subject: str, lines: Sequence[str]) -> str:
+    """Describe captions in a bar, which read as one text."""
+    text = " ".join(line.strip() for line in lines if line and line.strip())
+    return f'{subject}. Text above it: "{text}".' if text else f"{subject} with no caption."
+
+
+def default_meme_alt_text(
+    template: Template, lines: Sequence[str], layout: str | None = None
+) -> str:
     """Describe a meme from its template and captions.
 
     Captions are used as typed rather than in their rendered style, because
@@ -58,6 +66,8 @@ def default_meme_alt_text(template: Template, lines: Sequence[str]) -> str:
         The resolved template.
     lines : sequence of str
         Caption text per slot, as passed by the caller.
+    layout : str or None, optional
+        ``"top"`` if the captions are in a bar above the picture.
 
     Returns
     -------
@@ -69,12 +79,14 @@ def default_meme_alt_text(template: Template, lines: Sequence[str]) -> str:
         subject = f'Meme using the "{name}" template'
     else:
         subject = f'Meme using the image "{name}"'
+    if layout == "top":
+        return _describe_bar(subject, lines)
     slots = max(len(template.text_positions), template.lines_count)
     labels = ["Top", "Bottom"] if slots == 2 else [f"Line {i + 1}" for i in range(slots)]
     return _describe(subject, labels, lines)
 
 
-def default_memify_alt_text(position: str, lines: Sequence[str]) -> str:
+def default_memify_alt_text(position: str, lines: Sequence[str], layout: str | None = None) -> str:
     """Describe the caption overlay that :func:`memify` adds to a figure.
 
     Parameters
@@ -83,12 +95,16 @@ def default_memify_alt_text(position: str, lines: Sequence[str]) -> str:
         The ``memify`` position preset.
     lines : sequence of str
         Caption text, as passed by the caller.
+    layout : str or None, optional
+        ``"top"`` if the captions are in a bar above the figure.
 
     Returns
     -------
     str
         A one-paragraph description.
     """
+    if layout == "top":
+        return _describe_bar("Figure", lines)
     return _describe("Figure with a meme caption", _MEMIFY_LABELS.get(position, []), lines)
 
 

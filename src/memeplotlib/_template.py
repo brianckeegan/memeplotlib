@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 import os
+import re
 import threading
+from collections.abc import Sequence
 from dataclasses import dataclass, field
+from difflib import SequenceMatcher, get_close_matches
 from pathlib import Path, PurePosixPath
 from typing import Any
 from urllib.parse import quote, unquote, urlsplit
@@ -102,6 +105,11 @@ class TemplateNotFoundError(LookupError):
     """
 
 
+def _words(text: str) -> list[str]:
+    """Split *text* into lowercase words, without punctuation."""
+    return re.findall(r"[^\W_]+", text.lower())
+
+
 # Failures caused by the request rather than by a bug: a bad template ID or
 # option, a missing or unreadable file, network trouble. The CLI and the MCP
 # server report these as a short message.
@@ -113,7 +121,12 @@ EXPECTED_ERRORS: tuple[type[Exception], ...] = (
 )
 
 
-def _not_found(template_id: str) -> TemplateNotFoundError:
+def _not_found(template_id: str, similar: Sequence[dict[str, Any]] = ()) -> TemplateNotFoundError:
+    if similar:
+        names = [f"{item['id']!r} ({item.get('name', item['id'])})" for item in similar]
+        return TemplateNotFoundError(
+            f"Template {template_id!r} not found. Did you mean {' or '.join(names)}?"
+        )
     return TemplateNotFoundError(
         f"Template {template_id!r} not found. Search with "
         f"memeplotlib.TemplateRegistry().search({template_id!r}) or "
@@ -517,36 +530,62 @@ class TemplateRegistry:
                 return Template._from_api_data(item, self._api_base)
 
         # Not in catalog — try direct fetch (might be a valid ID not in listing)
-        return Template.from_memegen(template_id, api_base=self._api_base)
+        try:
+            return Template.from_memegen(template_id, api_base=self._api_base)
+        except TemplateNotFoundError:
+            similar = self.search(template_id) if _words(template_id) else []
+
+            def closeness(item: dict[str, Any]) -> float:
+                names = (item["id"], item.get("name", ""))
+                return max(
+                    SequenceMatcher(None, template_id.lower(), name.lower()).ratio()
+                    for name in names
+                )
+
+            similar.sort(key=closeness, reverse=True)
+            raise _not_found(template_id, similar[:3]) from None
 
     def search(self, query: str) -> list[dict[str, Any]]:
         """Search templates by keyword, name, or ID.
 
+        A template matches if its ID, name and keywords contain every word of
+        the query, in any order. If none does, words with small spelling
+        mistakes match too.
+
         Parameters
         ----------
         query : str
-            Search term to match against template IDs, names, and
-            keywords (case-insensitive).
+            Words to look for. Capital letters and punctuation don't matter.
+            An empty query matches every template.
 
         Returns
         -------
         list of dict
-            Matching template metadata dicts.
+            Matching template metadata dicts, those that contain the query
+            as written first.
         """
         catalog = self._fetch_catalog()
-        query_lower = query.lower()
-        results = []
-        for item in catalog:
-            searchable = " ".join(
-                [
-                    item.get("id", ""),
-                    item.get("name", ""),
-                    " ".join(item.get("keywords", [])),
-                ]
-            ).lower()
-            if query_lower in searchable:
-                results.append(item)
-        return results
+        wanted = _words(query)
+        if query.strip() and not wanted:
+            return []
+
+        entries = [
+            (item, _words(" ".join([item["id"], item.get("name", ""), *item.get("keywords", [])])))
+            for item in catalog
+            if item.get("id")
+        ]
+        found = [
+            (" ".join(wanted) not in " ".join(words), item)
+            for item, words in entries
+            if all(word in " ".join(words) for word in wanted)
+        ]
+        if found:
+            return [item for _, item in sorted(found, key=lambda match: match[0])]
+        return [
+            item
+            for item, words in entries
+            if all(get_close_matches(word, words, n=1, cutoff=0.8) for word in wanted)
+        ]
 
     def list_all(self) -> list[dict[str, Any]]:
         """List all available templates.

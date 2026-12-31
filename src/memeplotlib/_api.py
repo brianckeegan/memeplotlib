@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, TypeVar
 
 import matplotlib.pyplot as plt
 
@@ -29,6 +29,9 @@ if TYPE_CHECKING:
 
 
 _cache = default_cache()
+
+# memify() returns the same kind of object that it is given.
+_Target = TypeVar("_Target", "Figure", "Axes")
 
 
 # Sentinel used to detect whether the caller explicitly supplied a value.
@@ -110,15 +113,20 @@ def meme(
         :meth:`matplotlib.axes.Axes.text`).
     extension : str, optional
         Output format requested from memegen -- ``"png"``, ``"jpg"``,
-        ``"gif"``, or ``"webp"``. memegen backend only. Animated GIF/WebP
-        responses are shown as their last frame (where every timed caption
-        is visible); the figure cannot hold the animation.
+        ``"gif"``, or ``"webp"``. memegen backend only. GIF and WebP memes
+        are animated. A figure can only show their last frame, where every
+        caption is visible. To keep the animation, save to a file with the
+        same ending: ``extension="gif", savefig="meme.gif"``. That file is
+        memegen's own, so *width* and *height* set its size, not *dpi*.
     width, height : int, optional
         Size in pixels of the picture to request from memegen; use
         ``figsize`` and ``dpi`` to set the size of a saved file. memegen
         backend only.
     layout : str, optional
-        Alternate memegen layout (e.g. ``"top"``). memegen backend only.
+        ``"top"`` writes the captions in a white bar above the picture, in
+        black and as typed. The bar grows with the text, and nothing in the
+        picture is covered. Pillow draws it unless you use an option that
+        only memegen has; memegen's bar has a fixed height.
     background : str, optional
         Image URL to use **instead of** the template image. memegen only
         supports this on its ``custom`` template, so the render uses that
@@ -234,7 +242,8 @@ def meme(
         **text_kwargs,
     )
     if alt_text is None:
-        alt_text = default_meme_alt_text(tmpl, lines)
+        bar = layout if layout is not None else config["layout"]
+        alt_text = default_meme_alt_text(tmpl, lines, bar)
     set_alt_text(ax_out, alt_text)
 
     if savefig is not None:
@@ -248,7 +257,7 @@ def meme(
 
 
 def memify(
-    fig: Figure,
+    fig: _Target,
     *lines: str,
     position: str = "top-bottom",
     font: str | None = None,
@@ -257,12 +266,14 @@ def memify(
     outline_width: float | None = None,
     fontsize: float | None = None,
     style: str | None = None,
+    layout: str | None = None,
+    make_room: bool = False,
     alt_text: str | None = None,
     show: bool = False,
     savefig: str | Path | None = None,
     **text_kwargs: Any,
-) -> Figure:
-    """Add meme-style text to an existing matplotlib figure.
+) -> _Target:
+    """Add meme-style text to an existing matplotlib figure or chart.
 
     Overlays bold, outlined text on top of any matplotlib figure -- useful
     for turning plots, charts, or other visualizations into memes.
@@ -276,8 +287,9 @@ def memify(
 
     Parameters
     ----------
-    fig : matplotlib.figure.Figure
-        The matplotlib figure to add text to.
+    fig : matplotlib.figure.Figure or matplotlib.axes.Axes
+        The matplotlib figure to add text to, or one of its axes to caption
+        only that chart.
     *lines : str
         Text lines to overlay.
     position : str, optional
@@ -295,6 +307,14 @@ def memify(
         Font size in points (auto if ``None``).
     style : str or None, optional
         Text transform -- ``"upper"``, ``"lower"``, or ``"none"``.
+    layout : str or None, optional
+        ``"top"`` writes the captions in a white bar above the figure, in
+        black and as typed, and makes the figure taller to fit them. The font,
+        color, outline and style come from this call, not from ``config``.
+    make_room : bool, optional
+        Make the figure taller, so that the captions cover no part of the
+        chart (default: ``False``). Automatic layouts such as
+        ``fig.tight_layout()`` have to come before this.
     alt_text : str or None, optional
         Text alternative describing the result for screen-reader users.
         If omitted, the captions are described and appended to any alt
@@ -311,15 +331,17 @@ def memify(
 
     Returns
     -------
-    matplotlib.figure.Figure
-        The modified Figure.
+    matplotlib.figure.Figure or matplotlib.axes.Axes
+        The object passed as *fig*, modified.
 
     Raises
     ------
     TypeError
-        If *fig* is an Axes, or a caption is not text.
+        If a caption is not text.
     ValueError
-        If ``position``, ``style``, or a color is not a valid choice.
+        If ``position``, ``layout``, ``style``, or a color is not a valid
+        choice, or if ``layout`` or ``make_room`` is used on an Axes or on a
+        figure with subfigures.
 
     Examples
     --------
@@ -327,9 +349,9 @@ def memify(
     >>> import memeplotlib as memes
     >>> fig, ax = plt.subplots()  # doctest: +SKIP
     >>> ax.plot([1, 2, 3], [1, 4, 9])  # doctest: +SKIP
-    >>> memes.memify(fig, "stonks")  # doctest: +SKIP
+    >>> memes.memify(fig, "stonks", make_room=True)  # doctest: +SKIP
     """
-    result = render_memify(
+    render_memify(
         fig,
         list(lines),
         position=position,
@@ -339,18 +361,22 @@ def memify(
         outline_width=outline_width,
         fontsize=fontsize,
         style=style,
+        layout=layout,
+        make_room=make_room,
         **text_kwargs,
     )
     if alt_text is None:
-        existing = get_alt_text(result)
-        caption = default_memify_alt_text(position, lines)
+        existing = get_alt_text(fig)
+        caption = default_memify_alt_text(position, lines, layout)
         alt_text = f"{existing} {caption}" if existing else caption
-    set_alt_text(result, alt_text)
+    set_alt_text(fig, alt_text)
 
     if savefig is not None:
-        save_figure(result, savefig, alt_text, dpi=config["dpi"])
+        # From an axes, or from a subfigure, to the figure that holds it.
+        root = fig.figure.figure
+        save_figure(root, savefig, get_alt_text(root), dpi=config["dpi"])
 
     if show:
         plt.show()
 
-    return result
+    return fig

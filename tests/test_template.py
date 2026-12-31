@@ -372,3 +372,53 @@ class TestVendoredGeometry:
                 assert 0.0 < box.scale_x <= 1.0, template_id
                 assert 0.0 < box.scale_y <= 1.0, template_id
                 assert box.align in {"left", "center", "right"}, template_id
+
+
+class TestForgivingSearch:
+    CATALOG = [
+        {"id": "db", "name": "Distracted Boyfriend", "keywords": ["cheating"]},
+        {"id": "ds", "name": "Daily Struggle", "keywords": ["two buttons"]},
+        {"id": "buff-doge", "name": "Buff Doge vs. Cheems"},
+        {"id": "doge", "name": "Doge"},
+        {"id": "x", "name": "Button Two"},
+    ]
+
+    @pytest.fixture
+    def registry(self, monkeypatch):
+        reg = TemplateRegistry()
+        reg._catalog = self.CATALOG
+
+        def missing(template_id, api_base=None):
+            raise TemplateNotFoundError
+
+        monkeypatch.setattr(Template, "from_memegen", missing)
+        return reg
+
+    @pytest.mark.parametrize(
+        ("query", "ids"),
+        [
+            ("two buttons", ["ds"]),
+            ("buttons, TWO!", ["ds"]),
+            ("button two", ["x", "ds"]),  # as written first
+            ("distracted boyfreind", ["db"]),
+            ("buff-doge", ["buff-doge"]),
+            ("nothing like this", []),
+            ("?!", []),
+            ("", ["db", "ds", "buff-doge", "doge", "x"]),
+        ],
+    )
+    def test_search(self, registry, query, ids):
+        assert [item["id"] for item in registry.search(query)] == ids
+
+    @pytest.mark.parametrize(
+        ("wrong", "hint"),
+        [
+            ("distracted boyfriend", r"Did you mean 'db' \(Distracted Boyfriend\)\?"),
+            ("Dogge", r"Did you mean 'doge' \(Doge\) or 'buff-doge' \(Buff Doge vs. Cheems\)\?"),
+            ("my_photo", "Search with"),
+            ("", "Search with"),
+        ],
+    )
+    def test_error_suggests_the_closest(self, registry, wrong, hint):
+        with pytest.raises(TemplateNotFoundError, match=hint):
+            registry.get(wrong)

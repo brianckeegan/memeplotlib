@@ -346,11 +346,11 @@ class TestDroppedLinesWarning:
 class TestPillowFontCaching:
     def test_loaded_fonts_are_reused(self):
         from memeplotlib._fonts import resolve_font
-        from memeplotlib._pillow import _load_font
+        from memeplotlib._pillow import load_font
 
         _, path = resolve_font("anton")
-        assert _load_font(path, 40) is _load_font(path, 40)
-        assert _load_font(path, 40) is not _load_font(path, 41)
+        assert load_font(path, 40) is load_font(path, 40)
+        assert load_font(path, 40) is not load_font(path, 41)
 
 
 class TestPillowOutlineScaling:

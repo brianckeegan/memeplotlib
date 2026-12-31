@@ -116,10 +116,10 @@ def test_none_is_an_empty_caption(sample_image_file):
     assert [text.get_text() for text in ax.texts] == ["BELOW"]
 
 
-def test_memify_given_axes_says_so():
-    _, ax = plt.subplots()
-    with pytest.raises(TypeError, match="Pass fig, not ax"):
-        memify(ax, "hello")
+@pytest.mark.parametrize("value", [{"layout": "bottom"}, {"layout": "top", "position": "top"}])
+def test_memify_rejects_unusable_layouts(value):
+    with pytest.raises(ValueError, match="layout"):
+        memify(plt.figure(), "hello", **value)
 
 
 def test_none_means_the_default(buzz, used_backend):

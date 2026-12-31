@@ -84,7 +84,9 @@ def _workspace(tmp_path, monkeypatch):
 def memegen():
     """A stand-in for the memegen service that knows only the buzz template."""
     with responses.RequestsMock(assert_all_requests_are_fired=False) as mock:
-        mock.get(f"{API_BASE}/templates/", json=[BUZZ])
+        mock.get(
+            f"{API_BASE}/templates/", json=[BUZZ, {"id": "db", "name": "Distracted Boyfriend"}]
+        )
         mock.get(re.compile(rf"{API_BASE}/templates/.+"), status=404)
         mock.get(BUZZ["blank"], body=_png())
         mock.get(re.compile(r".*\?color=yelow$"), status=422, body=_png())
@@ -98,9 +100,9 @@ def _heic_photo(name: str) -> None:
     memes.meme(name, "hello")
 
 
-def _memify(pass_axes: bool = False, **kwargs) -> None:
-    fig, ax = plt.subplots()
-    memes.memify(ax if pass_axes else fig, "hello", **kwargs)
+def _memify(**kwargs) -> None:
+    fig, _ = plt.subplots()
+    memes.memify(fig, "hello", **kwargs)
 
 
 CASES = [
@@ -122,7 +124,6 @@ CASES = [
     ("err-font-not-found", lambda: memes.meme("buzz", "hello", font="Papyrus")),
     ("err-save-folder", lambda: memes.meme("buzz", "hello", savefig="memes/my_meme.png")),
     ("err-save-format", lambda: memes.meme("buzz", "hello", savefig="my_meme.docx")),
-    ("err-memify-axes", lambda: _memify(pass_axes=True)),
 ]
 
 

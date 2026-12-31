@@ -44,9 +44,14 @@ _FIT_SHRINK_FACTOR = 0.92
 _OUTLINE_FONTSIZE_DIVISOR = 24.0
 _WRAP_BASE_CHARS = 28
 
+# The white bar of layout="top": its width in letters of the default size, and
+# the margin around the text as a share of the font size.
+BAR_WIDTH_PER_FONTSIZE = 14.0
+BAR_PADDING = 0.5
+
 
 @functools.lru_cache(maxsize=256)
-def _load_font(font_path: Path, size: int) -> ImageFont.FreeTypeFont:
+def load_font(font_path: Path, size: int) -> ImageFont.FreeTypeFont:
     """Load *font_path* at *size*, cached so fit loops don't re-parse the TTF."""
     return ImageFont.truetype(str(font_path), size=size)
 
@@ -108,6 +113,34 @@ def _wrap_for_box(
     return wrapped
 
 
+def wrap_paragraph(text: str, font: ImageFont.FreeTypeFont, width: int) -> str:
+    """Fill lines with as many words as fit in *width*, keeping line breaks.
+
+    Only words that are wider than a whole line are split.
+    """
+    lines = []
+    for paragraph in text.split("\n"):
+        line = ""
+        for word in paragraph.split():
+            longer = f"{line} {word}" if line else word
+            if font.getlength(longer) <= width:
+                line = longer
+                continue
+            if line:
+                lines.append(line)
+            while font.getlength(word) > width and len(word) > 1:
+                end = next(
+                    n
+                    for n in range(len(word) - 1, 0, -1)
+                    if n == 1 or font.getlength(word[:n]) <= width
+                )
+                lines.append(word[:end])
+                word = word[end:]
+            line = word
+        lines.append(line)
+    return "\n".join(lines)
+
+
 def _fit_font_to_box(
     text: str,
     font_path: Path,
@@ -139,7 +172,7 @@ def _fit_font_to_box(
     box_w, box_h = box
     size = max(_FIT_MIN_FONTSIZE, int(initial))
     while True:
-        font = _load_font(font_path, size)
+        font = load_font(font_path, size)
         stroke = _stroke_width(size, outline_width)
         # Shrink rather than split a long word, until shrinking runs out.
         at_minimum = size <= _FIT_MIN_FONTSIZE
@@ -322,3 +355,79 @@ def render_pillow(
         )
 
     return np.array(img)
+
+
+def render_caption_bar(
+    image: np.ndarray,
+    lines: list[str],
+    *,
+    font: str,
+    color: str,
+    outline_color: str,
+    outline_width: float,
+    fontsize: float | None,
+    style: str,
+    per_line_overrides: dict[int, dict[str, object]] | None = None,
+) -> np.ndarray:
+    """Put *lines* in a white bar on top of *image*, as tall as they need.
+
+    Parameters
+    ----------
+    image : numpy.ndarray
+        Background image as an RGBA array of shape ``(H, W, 4)``.
+    lines : list of str
+        Captions, written one below the other.
+    font, color, outline_color, outline_width, fontsize, style :
+        Default styling used for every caption unless overridden.
+    per_line_overrides : dict, optional
+        As for :func:`render_pillow`; ``position`` has no effect.
+
+    Returns
+    -------
+    numpy.ndarray
+        New, taller RGBA image.
+    """
+    width = image.shape[1]
+    base_size = fontsize if fontsize is not None else width / BAR_WIDTH_PER_FONTSIZE
+    margin = max(1, round(base_size * BAR_PADDING))
+
+    paragraphs = []
+    y = margin
+    for i, line in enumerate(lines):
+        if not line:
+            continue
+        options: dict[str, Any] = {
+            "font": font,
+            "color": color,
+            "outline_color": outline_color,
+            "outline_width": outline_width,
+            "fontsize": base_size,
+            "style": style,
+            **(per_line_overrides or {}).get(i, {}),
+        }
+        _, font_path = resolve_font(options["font"])
+        text = apply_style(line, options["style"])
+        _warn_missing_characters(text, font_path)
+        pil_font = load_font(font_path, max(1, round(options["fontsize"])))
+        stroke = _stroke_width(pil_font.size, options["outline_width"])
+        text = wrap_paragraph(text, pil_font, width - 2 * margin - 2 * stroke)
+        left, top, _, bottom = _text_bbox(pil_font, text, stroke=stroke, align="left")
+        paragraphs.append(((margin - left, y - top), text, pil_font, stroke, options))
+        y += bottom - top + margin
+
+    if not paragraphs:
+        return image
+    result = Image.new("RGBA", (width, y + image.shape[0]), "white")
+    result.paste(Image.fromarray(image), (0, y))
+    draw = ImageDraw.Draw(result)
+    for origin, text, pil_font, stroke, options in paragraphs:
+        draw.multiline_text(
+            origin,
+            text,
+            font=pil_font,
+            fill=_to_rgba(options["color"]),
+            stroke_width=stroke,
+            stroke_fill=_to_rgba(options["outline_color"]),
+            align="left",
+        )
+    return np.array(result)
