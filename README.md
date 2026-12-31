@@ -9,9 +9,10 @@
 
 <img width="500" alt="memeplotlib logo" src="https://raw.githubusercontent.com/brianckeegan/memeplotlib/main/docs/_static/logo.png">
 
-memeplotlib puts your words on a picture to make a meme, with a few lines of
-Python. The picture can be a well-known template, your own photo, or a chart
-you made with [matplotlib](https://matplotlib.org/).
+One does not simply make memes in Python. Now one does: memeplotlib slaps big white
+captions on the classics, on your cat, and on any
+[matplotlib](https://matplotlib.org/) chart that was asking for it. Such plot. Very
+caption. Wow.
 
 ## Install
 
