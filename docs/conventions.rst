@@ -246,6 +246,11 @@ Test conventions
   fixture in ``tests/conftest.py`` disables real TCP sockets. Tests
   using :mod:`pytest_httpserver` opt out via
   ``@pytest.mark.allow_network``.
+* Tests draw with the default backend. Use the ``matplotlib_backend`` fixture to
+  look at the text objects of a figure, and the ``memegen`` fixture for a stand-in
+  service that knows the ``buzz`` template.
+* A warning that a test doesn't expect is an error.
+* ``tests/test_docstrings.py`` runs the examples in the docstrings.
 * Image-comparison tests use :mod:`pytest_mpl`. Baselines live in
   ``tests/baseline/``. Regenerate with
   ``pytest --mpl-generate-path=tests/baseline``. Tests of Pillow captions use the

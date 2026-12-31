@@ -2,62 +2,23 @@
 
 from __future__ import annotations
 
-import io
-
-import numpy as np
+import matplotlib.pyplot as plt
 import pytest
+import requests
 import responses
 from PIL import Image
 
-from memeplotlib.__main__ import main
-
-API_BASE = "https://api.memegen.link"
+from memeplotlib import _api
+from memeplotlib.__main__ import _build_parser, main
+from tests.conftest import API_BASE, template_json
 
 
 @pytest.fixture
 def fake_catalog():
     return [
-        {
-            "id": "buzz",
-            "name": "Buzz Lightyear",
-            "lines": 2,
-            "blank": f"{API_BASE}/images/buzz.png",
-            "keywords": ["buzz", "memes"],
-            "example": {"text": ["x", "x everywhere"]},
-        },
-        {
-            "id": "drake",
-            "name": "Drake Hotline Bling",
-            "lines": 2,
-            "blank": f"{API_BASE}/images/drake.png",
-            "keywords": ["drake"],
-            "example": {"text": ["thing 1", "thing 2"]},
-        },
+        template_json("buzz", keywords=["buzz", "memes"]),
+        template_json("drake", name="Drake Hotline Bling", keywords=["drake"]),
     ]
-
-
-@pytest.fixture
-def fake_image_bytes():
-    """A small PNG image as bytes."""
-    rng = np.random.default_rng(seed=42)
-    img = Image.fromarray(rng.integers(0, 255, (100, 200, 3), dtype=np.uint8))
-    buf = io.BytesIO()
-    img.save(buf, format="PNG")
-    return buf.getvalue()
-
-
-@pytest.fixture(autouse=True)
-def _isolate_registry_and_cache(tmp_path, monkeypatch):
-    """Reset the module-level registry singleton and force cache to tmp."""
-    import memeplotlib._template as t
-    from memeplotlib import config
-
-    monkeypatch.setitem(config, "cache_dir", str(tmp_path / "cache"))
-    monkeypatch.setitem(config, "cache_enabled", False)
-    original = t._registry
-    t._registry = None
-    yield
-    t._registry = original
 
 
 class TestNoCommand:
@@ -106,14 +67,7 @@ class TestInfo:
         responses.add(
             responses.GET,
             f"{API_BASE}/templates/buzz",
-            json={
-                "id": "buzz",
-                "name": "Buzz Lightyear",
-                "lines": 2,
-                "blank": f"{API_BASE}/images/buzz.png",
-                "keywords": ["buzz", "memes"],
-                "example": {"text": ["foo", "bar"]},
-            },
+            json=template_json(keywords=["buzz", "memes"]),
         )
         rc = main(["info", "buzz"])
         assert rc == 0
@@ -141,82 +95,50 @@ class TestInfo:
 
 
 class TestMemeRender:
-    @staticmethod
-    def _mock_buzz(fake_image_bytes):
-        # The CLI calls meme() → _resolve_template() → registry.get().
-        # When cache is disabled the registry first fetches the full catalog.
-        responses.add(responses.GET, f"{API_BASE}/templates/", json=[])
-        responses.add(
-            responses.GET,
-            f"{API_BASE}/templates/buzz",
-            json={
-                "id": "buzz",
-                "name": "Buzz",
-                "lines": 2,
-                "blank": f"{API_BASE}/images/buzz.png",
-                "keywords": [],
-                "example": {"text": []},
-            },
-        )
-        responses.add(
-            responses.GET,
-            f"{API_BASE}/images/buzz.png",
-            body=fake_image_bytes,
-            content_type="image/png",
-        )
-
-    @responses.activate
-    def test_meme_subcommand_saves_png(self, fake_image_bytes, tmp_path, capsys):
-        self._mock_buzz(fake_image_bytes)
+    @pytest.mark.parametrize("command", ["meme", "create"])  # "create" is the old name
+    def test_saves_png(self, memegen, tmp_path, capsys, command):
         out_path = tmp_path / "out.png"
-        rc = main(["meme", "buzz", "hello", "world", "--out", str(out_path)])
-        assert rc == 0
+        assert main([command, "buzz", "hello", "world", "--out", str(out_path)]) == 0
         assert out_path.exists()
-        captured = capsys.readouterr().out
-        assert f"Saved to {out_path}" in captured
-        assert 'Alt text: Meme using the "Buzz" template. Top text: "hello".' in captured
+        out = capsys.readouterr().out
+        assert f"Saved to {out_path}" in out
+        assert 'Alt text: Meme using the "Buzz Lightyear" template. Top text: "hello".' in out
 
-    @responses.activate
-    def test_meme_alt_text_flag(self, fake_image_bytes, tmp_path, capsys):
-        from PIL import Image
-
-        self._mock_buzz(fake_image_bytes)
+    def test_alt_text_flag(self, memegen, tmp_path, capsys):
         out_path = tmp_path / "out.png"
-        rc = main(["meme", "buzz", "hi", "--alt-text", "Custom words", "--out", str(out_path)])
-        assert rc == 0
-        assert "Alt text: Custom words" in capsys.readouterr().out
-        assert Image.open(out_path).info["Description"] == "Custom words"
+        assert main(["meme", "buzz", "hi", "--alt-text", "My words", "-o", str(out_path)]) == 0
+        assert "Alt text: My words" in capsys.readouterr().out
+        with Image.open(out_path) as img:
+            assert img.info["Description"] == "My words"
 
-    @responses.activate
-    def test_create_alias_still_works(self, fake_image_bytes, tmp_path):
-        """Backward-compat: 'create' is an alias for 'meme'."""
-        self._mock_buzz(fake_image_bytes)
-        out_path = tmp_path / "alias.png"
-        rc = main(["create", "buzz", "hello", "world", "-o", str(out_path)])
-        assert rc == 0
-        assert out_path.exists()
+    def test_every_option_reaches_meme(self, monkeypatch, tmp_path):
+        """No option may get lost on the way: the parser defines them, meme() gets them."""
+        received = {}
 
-    @responses.activate
-    def test_meme_with_font_and_style(self, fake_image_bytes, tmp_path):
-        self._mock_buzz(fake_image_bytes)
-        out_path = tmp_path / "styled.png"
-        rc = main(
-            [
-                "meme",
-                "buzz",
-                "hello",
-                "--font",
-                "impact",
-                "--style",
-                "none",
-                "--fontsize",
-                "60",
-                "-o",
-                str(out_path),
-            ]
-        )
-        assert rc == 0
-        assert out_path.exists()
+        def fake_meme(template, *lines, **kwargs):
+            received.update(kwargs, template=template, lines=lines)
+            return plt.subplots()
+
+        monkeypatch.setattr(_api, "meme", fake_meme)
+        commands = _build_parser()._subparsers._group_actions[0].choices
+        flags, expected = [], {}
+        for action in commands["meme"]._actions:
+            if not action.option_strings or action.dest in ("help", "out"):
+                continue
+            value = action.choices[-1] if action.choices else "7"
+            flags += [action.option_strings[-1], value]
+            expected[action.dest] = (action.type or str)(value)
+        assert {"font", "style", "fontsize"} <= set(expected)
+
+        out = tmp_path / "x.png"
+        assert main(["meme", "buzz", "a", "b", "-o", str(out), *flags]) == 0
+        assert received == {
+            "template": "buzz",
+            "lines": ("a", "b"),
+            "show": False,
+            "savefig": out,
+            **expected,
+        }
 
 
 class TestVersionFlag:
@@ -251,45 +173,12 @@ class TestErrors:
 
     @responses.activate
     def test_network_error_on_list(self, capsys):
-        import requests
-
         responses.add(
             responses.GET, f"{API_BASE}/templates/", body=requests.ConnectionError("offline")
         )
         rc = main(["list"])
         assert rc == 1
         assert "offline" in capsys.readouterr().err
-
-
-class TestOutlineFlags:
-    def test_outline_flags_are_forwarded(self, monkeypatch, tmp_path):
-        import memeplotlib._api as api
-
-        captured: dict = {}
-
-        def fake_meme(template, *lines, **kwargs):
-            import matplotlib.pyplot as plt
-
-            captured.update(kwargs)
-            return plt.subplots()
-
-        monkeypatch.setattr(api, "meme", fake_meme)
-        rc = main(
-            [
-                "meme",
-                "buzz",
-                "a",
-                "--outline-color",
-                "white",
-                "--outline-width",
-                "3",
-                "-o",
-                str(tmp_path / "x.png"),
-            ]
-        )
-        assert rc == 0
-        assert captured["outline_color"] == "white"
-        assert captured["outline_width"] == 3.0
 
 
 class TestOutputAndErrors:

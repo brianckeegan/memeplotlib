@@ -84,16 +84,14 @@ class Meme:
     Examples
     --------
     >>> from memeplotlib import Meme
-    >>> Meme("buzz").top("memes").bottom("memes everywhere").show()  # doctest: +SKIP
+    >>> Meme("buzz").top("memes").bottom("memes everywhere").show()
 
-    >>> m = Meme("drake")  # doctest: +SKIP
-    >>> m.top("writing tests")  # doctest: +SKIP
-    >>> m.bottom("shipping to prod")  # doctest: +SKIP
-    >>> fig, ax = m.render()  # doctest: +SKIP
-    >>> m.save("output.png")  # doctest: +SKIP
+    >>> m = Meme("drake").top("writing tests").bottom("shipping to prod")
+    >>> fig, ax = m.render()
+    >>> m.save("output.png")
 
     >>> # Per-line override forces the Pillow backend.
-    >>> Meme("buzz").top("hi").line(1, "world", fontsize=48).save("out.png")  # doctest: +SKIP
+    >>> Meme("buzz").top("hi").line(1, "world", fontsize=48).save("out.png")
     """
 
     def __init__(

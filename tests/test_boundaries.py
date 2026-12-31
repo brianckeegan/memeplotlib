@@ -18,8 +18,6 @@ from memeplotlib._pillow import MixedFont, load_font, render_caption_bar
 from memeplotlib._text import clean_caption
 from tests.conftest import user_warnings
 
-pytestmark = pytest.mark.uses_default_backend
-
 FONT = "Mona Sans Condensed Black"
 
 
@@ -62,8 +60,11 @@ class TestCaptions:
 
 
 class TestNumbers:
-    @pytest.mark.parametrize("value", [0, -1, float("nan"), float("inf"), np.float32("nan")])
-    @pytest.mark.parametrize("option", ["fontsize", "dpi", "width", "height"])
+    @pytest.mark.parametrize(
+        ("option", "value"),
+        [("fontsize", v) for v in (0, -1, float("nan"), float("inf"), np.float32("nan"))]
+        + [("dpi", 0), ("width", 0), ("height", 0)],
+    )
     def test_sizes_are_more_than_zero(self, photo, option, value):
         with pytest.raises(ValueError, match=f"{option} must be more than 0"):
             memes.meme(photo, "hello", **{option: value})

@@ -9,8 +9,6 @@ from memeplotlib import Meme, Template, _fallback, meme, memify, rc_context
 from memeplotlib import _rendering as rendering
 from tests.conftest import user_warnings
 
-pytestmark = pytest.mark.uses_default_backend
-
 
 @pytest.fixture
 def buzz(sample_image):
@@ -94,7 +92,21 @@ class TestExistingAxes:
         assert (tmp_path / "out.png").exists()
 
 
-class TestTextKwargAliases:
+class TestTextOptions:
+    """Extra options go to matplotlib's ``Axes.text``."""
+
+    def test_every_caption_gets_them(self, sample_image_file):
+        # Asking for these chooses the matplotlib backend; Pillow can't rotate text.
+        _, ax = meme(sample_image_file, "hello", "world", alpha=0.5, rotation=15, zorder=99)
+        assert len(ax.texts) == 2
+        for text in ax.texts:
+            assert (text.get_alpha(), text.get_rotation(), text.get_zorder()) == (0.5, 15, 99)
+
+    def test_memify(self):
+        fig = memify(plt.figure(), "caption", alpha=0.7, rotation=45)
+        (text,) = fig.axes[-1].texts
+        assert (text.get_alpha(), text.get_rotation()) == (0.7, 45)
+
     def test_alias_overrides_the_default(self, sample_image_file):
         _, ax = meme(sample_image_file, "hi", weight="normal", ha="left")
         (text,) = ax.texts

@@ -262,7 +262,7 @@ def build_memegen_url(
     ...     font="comic",
     ...     color="white,black",
     ...     width=600,
-    ... )  # doctest: +ELLIPSIS
+    ... )
     'https://api.memegen.link/images/ds/a/b.png?style=maga&font=comic&...'
     """
     ext = extension.lower().lstrip(".")

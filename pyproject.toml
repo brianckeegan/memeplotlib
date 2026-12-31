@@ -111,12 +111,20 @@ testpaths = ["tests"]
 # Skip integration / slow tests by default — they hit the live memegen API.
 # Run them explicitly with: `pytest -m 'integration or slow'`.
 addopts = "--strict-markers -m 'not integration and not slow'"
+# A warning that no test expects is an error. Deprecations count only where
+# memeplotlib causes them, so that a new release of another library doesn't stop ours.
+filterwarnings = [
+    "error",
+    "ignore::DeprecationWarning",
+    "ignore::PendingDeprecationWarning",
+    "error::DeprecationWarning:memeplotlib",
+    "error::PendingDeprecationWarning:memeplotlib",
+]
 markers = [
     "slow: marks tests as slow (require network)",
     "integration: marks integration tests (require network)",
     "mpl_image_compare: pytest-mpl image comparison test",
     "allow_network: opt out of the offline-only autouse fixture",
-    "uses_default_backend: opt out of the legacy matplotlib-backend fixture",
 ]
 
 [tool.coverage.run]

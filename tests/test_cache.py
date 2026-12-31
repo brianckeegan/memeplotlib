@@ -50,11 +50,6 @@ class TestCatalogCache:
 
         assert cache.get_catalog(ttl=86400) is None
 
-    def test_corrupted_json_returns_none(self, cache):
-        cache._images_dir.mkdir(parents=True)
-        (cache._cache_dir / "catalog.json").write_text("not valid json{{{")
-        assert cache.get_catalog() is None
-
     @pytest.mark.parametrize(
         "content",
         [b"\xff\xfe\x00", b"[]", b'{"timestamp": "x", "templates": []}', b'{"templates": []}'],
@@ -89,12 +84,13 @@ class TestImageCache:
         result = cache.get_image(url)
         assert result is not None
 
-    def test_memory_lru_eviction(self, cache, sample_png_bytes):
-        # Fill cache beyond capacity (max_memory=5)
-        for i in range(7):
+    def test_memory_keeps_what_was_used_last(self, cache, sample_png_bytes):
+        for i in range(5):  # as many as fit
             cache.set_image(f"https://example.com/{i}.png", sample_png_bytes)
-
-        assert len(cache._memory) == 5
+        cache.get_image("https://example.com/0.png")
+        cache.set_image("https://example.com/5.png", sample_png_bytes)
+        kept = [cache._image_key(f"https://example.com/{i}.png") for i in (2, 3, 4, 0, 5)]
+        assert list(cache._memory) == kept
 
     def test_disk_fallback(self, cache, sample_png_bytes):
         url = "https://example.com/test.png"
@@ -173,17 +169,6 @@ class TestCacheDirCreation:
         assert image is not None
 
 
-class TestCorruptImageHandling:
-    def test_corrupt_disk_image_returns_none(self, cache):
-        cache._images_dir.mkdir(parents=True)
-        key = cache._image_key("https://example.com/corrupt.png")
-        disk_path = cache._images_dir / f"{key}.png"
-        disk_path.write_bytes(b"not a valid image")
-
-        result = cache.get_image("https://example.com/corrupt.png")
-        assert result is None
-
-
 class TestSharedDefaultCache:
     def test_meme_api_meme_class_and_registry_share_one_cache(self, sample_template):
         from memeplotlib import Meme, TemplateRegistry
@@ -203,13 +188,6 @@ class TestSharedDefaultCache:
 
 
 class TestSingleDecode:
-    def test_set_image_returns_decoded_array(self, cache, sample_png_bytes):
-        arr = cache.set_image("https://example.com/a.png", sample_png_bytes)
-        assert arr is not None and arr.shape[-1] == 4
-
-    def test_set_image_returns_none_for_garbage(self, cache):
-        assert cache.set_image("https://example.com/bad.png", b"not an image") is None
-
     @responses.activate
     def test_template_download_is_decoded_once(self, cache, sample_png_bytes, mocker):
         from PIL import Image

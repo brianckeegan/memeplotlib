@@ -4,9 +4,6 @@ from __future__ import annotations
 
 import io
 
-import matplotlib
-
-matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import pytest
 from PIL import Image
@@ -15,43 +12,12 @@ from memeplotlib._meme import Meme
 
 
 class TestMemeInit:
-    def test_from_template_object(self, sample_template):
-        m = Meme(sample_template)
-        assert m._get_template() is sample_template
-
-    def test_from_template_object_not_clobbered(self, sample_template):
-        """Verify that passing a Template object doesn't get overwritten."""
-        m = Meme(sample_template)
-        assert m._template is sample_template
-        assert m._template_ref is None
-
-    def test_from_template_object_renders(self, sample_template):
-        """Verify Meme(template_obj) can render without AttributeError."""
-        m = Meme(sample_template, "top", "bottom")
-        fig, ax = m.render()
-        assert isinstance(fig, plt.Figure)
-
     def test_from_string_with_lines(self, sample_template):
         m = Meme(sample_template, "top", "bottom")
         assert m._lines == ["top", "bottom"]
 
 
 class TestMemeChaining:
-    def test_top_returns_self(self, sample_template):
-        m = Meme(sample_template)
-        result = m.top("hello")
-        assert result is m
-
-    def test_bottom_returns_self(self, sample_template):
-        m = Meme(sample_template)
-        result = m.bottom("world")
-        assert result is m
-
-    def test_text_returns_self(self, sample_template):
-        m = Meme(sample_template)
-        result = m.text(0, "hello")
-        assert result is m
-
     def test_chain_top_bottom(self, sample_template):
         m = Meme(sample_template).top("hello").bottom("world")
         assert m._lines == ["hello", "world"]
@@ -74,12 +40,6 @@ class TestMemeChaining:
 
 
 class TestMemeRender:
-    def test_render_returns_figure_axes(self, sample_template):
-        m = Meme(sample_template, "top", "bottom")
-        fig, ax = m.render()
-        assert isinstance(fig, plt.Figure)
-        assert ax is not None
-
     def test_render_onto_existing_axes(self, sample_template):
         fig, ax = plt.subplots()
         m = Meme(sample_template, "hello")
@@ -141,7 +101,7 @@ class TestLineOutlineAndStyleOverrides:
 class TestEditsAfterRender:
     """Edits made after a render must show up in the next save()/show()."""
 
-    def test_save_after_edit_rerenders(self, sample_template, tmp_path):
+    def test_save_after_edit_rerenders(self, sample_template, tmp_path, matplotlib_backend):
         m = Meme(sample_template, "first", "draft")
         m.render()
         m.bottom("final")

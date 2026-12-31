@@ -5,12 +5,9 @@ Run with: pytest tests/test_integration.py -v -m integration
 
 from __future__ import annotations
 
-import matplotlib
-
-matplotlib.use("Agg")
 import pytest
 
-pytestmark = [pytest.mark.slow, pytest.mark.integration]
+pytestmark = [pytest.mark.slow, pytest.mark.integration, pytest.mark.allow_network]
 
 
 class TestEndToEnd:

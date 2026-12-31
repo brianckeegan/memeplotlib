@@ -40,17 +40,20 @@ class TestMemeSave:
 
     def test_metadata_none_keeps_the_alt_text(self, sample_image_file, tmp_path):
         Meme(sample_image_file, "hi", alt_text="A cat").save(tmp_path / "a.png", metadata=None)
-        assert Image.open(tmp_path / "a.png").info["Description"] == "A cat"
+        with Image.open(tmp_path / "a.png") as img:
+            assert img.info["Description"] == "A cat"
 
     def test_explicit_format_decides_the_metadata(self, sample_image_file, tmp_path):
         m = Meme(sample_image_file, "hi", alt_text="A cat")
         m.save(tmp_path / "raw", format="png")
-        assert Image.open(tmp_path / "raw").info["Description"] == "A cat"
+        with Image.open(tmp_path / "raw") as img:
+            assert img.info["Description"] == "A cat"
 
 
 def test_alt_text_is_embedded_without_a_suffix(sample_image_file, tmp_path):
     meme(sample_image_file, "hi", alt_text="A cat", savefig=tmp_path / "out")
-    assert Image.open(tmp_path / "out.png").info["Description"] == "A cat"
+    with Image.open(tmp_path / "out.png") as img:
+        assert img.info["Description"] == "A cat"
 
 
 def test_empty_alt_text_means_decorative_everywhere(sample_image_file):

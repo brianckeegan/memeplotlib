@@ -32,11 +32,6 @@ def _entry(template_id, base):
     }
 
 
-@pytest.fixture(autouse=True)
-def _fresh_default_registry(monkeypatch):
-    monkeypatch.setattr(template_module, "_registry", None)
-
-
 class TestApiKeyOnRedirect:
     @pytest.mark.parametrize(
         ("target", "forwarded"),

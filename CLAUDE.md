@@ -85,9 +85,7 @@ re-exported from `memeplotlib/__init__.py`. The source lives under
   `~,/:` safe.
 - **Backend selection respects `config["backend"]`**: `render_meme` first
   collapses `backend="auto"` to `config["backend"]`, then runs the
-  heuristic in `_select_backend`. Tests can pin behavior by setting
-  `config["backend"] = "matplotlib"` (the legacy autouse fixture in
-  `tests/conftest.py` does exactly this).
+  heuristic in `_select_backend`.
 
 ## Test conventions
 
@@ -96,6 +94,10 @@ re-exported from `memeplotlib/__init__.py`. The source lives under
   `tests/conftest.py` disables real TCP socket creation. Tests that
   legitimately need a TCP listener (pytest-httpserver) opt out via
   `@pytest.mark.allow_network`.
+- Use the `memegen` fixture for a stand-in service, `requested(memegen)` for the
+  addresses that were asked for, and `template_json()` for a template's data.
+- Unexpected warnings fail the test (`filterwarnings` in `pyproject.toml`).
+- `tests/test_docstrings.py` runs the docstring examples, so don't mark them `+SKIP`.
 - HTTP responses are mocked with `responses`. For retry / timeout
   behavior `responses` cannot model, use `pytest-httpserver`.
 - `tests/test_docs_templates.py` checks the template IDs in the README, docs,
@@ -110,7 +112,7 @@ re-exported from `memeplotlib/__init__.py`. The source lives under
 - `tests/test_boundaries.py` (unusual input) and `tests/test_random_captions.py`
   (Hypothesis, same captions every run). Render-time text goes through
   `_text.clean_caption` first; sizes through `_text.check_sizes`.
-- Coverage gate: `fail_under = 85` (currently ~94%).
+- Coverage gate: `fail_under = 85` (currently 98%).
 
 ## Definitions of done
 
@@ -221,13 +223,10 @@ memeplotlib-mcp   # reads JSON-RPC on stdin
   `config["cache_enabled"]` so disabling at the config level is
   sufficient — you do not also need to construct a fresh `TemplateCache`.
 - **memegen rendered URLs are dynamic** — the path embeds caption text,
-  so test fixtures should mock with regex (use the
-  `memegen_rendered_pattern("buzz")` helper from
-  `tests/conftest.py`) rather than hard-coding the full URL.
-- **The legacy matplotlib-backend autouse fixture** in
-  `tests/conftest.py` pins `config["backend"] = "matplotlib"` for every
-  test. New tests that need to exercise the memegen / pillow paths
-  must opt in with `@pytest.mark.uses_default_backend`.
+  so mock them with a regex (`memegen_rendered_pattern` in `tests/conftest.py`)
+  rather than hard-coding the full URL.
+- **Tests get the default backend**, like users. A test that looks at `ax.texts` needs
+  the `matplotlib_backend` fixture; the other backends draw a picture.
 
 ## Branching / PRs
 

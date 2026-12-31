@@ -40,6 +40,7 @@ experience with matplotlib (#131).
   to a file with that ending. Before, only one frame was saved.
 - `meme`, `Meme` and `Template.from_image` accept `pathlib.Path` objects, and
   `meme` accepts a `Template`.
+- Type checkers such as mypy and Pyright see memeplotlib's type hints.
 
 ### Changed
 

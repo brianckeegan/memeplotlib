@@ -2,9 +2,6 @@
 
 from __future__ import annotations
 
-import matplotlib
-
-matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import pytest  # noqa: E402
 from PIL import Image  # noqa: E402
@@ -72,7 +69,7 @@ class TestSavefigMetadata:
 
 
 class TestMeme:
-    def test_alt_uses_captions_as_typed(self, sample_image_file):
+    def test_alt_uses_captions_as_typed(self, sample_image_file, matplotlib_backend):
         fig, ax = meme(sample_image_file, "Hello there", "General Kenobi")
         alt = get_alt_text(fig)
         assert 'Top text: "Hello there".' in alt
@@ -87,7 +84,8 @@ class TestMeme:
     def test_png_embeds_description(self, sample_image_file, tmp_path):
         out = tmp_path / "m.png"
         fig, _ = meme(sample_image_file, "a", "b", savefig=out)
-        assert Image.open(out).info["Description"] == get_alt_text(fig)
+        with Image.open(out) as img:
+            assert img.info["Description"] == get_alt_text(fig)
 
     def test_jpg_saves_without_metadata(self, sample_image_file, tmp_path):
         out = tmp_path / "m.jpg"
@@ -113,7 +111,8 @@ class TestMemify:
         out = tmp_path / "m.png"
         memify(fig, "stonks", savefig=out)
         assert get_alt_text(fig) == 'Figure with a meme caption. Top text: "stonks".'
-        assert Image.open(out).info["Description"] == get_alt_text(fig)
+        with Image.open(out) as img:
+            assert img.info["Description"] == get_alt_text(fig)
 
     def test_appends_to_existing_alt(self, sample_image_file):
         fig, _ = meme(sample_image_file, "base")
@@ -140,7 +139,8 @@ class TestMemeClass:
         fig, _ = m.render()
         assert get_alt_text(fig) == "described"
         m.save(tmp_path / "m.png")
-        assert Image.open(tmp_path / "m.png").info["Description"] == "described"
+        with Image.open(tmp_path / "m.png") as img:
+            assert img.info["Description"] == "described"
 
     def test_with_alt_text_after_render_updates_figure(self, sample_template):
         m = Meme(sample_template, "a")
@@ -151,9 +151,9 @@ class TestMemeClass:
     def test_user_metadata_takes_precedence(self, sample_template, tmp_path):
         m = Meme(sample_template, "a", alt_text="auto")
         m.save(tmp_path / "m.png", metadata={"Description": "mine", "Author": "me"})
-        info = Image.open(tmp_path / "m.png").info
-        assert info["Description"] == "mine"
-        assert info["Author"] == "me"
+        with Image.open(tmp_path / "m.png") as img:
+            assert img.info["Description"] == "mine"
+            assert img.info["Author"] == "me"
 
 
 def test_saved_alt_text_covers_every_meme_in_the_figure(

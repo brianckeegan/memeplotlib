@@ -6,7 +6,6 @@ compares every resulting warning and error with the messages printed there.
 
 from __future__ import annotations
 
-import io
 import re
 import socket
 import warnings
@@ -18,23 +17,11 @@ import responses
 from PIL import Image
 
 import memeplotlib as memes
-from memeplotlib import _fallback, _fonts, _pillow, _template, config
-from tests.conftest import memegen_rendered_pattern, user_warnings
-
-pytestmark = pytest.mark.uses_default_backend
+from memeplotlib import _fallback, _fonts, _pillow, config
+from tests.conftest import API_BASE, RENDERED_BUZZ, template_json, user_warnings
 
 PAGE = Path(__file__).parents[1] / "docs" / "common_errors.rst"
-API_BASE = "https://api.memegen.link"
-BUZZ = {
-    "id": "buzz",
-    "name": "Buzz Lightyear",
-    "lines": 2,
-    "overlays": 0,
-    "styles": [],
-    "blank": f"{API_BASE}/images/buzz.png",
-    "keywords": [],
-    "example": {"text": []},
-}
+BUZZ = template_json()
 
 # Printed by Python, pip or an older memeplotlib, so there is nothing to trigger.
 NOT_TRIGGERED = {
@@ -67,32 +54,25 @@ def _matches(documented: str, actual: str) -> bool:
     return actual == documented
 
 
-def _png() -> bytes:
-    buf = io.BytesIO()
-    Image.new("RGB", (160, 80), "navy").save(buf, format="PNG")
-    return buf.getvalue()
-
-
 @pytest.fixture(autouse=True)
 def _workspace(tmp_path, monkeypatch):
     """An empty working folder, and no template catalog left from other tests."""
     monkeypatch.chdir(tmp_path)
     monkeypatch.setitem(config, "cache_enabled", False)
     monkeypatch.setitem(config, "max_retries", 0)
-    monkeypatch.setattr(_template, "_registry", None)
 
 
 @pytest.fixture
-def memegen():
+def memegen(png_bytes):
     """A stand-in for the memegen service that knows only the buzz template."""
     with responses.RequestsMock(assert_all_requests_are_fired=False) as mock:
         mock.get(
             f"{API_BASE}/templates/", json=[BUZZ, {"id": "db", "name": "Distracted Boyfriend"}]
         )
         mock.get(re.compile(rf"{API_BASE}/templates/.+"), status=404)
-        mock.get(BUZZ["blank"], body=_png())
-        mock.get(re.compile(r".*\?color=yelow$"), status=422, body=_png())
-        mock.get(memegen_rendered_pattern("buzz"), body=_png())
+        mock.get(BUZZ["blank"], body=png_bytes)
+        mock.get(re.compile(r".*\?color=yelow$"), status=422, body=png_bytes)
+        mock.get(RENDERED_BUZZ, body=png_bytes)
         yield mock
 
 
@@ -103,7 +83,7 @@ def _heic_photo(name: str) -> None:
 
 
 def _rare_character() -> None:
-    Path("my_photo.png").write_bytes(_png())
+    Image.new("RGB", (160, 80), "navy").save("my_photo.png")
     memes.meme("my_photo.png", "hello 🥹")
 
 

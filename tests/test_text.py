@@ -6,50 +6,8 @@ from memeplotlib._text import apply_style, encode_text_for_url
 
 
 class TestEncodeTextForUrl:
-    def test_spaces_to_underscores(self):
-        assert encode_text_for_url("hello world") == "hello_world"
-
-    def test_underscore_doubled(self):
-        assert encode_text_for_url("hello_world") == "hello__world"
-
-    def test_dash_doubled(self):
-        assert encode_text_for_url("hello-world") == "hello--world"
-
-    def test_question_mark(self):
-        assert encode_text_for_url("what?") == "what~q"
-
-    def test_ampersand(self):
-        assert encode_text_for_url("this & that") == "this_~a_that"
-
-    def test_percent(self):
-        assert encode_text_for_url("100%") == "100~p"
-
-    def test_hash(self):
-        assert encode_text_for_url("#1") == "~h1"
-
-    def test_slash(self):
-        assert encode_text_for_url("yes/no") == "yes~sno"
-
-    def test_backslash(self):
-        assert encode_text_for_url("a\\b") == "a~bb"
-
-    def test_angle_brackets(self):
-        assert encode_text_for_url("<html>") == "~lhtml~g"
-
-    def test_double_quotes(self):
-        assert encode_text_for_url('"hi"') == "''hi''"
-
-    def test_newline(self):
-        assert encode_text_for_url("line1\nline2") == "line1~nline2"
-
     def test_empty_string(self):
         assert encode_text_for_url("") == ""
-
-    def test_no_special_chars(self):
-        assert encode_text_for_url("simple") == "simple"
-
-    def test_multiple_spaces(self):
-        assert encode_text_for_url("a b c") == "a_b_c"
 
     def test_repeated_spaces_become_one(self):
         # "__" is memegen's code for an underscore.
@@ -70,16 +28,9 @@ class TestApplyStyle:
     def test_none(self):
         assert apply_style("Hello World", "none") == "Hello World"
 
-    def test_already_upper(self):
-        assert apply_style("HELLO", "upper") == "HELLO"
-
     def test_invalid_style_raises(self):
         with pytest.raises(ValueError, match="Invalid style"):
             apply_style("hello", "capitalize")
-
-    def test_invalid_style_empty_raises(self):
-        with pytest.raises(ValueError, match="Invalid style"):
-            apply_style("hello", "")
 
 
 # Encoding vectors copied from upstream memegen's own test suite

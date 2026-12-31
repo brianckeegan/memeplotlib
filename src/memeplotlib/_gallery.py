@@ -111,7 +111,7 @@ def gallery(
     Examples
     --------
     >>> import memeplotlib as memes
-    >>> fig, axes = memes.gallery("dog")  # doctest: +SKIP
+    >>> fig, axes = memes.gallery("dog")
     """
     limit, columns = index(limit), index(columns)  # raises TypeError for 1.5
     if limit < 1 or columns < 1:
@@ -180,7 +180,7 @@ def grid(
     Examples
     --------
     >>> import memeplotlib as memes
-    >>> fig, axes = memes.grid([  # doctest: +SKIP
+    >>> fig, axes = memes.grid([
     ...     ("buzz", "homework", "homework everywhere"),
     ...     memes.Meme("doge", "such study", color="yellow"),
     ... ])
@@ -240,7 +240,7 @@ def preview(
     Examples
     --------
     >>> import memeplotlib as memes
-    >>> fig, axes = memes.preview("db")  # doctest: +SKIP
+    >>> fig, axes = memes.preview("db")
     """
     found = _default_registry().get(template)
     count = found.lines_count

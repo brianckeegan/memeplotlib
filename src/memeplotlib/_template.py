@@ -287,8 +287,8 @@ class Template:
 
         Examples
         --------
-        >>> t = Template.from_memegen("buzz")  # doctest: +SKIP
-        >>> t.name  # doctest: +SKIP
+        >>> t = Template.from_memegen("buzz")
+        >>> t.name
         'X, X Everywhere'
         """
         if not template_id.strip("."):
@@ -389,8 +389,8 @@ class Template:
 
         Examples
         --------
-        >>> t = Template.from_image("photo.jpg")  # doctest: +SKIP
-        >>> t = Template.from_image("https://example.com/img.png", lines=3)  # doctest: +SKIP
+        >>> t = Template.from_image("photo.jpg")
+        >>> t = Template.from_image("https://example.com/img.png", lines=3)
         """
         if lines < 1:
             raise ValueError("lines must be >= 1")
@@ -556,9 +556,9 @@ class TemplateRegistry:
 
     Examples
     --------
-    >>> reg = TemplateRegistry()  # doctest: +SKIP
-    >>> results = reg.search("dog")  # doctest: +SKIP
-    >>> all_templates = reg.list_all()  # doctest: +SKIP
+    >>> reg = TemplateRegistry()
+    >>> results = reg.search("dog")
+    >>> all_templates = reg.list_all()
     """
 
     def __init__(
