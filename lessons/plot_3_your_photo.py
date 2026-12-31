@@ -3,8 +3,8 @@ Caption your own photo
 ======================
 
 In this lesson you will put captions on a photo from your own computer. You will
-also learn how Python finds a file, which is the part that most often goes
-wrong.
+learn how Python finds a file, which is the part that most often goes wrong, and
+see what else you can write on a photo.
 
 .. image:: /lessons/images/thumb/sphx_glr_plot_3_your_photo_thumb.png
    :alt: A tabby cat stares to one side with wide eyes. The captions say 'when the group chat' and 'goes quiet before the deadline'.
@@ -153,6 +153,56 @@ fig, ax = memes.meme(url, "one coffee", "five chapters to read")
 # get an error, save the picture next to your code instead.
 
 # %%
+# Add more captions
+# -----------------
+#
+# A template has a fixed number of captions, but your own photo takes as many as
+# you like. Three or more are spread evenly from top to bottom.
+
+# sphinx_gallery_alt_text = "A tabby cat stares to one side with wide eyes. The captions say 'Monday', 'Tuesday', 'Wednesday' and 'still Wednesday', spread from top to bottom."
+fig, ax = memes.meme("my_photo.jpg", "Monday", "Tuesday", "Wednesday", "still Wednesday")
+
+# %%
+# The captions cover more of the photo now. Long captions also become smaller,
+# because each one has less space.
+
+# %%
+# Add an emoji
+# ------------
+#
+# A caption can hold emoji. Type or paste them inside the quotation marks, like any
+# other letter.
+
+# sphinx_gallery_alt_text = "A tabby cat stares to one side with wide eyes. The captions say 'two days left', with a laughing emoji, and 'zero pages read'."
+fig, ax = memes.meme("my_photo.jpg", "two days left 😂", "zero pages read")
+
+# %%
+# The emoji come from a font on the computer that runs your code, so yours can look
+# different. Without a color emoji font, they have only one color, and a few may be
+# empty boxes.
+#
+# Letters of other alphabets work in the same way, as in ``"привет"`` or
+# ``"こんにちは"``.
+
+# %%
+# Write above the photo
+# ---------------------
+#
+# A whole sentence is hard to read on top of a photo. Add ``layout="top"`` to write
+# it in a white bar above the photo instead. The bar grows to fit your text.
+
+# sphinx_gallery_alt_text = "A tabby cat stares to one side with wide eyes. In a white bar above it, black text says 'When the professor says the exam is easy and everyone else in the room laughs'."
+fig, ax = memes.meme(
+    "my_photo.jpg",
+    "When the professor says the exam is easy and everyone else in the room laughs",
+    layout="top",
+)
+
+# %%
+# Text in the bar is black, and it keeps your own capital letters. It covers no
+# part of the photo.
+
+# %%
 # Before you share
 # ----------------
 #
@@ -197,6 +247,10 @@ fig, ax = memes.meme(
 #   **Template 'my_photo.HEIC' not found** instead.
 # * **SyntaxError: (unicode error)** means that a Windows path is missing the ``r``
 #   in front of it.
+# * **Only two of your captions appear**, or **an emoji is an empty box**: your
+#   memeplotlib may be too old for this lesson. Run
+#   ``pip install --upgrade memeplotlib``. In a notebook, write ``%`` in front of
+#   that line and restart the notebook afterward.
 #
 # The page `Fixing Common Errors <https://brianckeegan.github.io/memeplotlib/common_errors.html>`_
 # explains the first three under "Templates and photos", along with other messages.

@@ -4,7 +4,7 @@ Constructing memegen URLs
 When ``memeplotlib`` renders a memegen-catalog meme it does so by
 asking the upstream API to compose the image — same path-and-query
 grammar documented for ``api.memegen.link``. This page is the
-``memeplotlib``-flavoured version of the unified guide proposed in
+``memeplotlib``-flavored version of the unified guide proposed in
 `jacebrowning/memegen#993 <https://github.com/jacebrowning/memegen/issues/993>`_.
 
 You normally don't need to write a URL by hand — :func:`memeplotlib.meme`
@@ -55,6 +55,11 @@ A URL can't hold two spaces in a row, so memeplotlib sends one.
 Empty caption slots become a single ``_`` rather than the empty string. A
 caption of just ``.`` or ``..`` gets a trailing ``_``, because HTTP clients
 resolve those path segments away.
+
+memegen leaves out characters that its fonts lack, such as Greek letters or ``♥``.
+:func:`~memeplotlib.build_memegen_url` doesn't check for them; see
+:doc:`advanced/backends`.
+
 Emoji and HTML aliases (``:thumbsup:``, ``:fire:``) are passed through
 verbatim — memegen resolves them server-side. It only knows them in small
 letters, and the default style writes ``:FIRE:``, so pass
@@ -179,6 +184,6 @@ Notes for automated clients
   canonical URL it returns; its escape table lives in the upstream README.
   ``memeplotlib`` still builds URLs locally via
   :func:`~memeplotlib.build_memegen_url`.
-- Behaviour when ``lines`` exceeds ``Template.lines_count``: extra path
+- Behavior when ``lines`` exceeds ``Template.lines_count``: extra path
   segments are ignored by memegen. ``memeplotlib`` does not pre-truncate;
   pass exactly the slots you intend.

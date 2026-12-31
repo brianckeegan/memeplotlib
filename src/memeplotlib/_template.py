@@ -2,18 +2,20 @@
 
 from __future__ import annotations
 
+import io
 import os
 import re
 import threading
-from collections.abc import Sequence
-from dataclasses import dataclass, field
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass, field, replace
 from difflib import SequenceMatcher, get_close_matches
 from pathlib import Path, PurePosixPath
-from typing import Any
+from typing import Any, TypeAlias
 from urllib.parse import quote, unquote, urlsplit
 
 import numpy as np
 import requests
+from matplotlib.figure import Figure
 from PIL import Image
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
@@ -103,6 +105,10 @@ class TemplateNotFoundError(LookupError):
     Subclasses :class:`LookupError`, so generic "not found" handling (and
     any existing ``except Exception``) catches it.
     """
+
+
+# What Template.from_image() accepts.
+ImageSource: TypeAlias = "str | Path | Image.Image | np.ndarray | Figure"
 
 
 def _words(text: str) -> list[str]:
@@ -341,21 +347,26 @@ class Template:
     @classmethod
     def from_image(
         cls,
-        path_or_url: str | Path,
+        path_or_url: ImageSource,
         lines: int = 2,
         name: str = "",
     ) -> Template:
-        """Create a template from a local image file or URL.
+        """Create a template from a picture.
 
         Parameters
         ----------
-        path_or_url : str or Path
-            Path to a local image file, or an HTTP(S) URL.
+        path_or_url : str, Path, PIL.Image.Image, numpy.ndarray or Figure
+            Path to a local image file, an HTTP(S) URL, or a picture that is
+            already in Python. An array has the shape ``(height, width)``,
+            ``(height, width, 3)`` or ``(height, width, 4)``, with whole numbers
+            from 0 to 255 or fractions from 0 to 1; a small one is enlarged.
+            Changing the picture later doesn't change the template.
         lines : int, optional
             Number of text lines, which determines the number of text
             positions (default: 2).
         name : str, optional
-            Display name for the template. Defaults to the file stem.
+            Display name for the template. Defaults to the file stem, if there
+            is a file.
 
         Returns
         -------
@@ -365,7 +376,7 @@ class Template:
         Raises
         ------
         ValueError
-            If *lines* is less than 1.
+            If *lines* is less than 1, or an array doesn't hold a picture.
 
         Examples
         --------
@@ -374,6 +385,17 @@ class Template:
         """
         if lines < 1:
             raise ValueError("lines must be >= 1")
+
+        if not isinstance(path_or_url, str | Path):
+            template = cls(
+                id="image",
+                name=name,
+                image_url="",
+                text_positions=_default_text_positions(lines),
+                lines_count=lines,
+            )
+            template._image_array = _picture_array(path_or_url)
+            return template
 
         path_or_url = str(path_or_url)
         if path_or_url.startswith(("http://", "https://")):
@@ -447,6 +469,66 @@ class Template:
             self._image_array = decode_image(self.image_url)
 
         return self._image_array
+
+    def _with_room_for(
+        self, lines: Sequence[str], overrides: Mapping[int, Mapping[str, object]] | None = None
+    ) -> Template:
+        """Return this template, or one with more caption boxes if *lines* need them.
+
+        Only pictures without a layout of their own get more boxes. Captions in
+        *overrides* that have a position don't need one.
+        """
+        own = {i for i, options in (overrides or {}).items() if "position" in options}
+        used = [i for i, line in enumerate(lines) if line]
+        needed = max((i + 1 for i in used if i not in own), default=0)
+        total = max((i + 1 for i in used), default=0)
+        boxes = self.text_positions
+        if self.is_memegen or total <= len(boxes) or boxes != _default_text_positions(len(boxes)):
+            return self
+        if needed > len(boxes):
+            boxes = _default_text_positions(needed)
+        # The rest have their own position, which replaces these.
+        boxes = [*boxes, *[TextPosition()] * (total - len(boxes))]
+        roomy = replace(self, text_positions=boxes, lines_count=total)
+        roomy._image_array = self._image_array
+        return roomy
+
+
+_MIN_ARRAY_PIXELS = 600
+
+
+def _picture_array(picture: Image.Image | np.ndarray | Figure) -> np.ndarray:
+    """Convert a picture that is already in Python to a read-only RGBA array."""
+    if isinstance(picture, Figure):
+        buffer = io.BytesIO()
+        picture.savefig(buffer, format="png", dpi=picture.dpi)
+        return decode_image(buffer.getvalue())
+    if isinstance(picture, Image.Image):
+        return decode_image(picture)
+    if not isinstance(picture, np.ndarray):
+        raise TypeError(
+            f"The first argument must be a template ID, a file name, a web address or a "
+            f"picture, not {type(picture).__name__}."
+        )
+    is_picture = picture.size and (
+        picture.ndim == 2 or (picture.ndim == 3 and picture.shape[2] in (3, 4))
+    )
+    if not is_picture:
+        raise ValueError(
+            f"An array of shape {picture.shape} is not a picture. The shape must be "
+            f"(height, width), (height, width, 3) or (height, width, 4)."
+        )
+    is_whole = np.issubdtype(picture.dtype, np.integer)
+    highest = 255 if is_whole else 1
+    if not (picture.min() >= 0 and picture.max() <= highest):
+        kind = "Whole numbers" if is_whole else "Fractions"
+        raise ValueError(f"{kind} in a picture array must be from 0 to {highest}.")
+    if not is_whole:
+        picture = np.round(picture.astype(float) * 255)
+    # Captions need more pixels than a small array has.
+    factor = max(1, _MIN_ARRAY_PIXELS // max(picture.shape[:2]))
+    picture = picture.repeat(factor, axis=0).repeat(factor, axis=1)
+    return decode_image(Image.fromarray(picture.astype(np.uint8)))
 
 
 class TemplateRegistry:
@@ -603,7 +685,7 @@ class TemplateRegistry:
 
 
 def _resolve_template(
-    template: str | Path | Template,
+    template: ImageSource | Template,
     registry: TemplateRegistry | None = None,
 ) -> Template:
     """Resolve a template string to a Template object.
@@ -617,9 +699,10 @@ def _resolve_template(
 
     Parameters
     ----------
-    template : str, Path, or Template
-        Template identifier -- file path, URL, or memegen ID. A ``Template``
-        is returned as it is.
+    template : str, Path, picture, or Template
+        Template identifier -- file path, URL, or memegen ID -- or a picture
+        that :meth:`Template.from_image` accepts. A ``Template`` is returned as
+        it is.
     registry : TemplateRegistry or None, optional
         Registry to use for memegen ID lookups.
 
@@ -630,6 +713,8 @@ def _resolve_template(
     """
     if isinstance(template, Template):
         return template
+    if not isinstance(template, str | Path):
+        return Template.from_image(template)
 
     is_path = isinstance(template, Path)
     template = str(template)

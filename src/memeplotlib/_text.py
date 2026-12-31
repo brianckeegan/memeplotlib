@@ -2,8 +2,13 @@
 
 from __future__ import annotations
 
+import inspect
 import re
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
+from difflib import get_close_matches
+from typing import Any
+
+from matplotlib.text import Text
 
 # memegen URL encoding table
 _ENCODE_MAP = [
@@ -130,3 +135,27 @@ def apply_style(text: str, style: str) -> str:
     elif style == "lower":
         return text.lower()
     return text
+
+
+def check_options(function: Callable[..., Any], options: Iterable[str]) -> None:
+    """Raise ``TypeError`` for extra options that captions don't have.
+
+    Parameters
+    ----------
+    function : callable
+        The function that was given *options* as ``**text_kwargs``.
+    options : iterable of str
+        Their names.
+    """
+    known = list(inspect.signature(function).parameters)
+    for option in options:
+        if hasattr(Text, f"set_{option}") and option != "text":
+            continue
+        name = function.__name__
+        if option in ("top", "bottom", "text", "lines", "captions"):
+            hint = "Write each caption after the first argument, without a name."
+        elif similar := get_close_matches(option, known, n=1):
+            hint = f"Did you mean {similar[0]!r}?"
+        else:
+            hint = f"See help(memeplotlib.{name}) for the options."
+        raise TypeError(f"{name}() has no option {option!r}. {hint}")

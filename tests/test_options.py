@@ -5,7 +5,7 @@ from __future__ import annotations
 import matplotlib.pyplot as plt
 import pytest
 
-from memeplotlib import Meme, Template, meme, memify, rc_context
+from memeplotlib import Meme, Template, _fallback, meme, memify, rc_context
 from memeplotlib import _rendering as rendering
 from tests.conftest import user_warnings
 
@@ -133,7 +133,24 @@ def test_background_has_two_captions(buzz, used_backend):
         meme(buzz, "a", "b", "c", background="https://example.com/bg.png")
 
 
-def test_pillow_warns_about_characters_the_font_lacks(sample_image_file):
-    with pytest.warns(UserWarning, match="'Anton' has no '你', '好'; a box") as record:
-        meme(sample_image_file, "hi 你好 你", font="Anton")
+def test_pillow_warns_about_characters_that_no_font_has(sample_image_file, monkeypatch):
+    monkeypatch.setattr(_fallback, "_best_font", lambda characters: None)
+    with pytest.warns(UserWarning, match="your fonts has '你', '好'; a box") as record:
+        meme(sample_image_file, "hi 你好 你")
     assert len(record) == 1
+
+
+@pytest.mark.parametrize("captions", [(), ("hello",)])
+@pytest.mark.parametrize(
+    ("options", "hint"),
+    [
+        ({"colour": "red"}, "Did you mean 'color'"),
+        ({"top": "a", "bottom": "b"}, "'top'. Write each caption after"),
+        ({"xyzzy": 1}, r"See help\(memeplotlib"),
+    ],
+)
+def test_unknown_options_are_errors(buzz, captions, options, hint):
+    with pytest.raises(TypeError, match=hint):
+        meme(buzz, *captions, **options)
+    with pytest.raises(TypeError, match=r"memify\(\) has no option"):
+        memify(plt.figure(), *captions, **options)

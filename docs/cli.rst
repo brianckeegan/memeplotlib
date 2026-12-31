@@ -19,12 +19,16 @@ subcommands:
    memeplotlib meme buzz "hello" "world" -o hello.png
 
 ``meme`` accepts the template (a memegen ID, an image path, or a URL)
-followed by one argument per caption slot. Useful options:
+followed by one argument per caption slot. Your own image takes any number of
+captions. Put each caption in quotation marks, and write ``""`` to leave a slot
+empty. Useful options:
 
 ``-o / --out PATH``
     Output file (default ``meme.png``; PNG if there is no suffix).
 ``--font``, ``--color``, ``--style {upper,lower,none}``, ``--fontsize``
     Caption styling.
+``--outline-color``, ``--outline-width``
+    The line around the letters.
 ``--backend {auto,memegen,pillow,matplotlib}``
     Force a rendering backend.
 ``--layout top``
@@ -34,6 +38,9 @@ followed by one argument per caption slot. Useful options:
     animation.
 ``--dpi``
     Resolution of the saved file.
+``--alt-text``
+    Description for screen-reader users. The command prints the description after it
+    saves the file.
 
 Run ``memeplotlib meme --help`` for the full list. Listings print as plain
 aligned text columns, which read cleanly in screen readers and pipe well
@@ -63,9 +70,10 @@ The server exposes three tools:
     inline. A text block and the structured result carry ``path`` (the
     saved file) and ``alt_text``. If ``out_path`` names a format that isn't
     a web image, such as PDF, the image returned is a PNG preview. An
-    existing file at ``out_path`` is only replaced with ``overwrite``. Takes the template, ``top`` / ``bottom``
-    (or ``lines``) captions, and the same styling options as
-    :func:`~memeplotlib.meme`.
+    existing file at ``out_path`` is only replaced with ``overwrite``. Takes the
+    template, ``top`` / ``bottom`` (or ``lines``) captions, and the same styling
+    options as :func:`~memeplotlib.meme`. ``lines`` holds the captions of a template
+    with three or more slots, or any number of captions for an image.
 ``search_templates``
     Search the memegen catalog by ID, name, or keyword.
 ``list_templates``

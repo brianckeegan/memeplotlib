@@ -21,7 +21,9 @@ keyword arguments are passed (it is the only backend that can apply them),
 
 from __future__ import annotations
 
+import contextlib
 import io
+import logging
 import textwrap
 from dataclasses import replace
 from pathlib import PurePosixPath
@@ -52,12 +54,13 @@ from memeplotlib._config import (
     DEFAULT_STYLE,
     config,
 )
+from memeplotlib._fallback import is_wide, stand_in_fonts, without_color
 from memeplotlib._fonts import caption_weight, resolve_font
 from memeplotlib._layout import extend_figure
 from memeplotlib._pillow import (
     BAR_PADDING,
     BAR_WIDTH_PER_FONTSIZE,
-    load_font,
+    caption_font,
     render_caption_bar,
     render_pillow,
     warn_unfittable,
@@ -72,11 +75,11 @@ from memeplotlib._template import (
     _get_session,
 )
 from memeplotlib._text import apply_style, check_captions
-from memeplotlib._url import OverlaySpec, build_memegen_url, memegen_font_for
+from memeplotlib._url import OverlaySpec, build_memegen_url, memegen_drops, memegen_font_for
 from memeplotlib._warn import warn_user
 
 if TYPE_CHECKING:
-    from collections.abc import Sequence
+    from collections.abc import Iterator, Sequence
 
     from matplotlib.backend_bases import RendererBase
     from matplotlib.figure import Figure, SubFigure
@@ -276,7 +279,7 @@ def _draw_meme_text(
     Text
         The matplotlib Text object.
     """
-    display_text = apply_style(text, style)
+    display_text = without_color(apply_style(text, style))
 
     # Word-wrap long text
     display_text = _smart_wrap(display_text, pos.scale_x)
@@ -286,12 +289,13 @@ def _draw_meme_text(
             display_text, pos.scale_x, pos.scale_y, base_size=config["fontsize"]
         )
 
-    font_family, _ = resolve_font(font)
+    font_family, font_path = resolve_font(font)
+    stand_ins = [entry.name for entry in stand_in_fonts(display_text, font_path)]
 
     text_call_kwargs: dict[str, Any] = dict(
         transform=ax.transAxes,
         fontsize=fontsize,
-        fontfamily=font_family,
+        fontfamily=[font_family, *stand_ins],
         fontweight=caption_weight(font_family),
         color=color,
         ha=pos.align,
@@ -313,9 +317,26 @@ def _draw_meme_text(
     txt = ax.text(*_caption_point(pos), display_text, **text_call_kwargs)
 
     # Refine font size to fit the bounding box
-    _fit_text_to_box(ax, txt, pos.scale_x, pos.scale_y)
+    with _quiet_font_search(bool(stand_ins)):
+        _fit_text_to_box(ax, txt, pos.scale_x, pos.scale_y)
 
     return txt
+
+
+@contextlib.contextmanager
+def _quiet_font_search(quiet: bool) -> Iterator[None]:
+    """Hide matplotlib's messages about stand-in fonts that aren't bold.
+
+    It remembers the fonts it finds here, so drawing the text later is quiet too.
+    """
+    logger = logging.getLogger("matplotlib.font_manager")
+    level = logger.level
+    if quiet:
+        logger.setLevel(logging.ERROR)
+    try:
+        yield
+    finally:
+        logger.setLevel(level)
 
 
 def _smart_wrap(text: str, box_width_frac: float) -> str:
@@ -345,7 +366,7 @@ def _smart_wrap(text: str, box_width_frac: float) -> str:
         return text
 
     # Keep long words whole; the fitting step shrinks the font instead.
-    return "\n".join(textwrap.wrap(text, width=chars_per_line, break_long_words=False))
+    return "\n".join(textwrap.wrap(text, width=chars_per_line, break_long_words=is_wide(text)))
 
 
 # --- Main rendering functions ---
@@ -766,6 +787,7 @@ def render_meme(
     if has_bar and style is None and style_val == DEFAULT_STYLE:
         style_val = "none"  # captions in a bar are written as typed
 
+    dropped = memegen_drops(lines, font_val) if template.is_memegen else []
     chosen = _select_backend(
         backend_input,
         template,
@@ -773,13 +795,22 @@ def render_meme(
         # Pillow makes the bar as tall as the text. memegen's has a fixed height
         # and cuts long captions off, so use it only for what it alone can do.
         force_pillow=(
-            force_pillow or custom_outline or (has_bar and not any(memegen_only.values()))
+            force_pillow
+            or custom_outline
+            or bool(dropped)
+            or (has_bar and not any(memegen_only.values()))
         ),
         text_kwargs=text_kwargs,
         per_line_overrides=per_line_overrides,
         # memegen keeps the casing of text in a bar.
         style=DEFAULT_STYLE if has_bar else style_val,
     )
+
+    if chosen == "memegen" and dropped:
+        warn_user(
+            f"memegen can't draw {', '.join(map(repr, dropped))} and leaves it out. "
+            f"Use backend='auto' to draw the captions on your computer."
+        )
 
     if chosen == "memegen" and background_val:
         # memegen draws a custom background on its two-line "custom" template.
@@ -1158,8 +1189,8 @@ def _add_caption_bar(
     family, font_path = resolve_font(font)
     text = "\n".join(
         wrap_paragraph(
-            apply_style(line, style),
-            load_font(font_path, max(1, round(size))),
+            without_color(apply_style(line, style)),
+            caption_font(font_path, max(1, round(size)), line),
             int(points_wide - 2 * size * BAR_PADDING),
         )
         for line in lines
@@ -1174,6 +1205,7 @@ def _add_caption_bar(
             patheffects.Normal(),
         ]
 
+    stand_ins = [entry.name for entry in stand_in_fonts(text, font_path)]
     bar_ax = _overlay_axes(fig)
     try:
         caption = bar_ax.text(
@@ -1184,7 +1216,7 @@ def _add_caption_bar(
                 **normalize_kwargs(
                     dict(
                         fontsize=size,
-                        fontfamily=family,
+                        fontfamily=[family, *stand_ins],
                         fontweight=caption_weight(family),
                         color=color,
                         ha="left",
@@ -1198,7 +1230,8 @@ def _add_caption_bar(
                 **normalize_kwargs(text_kwargs, Text),
             },
         )
-        text_height = caption.get_window_extent(_get_renderer(fig)).height / fig.dpi
+        with _quiet_font_search(bool(stand_ins)):
+            text_height = caption.get_window_extent(_get_renderer(fig)).height / fig.dpi
         bar_height = text_height + 2 * BAR_PADDING * size / 72
         extend_figure(fig, top=bar_height)
     except BaseException:

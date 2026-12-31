@@ -28,6 +28,7 @@ overrides that auto-restore on block exit, use
 
 .. code-block:: python
 
+   memes.config.reset()
    with memes.rc_context({"color": "yellow", "font": "comic"}):
        memes.meme("buzz", "scoped style")
    # config is back to its prior values here

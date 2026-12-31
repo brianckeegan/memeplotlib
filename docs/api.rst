@@ -14,6 +14,10 @@ Top-level functions
 
 .. autofunction:: gallery
 
+.. autofunction:: preview
+
+.. autofunction:: grid
+
 .. autofunction:: rc_context
 
 .. autofunction:: get_alt_text

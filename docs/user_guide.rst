@@ -6,6 +6,9 @@ can read them in any order. If you are new to memeplotlib, start with the first
 lesson, :doc:`lessons/plot_1_first_meme`. If you get an error message, see
 :doc:`common_errors`.
 
+This guide describes the newest version of memeplotlib. If a function or an option
+does not work for you, update yours first. See :ref:`err-old-version`.
+
 .. contents:: On this page
    :local:
    :depth: 1
@@ -55,7 +58,8 @@ To find an ID, search for a word:
    for template in memes.TemplateRegistry().search("boyfriend"):
        print(template["id"], "-", template["name"])
 
-This prints ``db - Distracted Boyfriend``, so the ID is ``db``:
+This prints ``db - Distracted Boyfriend``, so the ID is ``db``. Small spelling
+mistakes in the word are fine:
 
 .. code-block:: python
 
@@ -102,9 +106,22 @@ prints ``3``, the number for ``db``:
 
    print(memes.TemplateRegistry().get("db").lines_count)
 
-If you are not sure which caption goes where, make a test meme with the
-captions ``"1"``, ``"2"`` and ``"3"``. The lesson
-:doc:`lessons/plot_2_templates` shows how.
+If you are not sure which caption goes where, use
+:func:`~memeplotlib.preview`. It shows the template with numbers in place of the
+captions, next to a finished example:
+
+.. code-block:: python
+
+   fig, axes = memes.preview("gb")
+
+.. image:: _static/examples/ug_preview.png
+   :alt: Galaxy Brain twice, four brains that glow brighter from top to bottom. On the left, the numbers 1 to 4 are beside the brains. On the right, an example says "who", "whom", "whom'st" and "whomst'd"
+   :width: 600px
+
+The examples come from memegen, and a few are not written for classrooms.
+
+If you write more captions than the template has places, the extra ones are left
+out and you see a warning. Your own pictures take any number of captions.
 
 Skip a caption
 ~~~~~~~~~~~~~~
@@ -137,6 +154,26 @@ Captions are changed to capital letters. To keep them as you typed them, add
    :width: 400px
 
 ``style="lower"`` changes everything to lowercase.
+
+Use emoji and other alphabets
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Captions can hold emoji and letters of other alphabets:
+
+.. code-block:: python
+
+   fig, ax = memes.meme("my_photo.jpg", "exam week 😂", "удачи ♥")
+
+.. image:: _static/examples/ug_emoji.png
+   :alt: A tabby cat stares to one side with wide eyes. The captions say "exam week", with a laughing emoji, and "удачи", Russian for good luck, with a heart
+   :width: 300px
+
+If the font of the caption does not have a character, memeplotlib borrows it from
+another font on your computer. If no font has it, a box appears in its place and
+memeplotlib shows a warning. See :ref:`err-missing-character`.
+
+On your own pictures, emoji are in color if your computer has a color emoji font.
+On charts, they always have one color.
 
 Write above the picture
 ~~~~~~~~~~~~~~~~~~~~~~~
@@ -184,7 +221,7 @@ You can use as many of these options as you like:
    * - Option
      - What it changes
    * - ``color="yellow"``
-     - The color of the letters. matplotlib, the library memeplotlib is built
+     - The color of the letters, by name or by code, as in ``"#ff8800"``. matplotlib, the library memeplotlib is built
        on, has a `list of color names
        <https://matplotlib.org/stable/gallery/color/named_colors.html>`_.
    * - ``font="comic"``
@@ -235,14 +272,39 @@ the same folder as your notebook or script first:
    :alt: A tabby cat stares to one side with wide eyes. The captions say "did you say" and "exam tomorrow"
    :width: 300px
 
-Here, ``my_photo.jpg`` is a photo of a cat named Chelsea. Use the full name of your own file, including the ending, such as ``.jpg`` or
-``.png``.
+Here, ``my_photo.jpg`` is a photo of a cat named Chelsea. Use the full name of
+your own file, including the ending, such as ``.jpg`` or ``.png``.
 
 If the picture is on a website, write its address instead, starting with
 ``https://``.
 
-Your own picture takes two captions, one at the top and one at the bottom. To
-use more, see :doc:`advanced/templates`.
+Two captions go at the top and at the bottom. If you write three or more, they
+are spread evenly from top to bottom:
+
+.. code-block:: python
+
+   fig, ax = memes.meme("my_photo.jpg", "Monday", "Tuesday", "Wednesday", "Thursday")
+
+.. image:: _static/examples/ug_four_captions.png
+   :alt: A tabby cat stares to one side with wide eyes. The captions "Monday", "Tuesday", "Wednesday" and "Thursday" are spread from top to bottom
+   :width: 300px
+
+To choose the place of each caption yourself, see :ref:`moving-a-caption`.
+
+The picture can also be something you already have in Python: a chart you made
+with matplotlib, an image you opened with Pillow, or a NumPy array of pixels. Give
+it to ``memes.meme`` without quotation marks:
+
+.. code-block:: python
+
+   from PIL import Image
+
+   photo = Image.open("my_photo.jpg").rotate(180)
+   fig, ax = memes.meme(photo, "my sleep schedule")
+
+.. image:: _static/examples/ug_pillow.png
+   :alt: The tabby cat upside down, with the caption "my sleep schedule"
+   :width: 300px
 
 The lesson :doc:`lessons/plot_3_your_photo` goes through this step by step. If
 Python cannot find your picture, see :ref:`err-photo-not-found`.
@@ -339,32 +401,58 @@ The lesson :doc:`lessons/plot_4_your_chart` goes through this step by step.
 Put several memes side by side
 ------------------------------
 
-Make a figure with several places in it, then use ``ax=`` to say which place
-each meme goes in:
+Use :func:`~memeplotlib.grid`. Write each meme in parentheses, starting with the
+template, and put square brackets around them all:
+
+.. code-block:: python
+
+   fig, axes = memes.grid([
+       ("buzz", "homework", "homework everywhere"),
+       ("doge", "such study", "very tired"),
+   ])
+
+.. image:: _static/examples/ug_side_by_side.png
+   :alt: Two memes side by side. Left: Buzz Lightyear with "homework" and "homework everywhere". Right: Doge with "such study" and "very tired"
+   :width: 600px
+
+There are two memes in a row. Add ``columns=3`` to change that, and
+``savefig="my_memes.png"`` to save them in one file. To change the color or font
+of one meme, use ``memes.Meme("doge", "such study", color="yellow")`` in place of
+its parentheses.
+
+A photo works too: write its file name first, as in
+``("my_photo.jpg", "did you say", "exam tomorrow")``.
+
+The lesson :doc:`lessons/plot_5_several_memes` goes through this step by step.
+
+Put a meme next to a chart
+~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Make a figure with several places in it. Draw the chart in one of them, and use
+``ax=`` to put the meme in another:
 
 .. code-block:: python
 
    import matplotlib.pyplot as plt
 
    fig, (left, right) = plt.subplots(1, 2, figsize=(12, 5))
-   memes.meme("buzz", "homework", "homework everywhere", ax=left)
+   left.bar(["Mon", "Tue", "Wed", "Thu", "Fri"], [1, 2, 2, 4, 7])
+   left.set_title("Cups of coffee this week")
    memes.meme("doge", "such study", "very tired", ax=right)
+   right.set_aspect("equal")
    fig.tight_layout()
 
-.. image:: _static/examples/ug_side_by_side.png
-   :alt: Two memes side by side. Left: Buzz Lightyear with "homework" and "homework everywhere". Right: Doge with "such study" and "very tired"
+.. image:: _static/examples/ug_meme_and_chart.png
+   :alt: Left: a bar chart of cups of coffee, rising from 1 on Monday to 7 on Friday. Right: Doge with "such study" and "very tired"
    :width: 600px
 
 ``plt.subplots(1, 2)`` makes one row with two places, which are called
 ``left`` and ``right`` here. ``figsize=(12, 5)`` is the width and height of
-the whole figure in inches. Each meme is stretched to fill its place, so change
-these numbers if the pictures look squashed. ``fig.tight_layout()`` narrows the
-gaps.
+the whole figure in inches. A meme is stretched to fill its place, and
+``right.set_aspect("equal")`` gives it back its own shape.
+``fig.tight_layout()`` narrows the gaps.
 
 In a script, add ``plt.show()`` at the end to open the window.
-
-You can also put a meme next to a chart. Draw the chart in one place and the
-meme in the other.
 
 .. _global-configuration:
 
@@ -455,6 +543,9 @@ directory, see :ref:`err-save-folder`.
 **File types.** The ending of the name decides the type. ``.png`` suits almost
 everything. You can also use ``.jpg``, or ``.pdf`` for printing.
 
+**Several memes in one file.** Use ``memes.grid`` with ``savefig=``, as in
+`Put several memes side by side`_.
+
 **Moving pictures.** Many templates also exist as an animation. Ask for one with
 ``extension="gif"`` and save it with the ending ``.gif``:
 
@@ -507,6 +598,8 @@ programs spell out words in capitals one letter at a time.
 Write your own for a chart or your own photo. memeplotlib knows your captions,
 but not what is in the picture.
 
+For a figure with several memes, memeplotlib joins their descriptions.
+
 To see the description, print it:
 
 .. code-block:: python
@@ -530,9 +623,17 @@ Why captions can look different
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 The memegen website draws most memes and sends you the finished picture.
-It cannot draw on your own pictures, change the outline or size, use the fonts
-on your computer, or keep your lowercase letters. In those cases, memeplotlib
-draws the captions on your computer instead. See :doc:`advanced/backends`.
+Some things it cannot do:
+
+* draw on your own pictures
+* change the outline or the size of the letters
+* use the fonts on your computer
+* keep your lowercase letters
+* write in alphabets such as Greek or Chinese, or symbols such as ♥
+* fit the white bar of ``layout="top"`` to a long caption
+
+For these, memeplotlib draws the captions on your computer instead. See
+:doc:`advanced/backends`.
 
 .. _caching:
 

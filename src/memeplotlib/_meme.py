@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 import matplotlib.pyplot as plt
+import numpy as np
 from matplotlib._pylab_helpers import Gcf
 
 from memeplotlib._alt import default_meme_alt_text, get_alt_text, set_alt_text
@@ -15,12 +16,14 @@ from memeplotlib._cache import default_cache
 from memeplotlib._config import config
 from memeplotlib._rendering import render_meme
 from memeplotlib._save import save_figure
-from memeplotlib._template import Template, TextPosition, _resolve_template
+from memeplotlib._template import Template, TextPosition, _picture_array, _resolve_template
 from memeplotlib._url import OverlaySpec
 
 if TYPE_CHECKING:
     from matplotlib.axes import Axes
     from matplotlib.figure import Figure
+
+    from memeplotlib._template import ImageSource
 
 
 class Meme:
@@ -28,9 +31,10 @@ class Meme:
 
     Parameters
     ----------
-    template : str, Path, or Template
-        Template identifier (memegen ID, file path, URL) or a
-        :class:`Template` instance.
+    template : str, Path, picture, or Template
+        Template identifier (memegen ID, file path, URL), a picture (Pillow
+        image, NumPy array or matplotlib figure) or a :class:`Template`
+        instance.
     *lines : str
         Initial text lines.
     font : str or None, optional
@@ -94,7 +98,7 @@ class Meme:
 
     def __init__(
         self,
-        template: str | Path | Template,
+        template: ImageSource | Template,
         *lines: str,
         font: str | None = None,
         color: str | None = None,
@@ -115,10 +119,10 @@ class Meme:
         self._template_ref: str | Path | None = None
         self._template: Template | None = None
 
-        if isinstance(template, Template):
-            self._template = template
-        else:
+        if isinstance(template, str | Path):
             self._template_ref = template
+        else:
+            self._template = _resolve_template(template)
 
         self._lines: list[str] = list(lines)
         self._font = font
@@ -156,11 +160,21 @@ class Meme:
             plt.close(fig)  # or the notebook would show it a second time
         return buffer.getvalue(), {"alt": self.alt_text}
 
+    def _picture(self) -> np.ndarray:
+        """Return the finished meme as an image, without touching an earlier render."""
+        earlier = self._fig, self._ax, self._render_dpi
+        fig, ax = self.render()
+        self._fig, self._ax, self._render_dpi = earlier
+        # Text means the matplotlib backend. The others draw captions in the image.
+        picture = _picture_array(fig) if ax.texts else np.asarray(ax.images[0].get_array())
+        plt.close(fig)
+        return picture
+
     def _get_template(self) -> Template:
         if self._template is None:
             assert self._template_ref is not None  # set by __init__ when _template is None
             self._template = _resolve_template(self._template_ref)
-        return self._template
+        return self._template._with_room_for(self._lines, self._per_line_overrides)
 
     def _invalidate(self) -> None:
         """Drop the cached render so the next show()/save() reflects edits."""

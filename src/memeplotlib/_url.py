@@ -32,6 +32,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, TypedDict
 from urllib.parse import quote
 
+from memeplotlib._fallback import is_emoji, split_symbols
 from memeplotlib._text import encode_text_for_url
 from memeplotlib._warn import warn_user
 
@@ -112,6 +113,45 @@ def memegen_font_for(font: str) -> str | None:
     True
     """
     return MEMEGEN_FONT_ALIASES.get(font.lower())
+
+
+# Beyond Latin letters, what memegen's usual font has. It also draws color emoji.
+_MEMEGEN_SYMBOLS = frozenset("ȘșȚț‘’“”…—†‰€™≈≠≤≥∞√∑")
+# These memegen fonts are for other alphabets.
+_MEMEGEN_ALPHABET_FONTS = frozenset(
+    {"notosans", "jp", "hgminchob", "he", "notosanshebrew", "ar", "lalezar"}
+)
+
+
+def memegen_drops(lines: Sequence[str], font: str = "default") -> list[str]:
+    """Return the characters of *lines* that memegen would leave out.
+
+    memegen says nothing about them: a caption in Greek is just not there.
+
+    Parameters
+    ----------
+    lines : sequence of str
+        The captions.
+    font : str, optional
+        The font to ask memegen for.
+
+    Returns
+    -------
+    list of str
+        Characters, or combined emoji, that would be missing.
+
+    Examples
+    --------
+    >>> memegen_drops(["naïve 😂", "2 ♥"])
+    ['♥']
+    """
+    if memegen_font_for(font) in _MEMEGEN_ALPHABET_FONTS:
+        return []
+    return [
+        symbol
+        for symbol in dict.fromkeys(split_symbols("".join(lines)))
+        if not (is_emoji(symbol) or all(c < "\u0180" or c in _MEMEGEN_SYMBOLS for c in symbol))
+    ]
 
 
 def _encode_segment(line: str) -> str:

@@ -24,7 +24,8 @@ re-exported from `memeplotlib/__init__.py`. The source lives under
 | `_save.py` | `output_path` / `save_figure`: the one place that writes image files, with borderless defaults and alt text metadata. |
 | `_warn.py` | `warn_user`: a `UserWarning` attributed to the caller's line, not to memeplotlib. |
 | `_layout.py` | `extend_figure`: adds space above or below a figure without changing its charts, for `memify(make_room=True)` and `memify(layout="top")`. |
-| `_gallery.py` | `gallery()`: a labeled picture grid of templates. |
+| `_gallery.py` | Figures with several pictures: `gallery()`, `preview()`, `grid()`. |
+| `_fallback.py` | Finds fonts for characters that the caption font lacks, and the system's color emoji font. |
 | `_alt.py` | Alt text: generated descriptions for `meme`/`memify`/`Meme`, `get_alt_text`, and savefig metadata (PNG/SVG `Description`, PDF `Subject`). |
 | `_text.py` | Text styling helpers (`upper`/`lower`/`none`) and memegen URL encoding (`encode_text_for_url`). |
 | `_config.py` | RcParams-style `MemeplotlibConfig` mapping + `rc_context` context manager. |
@@ -176,6 +177,12 @@ memeplotlib-mcp   # reads JSON-RPC on stdin
 ```
 
 ## Things that bit us
+
+- **memegen silently leaves out characters its fonts lack**: Greek, Cyrillic, CJK,
+  and even "♥" and the en dash. `_url.memegen_drops` lists them, and `auto` then
+  uses Pillow. The rule comes from trying characters on the live service.
+- **matplotlib < 3.11 can't open color emoji fonts** (`FT2Font` raises). Only
+  Pillow may touch `_fallback.emoji_font()`. Test font changes on both versions.
 
 - **Pillow draws text from the ascender line, not from the visible glyphs.**
   `textbbox` returns nonzero `left`/`top`; subtract them when positioning

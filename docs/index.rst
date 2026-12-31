@@ -24,8 +24,8 @@ New here?
 
 :doc:`Start with lesson 1 <lessons/plot_1_first_meme>`. You will install
 memeplotlib, make a meme and save it. You need a few weeks of Python, and no
-experience with matplotlib. Three more :doc:`lessons <lessons/index>` cover
-templates, your own photos and your own charts.
+experience with matplotlib. Four more :doc:`lessons <lessons/index>` cover
+templates, your own photos, your own charts, and several memes in one picture.
 
 Look something up
 -----------------

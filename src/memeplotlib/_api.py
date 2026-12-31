@@ -19,13 +19,14 @@ from memeplotlib._config import config
 from memeplotlib._rendering import render_meme, render_memify
 from memeplotlib._save import save_figure
 from memeplotlib._template import _resolve_template
+from memeplotlib._text import check_options
 from memeplotlib._url import OverlaySpec
 
 if TYPE_CHECKING:
     from matplotlib.axes import Axes
     from matplotlib.figure import Figure
 
-    from memeplotlib._template import Template
+    from memeplotlib._template import ImageSource, Template
 
 
 _cache = default_cache()
@@ -41,7 +42,7 @@ _UNSET: Any = object()
 
 
 def meme(
-    template: str | Path | Template,
+    template: ImageSource | Template,
     *lines: str,
     font: Any = _UNSET,
     color: Any = _UNSET,
@@ -76,11 +77,13 @@ def meme(
 
     Parameters
     ----------
-    template : str, Path, or Template
-        Template identifier -- memegen ID, file path, or URL -- or a
-        :class:`Template` instance.
+    template : str, Path, picture, or Template
+        Template identifier -- memegen ID, file path, or URL -- or a picture
+        that is already in Python: a Pillow image, a NumPy array or a
+        matplotlib figure. A :class:`Template` works too.
     *lines : str
-        Text lines for each text position (top, bottom, etc.).
+        Text lines for each text position (top, bottom, etc.). On your own
+        picture, three or more are spread evenly from top to bottom.
     font : str, optional
         Font family name (default ``config["font"]``).
     color : str, optional
@@ -173,7 +176,7 @@ def meme(
     FileNotFoundError
         If *template* looks like a file path but the file doesn't exist.
     TypeError
-        If a caption is not text.
+        If a caption is not text, or an option doesn't exist.
     ValueError
         If ``backend``, ``style``, or ``extension`` is not a valid choice.
     requests.HTTPError
@@ -194,7 +197,8 @@ def meme(
     ...     fontsize=48,  # forces pillow backend under auto
     ... )
     """
-    tmpl = _resolve_template(template)
+    check_options(meme, text_kwargs)
+    tmpl = _resolve_template(template)._with_room_for(lines)
 
     # Resolve sentinels: detect whether the caller passed each knob, then
     # collapse to the effective value (config default if not).
@@ -337,7 +341,7 @@ def memify(
     Raises
     ------
     TypeError
-        If a caption is not text.
+        If a caption is not text, or an option doesn't exist.
     ValueError
         If ``position``, ``layout``, ``style``, or a color is not a valid
         choice, or if ``layout`` or ``make_room`` is used on an Axes or on a
@@ -351,6 +355,7 @@ def memify(
     >>> ax.plot([1, 2, 3], [1, 4, 9])  # doctest: +SKIP
     >>> memes.memify(fig, "stonks", make_room=True)  # doctest: +SKIP
     """
+    check_options(memify, text_kwargs)
     render_memify(
         fig,
         list(lines),

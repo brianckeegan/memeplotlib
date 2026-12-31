@@ -237,6 +237,10 @@ fig, ax = memes.meme(
 #   the templates. Check your internet connection.
 # * **Template ... not found**: the name of the template is misspelled. Write it
 #   in small letters, as in ``"doge"``.
+# * **meme() has no option ...**: the name before an equals sign is misspelled, such
+#   as ``colour=`` for ``color=``. The message often suggests the right name.
+# * **name 'memes' is not defined**: run the line ``import memeplotlib as memes``
+#   first.
 # * **The script runs but shows no picture**: add ``show=True``, or save the meme
 #   and open the file.
 #

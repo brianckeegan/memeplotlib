@@ -25,14 +25,18 @@ def _default_cache_dir() -> Path:
     return Path(platformdirs.user_cache_dir("memeplotlib"))
 
 
-def decode_image(source: bytes | str | Path) -> np.ndarray:
-    """Decode an image file (path or raw bytes) into a read-only RGBA array.
+def decode_image(source: bytes | str | Path | Image.Image) -> np.ndarray:
+    """Decode an image (path, raw bytes or Pillow image) into a read-only RGBA array.
 
     Applies the EXIF orientation tag, which phone cameras use instead of
     rotating the pixels. The array is read-only because the cache hands the
     same one to every caller.
     """
-    with Image.open(io.BytesIO(source) if isinstance(source, bytes) else source) as img:
+    if isinstance(source, bytes):
+        source = io.BytesIO(source)  # type: ignore[assignment]
+    with (
+        contextlib.nullcontext(source) if isinstance(source, Image.Image) else Image.open(source)
+    ) as img:
         # Pillow opens 16-bit grayscale as "I;16", or as "I" from a PNG in older
         # versions, and would clip it to white instead of scaling it to 8 bits.
         is_16_bit = img.mode.startswith("I;16") or (img.mode == "I" and img.format == "PNG")

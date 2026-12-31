@@ -22,6 +22,14 @@ To write your own, pass ``alt_text=`` to :func:`~memeplotlib.meme`,
 marks the image as decorative. :func:`~memeplotlib.memify` adds its generated
 description to any alt text the figure already has.
 
+:func:`~memeplotlib.grid` joins the descriptions of its memes. It has no
+``alt_text`` option, so give each :class:`~memeplotlib.Meme` its own.
+:func:`~memeplotlib.gallery` lists the templates it shows, and
+:func:`~memeplotlib.preview` lists the numbers and the example's captions.
+
+A generated description never says what the picture shows, because memeplotlib
+doesn't know. For your own photos and charts, write one.
+
 When memeplotlib writes the file (``savefig=`` or
 :meth:`Meme.save <memeplotlib.Meme.save>`), it embeds the description:
 
@@ -35,7 +43,7 @@ When memeplotlib writes the file (``savefig=`` or
      - ``Description``
    * - PDF
      - ``Subject``
-   * - Others, such as JPEG
+   * - Others, such as JPEG and animated GIF or WebP
      - None
 
 matplotlib's own ``fig.savefig()`` does not embed it. Pass it yourself:

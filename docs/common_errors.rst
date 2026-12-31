@@ -110,6 +110,58 @@ Give your file another name, such as ``my_meme.py``. If you are using a
 notebook, restart it afterward, because it remembers the file it imported. In
 Jupyter, choose *Restart* in the *Kernel* menu.
 
+.. _err-old-version:
+
+Module 'memeplotlib' has no attribute 'grid'
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. code-block:: text
+
+   AttributeError: module 'memeplotlib' has no attribute 'grid'
+
+The message may name ``gallery`` or ``preview`` instead. Your memeplotlib is older
+than these functions. An old version may also say that an option does not exist,
+such as ``make_room``.
+
+Install the newest version. In a notebook, run this in a cell, and then restart the
+notebook:
+
+.. code-block:: none
+
+   %pip install --upgrade memeplotlib
+
+For a script, run this in a terminal:
+
+.. code-block:: bash
+
+   python -m pip install --upgrade memeplotlib
+
+This shows which version you have:
+
+.. code-block:: python
+
+   print(memes.__version__)
+
+.. _err-name-not-defined:
+
+Name 'memes' is not defined
+~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. code-block:: text
+
+   NameError: name 'memes' is not defined
+
+Python has not run the line that loads memeplotlib. Put it at the top of your
+script, or run it in a cell of your notebook. You need to run it again each time
+you restart the notebook:
+
+.. code-block:: python
+
+   import memeplotlib as memes
+
+If the message names a template or a word from your caption, such as ``buzz``, the
+quotation marks around that word are missing. Write ``"buzz"``.
+
 .. _err-no-internet:
 
 Max retries exceeded
@@ -280,8 +332,7 @@ Cannot identify image file
 memeplotlib 1.0.0 may say ``Template 'my_photo.HEIC' not found`` instead.
 
 The file is not a picture that memeplotlib can read. Most often it is a HEIC
-photo.
-HEIC is a photo format that many phones use. memeplotlib cannot read it.
+photo, a format that many phones use.
 Changing the ending of the file name to ``.jpg`` does not help, because the
 photo inside the file is still HEIC.
 
@@ -366,6 +417,29 @@ how many places a template has:
 
    print(memes.TemplateRegistry().get("buzz").lines_count)
 
+Your own photo takes any number of captions. If you see this warning for a photo,
+your memeplotlib is too old. See :ref:`err-old-version`.
+
+.. _err-missing-character:
+
+None of your fonts has a character
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. code-block:: text
+
+   UserWarning: None of your fonts has '🥹'; a box appears instead. Install a font that has it.
+
+This is a warning. The meme was made, but no font on your computer can draw the
+character that the message names. It is usually an emoji, or a letter of another
+alphabet.
+
+Use another character, or install a font that has it. The free `Noto fonts
+<https://fonts.google.com/noto>`_ cover almost every alphabet. Restart your notebook
+after you install a font.
+
+If you see boxes but no warning, your memeplotlib is too old. See
+:ref:`err-old-version`.
+
 Colors, fonts and other options
 -------------------------------
 
@@ -404,22 +478,25 @@ from.
 
 .. _err-unknown-option:
 
-'Text' object has no property 'colour'
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+meme() has no option 'colour'
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 .. code-block:: text
 
-   AttributeError: 'Text' object has no property 'colour'
+   TypeError: meme() has no option 'colour'. Did you mean 'color'?
 
-The word at the end of the message is an option that does not exist. Here the
-option is spelled ``color``, without a *u*:
+The option in the message does not exist. Here the option is spelled ``color``,
+without a *u*:
 
 .. code-block:: python
 
    memes.meme("buzz", "memes", "memes everywhere", color="red")
 
-Any misspelled option gives this message, with your spelling at the end. The
-description of :func:`~memeplotlib.meme` lists the options it accepts.
+The description of :func:`~memeplotlib.meme` lists the options it accepts.
+
+Version 1.0.0 says ``'Text' object has no property 'colour'`` instead. If that
+message names an option from this site, such as ``make_room``, your memeplotlib is
+too old. See :ref:`err-old-version`.
 
 .. _err-unknown-style:
 
@@ -505,8 +582,78 @@ can only be saved as a picture. ``.png`` is a good choice:
 To use the meme in a document or a slide, save it as a PNG file and insert
 that picture.
 
+Several memes in one picture
+----------------------------
+
+.. _err-grid-brackets:
+
+grid() takes 1 positional argument
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. code-block:: text
+
+   TypeError: grid() takes 1 positional argument but 2 were given
+
+:func:`~memeplotlib.grid` needs one list with all the memes in it. Put square
+brackets around them:
+
+.. code-block:: python
+
+   memes.grid([
+       ("buzz", "homework", "homework everywhere"),
+       ("doge", "such study", "very tired"),
+   ])
+
+.. _err-grid-tuple:
+
+Each meme must be a Meme or a tuple
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. code-block:: text
+
+   TypeError: Each meme must be a Meme or a tuple such as ("buzz", "top", "bottom"), not 'buzz'.
+
+The list holds a piece of text where a meme should be. Put parentheses around each
+meme, with its template and its captions inside, as in the example above. The
+square brackets go around all of them.
+
+.. _err-grid-comma:
+
+'tuple' object is not callable
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. code-block:: text
+
+   TypeError: 'tuple' object is not callable
+
+A comma is missing between two memes in the list. Every closing parenthesis inside
+the square brackets needs a comma after it, as in the example above.
+
 Charts
 ------
+
+.. _err-pass-the-figure:
+
+Pass the figure (fig), not one of its charts (ax)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. code-block:: text
+
+   ValueError: make_room and layout='top' change the whole figure. Pass the figure (fig), not one of its charts (ax).
+
+You gave :func:`~memeplotlib.memify` the chart, ``ax``, together with
+``make_room=True`` or ``layout="top"``. These options need the whole picture, so
+write ``fig`` instead:
+
+.. code-block:: python
+
+   import matplotlib.pyplot as plt
+
+   fig, ax = plt.subplots()
+   ax.plot([8, 7, 6, 4, 2])
+   fig = memes.memify(fig, "hours of sleep", make_room=True)
+
+To write on just one chart of several, keep ``ax`` and leave out the option.
 
 .. _err-closed-figure:
 
@@ -524,9 +671,4 @@ with ``plt.show()``.
 Draw the chart and add the caption in the same cell, before any
 ``plt.show()``.
 
-Newer versions do not have this problem. To check for one, run this in a cell
-and then restart the notebook:
-
-.. code-block:: none
-
-   %pip install --upgrade memeplotlib
+Newer versions do not have this problem. See :ref:`err-old-version`.

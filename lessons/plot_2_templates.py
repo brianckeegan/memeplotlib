@@ -115,14 +115,15 @@ template = registry.get("gb")
 print(template.lines_count)
 
 # %%
-# Then make a test meme with that many numbers.
+# You could make a test meme again, but there is a shorter way. The ``preview()``
+# function makes one for you and shows a finished example next to it.
 
-# sphinx_gallery_alt_text = "Galaxy Brain with the numbers 1 to 4 from top to bottom, one beside each brain."
-fig, ax = memes.meme("gb", "1", "2", "3", "4")
+# sphinx_gallery_alt_text = "Galaxy Brain twice. On the left, the numbers 1 to 4 go from top to bottom, one beside each brain. On the right, an example says who, whom, whom'st and whomst'd."
+fig, axes = memes.preview("gb")
 
 # %%
-# The captions go from top to bottom, one beside each brain. You will replace
-# these numbers with words in the complete code below.
+# The captions go from top to bottom, one beside each brain. You will write your
+# own words there in the complete code below.
 
 # %%
 # Browse the templates with pictures
@@ -184,8 +185,8 @@ fig, ax = memes.meme(
 #
 # * **The search prints nothing.** No template matches all of your words. Try only
 #   one of them, or another word from the name.
-# * **The error says** ``module 'memeplotlib' has no attribute 'gallery'``. Your
-#   memeplotlib is too old for this lesson. Run
+# * **The error says** ``module 'memeplotlib' has no attribute 'preview'`` **or**
+#   ``'gallery'``. Your memeplotlib is too old for this lesson. Run
 #   ``pip install --upgrade memeplotlib``. In a notebook, write ``%`` in front of
 #   that line and restart the notebook afterward.
 # * **The last line of the error says** ``TemplateNotFoundError``. Check that you
