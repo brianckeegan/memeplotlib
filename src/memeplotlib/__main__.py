@@ -92,7 +92,9 @@ def _build_parser() -> argparse.ArgumentParser:
         sp.add_argument(
             "--height", type=int, default=None, help="Height in pixels to request from memegen."
         )
-        sp.add_argument("--layout", default=None, help="Memegen layout (e.g. 'top').")
+        sp.add_argument(
+            "--layout", default=None, help="'top' puts the text in a bar above the picture."
+        )
         sp.add_argument(
             "--background",
             default=None,

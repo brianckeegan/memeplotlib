@@ -17,11 +17,25 @@ experience with matplotlib (#131).
 - A page on fixing common errors (#138).
 - Rules for writing beginner pages, and a lesson format that the docs build
   checks (#133).
+- `memes.gallery("dog")` shows templates as pictures, each labeled with its ID.
+- `memify(..., make_room=True)` makes the figure taller, so that captions don't
+  cover the title or the labels.
+- `memify` can caption one chart of several: give it the axes instead of the
+  figure.
+- `layout="top"` puts the captions in a white bar above the picture. It now works
+  for your own photos and, in `memify`, for charts.
+- A `Meme` on the last line of a notebook cell shows the picture.
+- Memes with `extension="gif"` or `"webp"` keep their animation when you save them
+  to a file with that ending. Before, only one frame was saved.
 - `meme`, `Meme` and `Template.from_image` accept `pathlib.Path` objects, and
   `meme` accepts a `Template`.
 
 ### Changed
 
+- Searching for templates finds words in any order and forgives small spelling
+  mistakes. If a template isn't found, the error suggests similar ones.
+- With `layout="top"`, memeplotlib draws the bar itself, as tall as the text needs.
+  memegen's bar cuts off longer captions. Use `backend="memegen"` for the old look.
 - Captions look much closer to Impact on computers without that font. The
   stand-in is now Mona Sans Condensed Black instead of Anton. At the same font
   size, captions are about as wide as before, but the letters are 15% shorter.

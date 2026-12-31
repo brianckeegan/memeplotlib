@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import io
 from collections.abc import Sequence
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
@@ -55,13 +56,16 @@ class Meme:
         ``"pillow"``, ``"matplotlib"``). ``None`` uses ``config["backend"]``.
     extension : str or None, optional
         Output format requested from memegen (``"png"``, ``"jpg"``,
-        ``"gif"``, ``"webp"``). memegen backend only.
+        ``"gif"``, ``"webp"``). memegen backend only. GIF and WebP memes are
+        animated; :meth:`save` keeps the animation in a file with the same
+        ending, such as ``"meme.gif"``.
     width, height : int or None, optional
         Size in pixels of the picture to request from memegen; use the
         ``figsize`` and ``dpi`` of :meth:`render` to set the size of a saved
         file. memegen backend only.
     layout : str or None, optional
-        Alternate memegen layout (e.g. ``"top"``). memegen backend only.
+        ``"top"`` writes the captions in a white bar above the picture; see
+        :func:`meme`.
     background : str or None, optional
         Custom background image URL. memegen backend only.
     overlays : sequence of OverlaySpec or None, optional
@@ -137,6 +141,20 @@ class Meme:
         self._ax: Axes | None = None
         self._render_dpi: int | None = None
         self._cache = default_cache()
+
+    def __repr__(self) -> str:
+        template = self._template_ref if self._template is None else self._template.id
+        return f"Meme({', '.join(repr(str(part or '')) for part in (template, *self._lines))})"
+
+    def _repr_png_(self) -> tuple[bytes, dict[str, str]]:
+        """Show the meme when it is the last line of a notebook cell."""
+        is_new = self._fig is None
+        fig, _ = self.render() if self._fig is None or self._ax is None else (self._fig, self._ax)
+        buffer = io.BytesIO()
+        fig.savefig(buffer, format="png", bbox_inches="tight", pad_inches=0)
+        if is_new:
+            plt.close(fig)  # or the notebook would show it a second time
+        return buffer.getvalue(), {"alt": self.alt_text}
 
     def _get_template(self) -> Template:
         if self._template is None:
@@ -340,7 +358,8 @@ class Meme:
         """
         if self._alt_text is not None:
             return self._alt_text
-        return default_meme_alt_text(self._get_template(), self._lines)
+        layout = self._layout if self._layout is not None else config["layout"]
+        return default_meme_alt_text(self._get_template(), self._lines, layout)
 
     def render(
         self,

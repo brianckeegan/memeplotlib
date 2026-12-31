@@ -88,6 +88,9 @@ def generate_user_guide_images() -> None:
     fig, _ = memes.meme("db", "a new hobby", "me", "my homework")
     _save(fig, "ug_template")
 
+    fig, _ = memes.gallery("cat", savefig=OUTPUT_DIR / "ug_gallery.png")
+    plt.close(fig)
+
     # Write the captions
     fig, _ = memes.meme("fine", "", "exam week")
     _save(fig, "ug_skip_caption")
@@ -96,6 +99,14 @@ def generate_user_guide_images() -> None:
         "fry", "Not sure if the class is easy", "Or if I missed something", style="none"
     )
     _save(fig, "ug_own_capitals")
+
+    my_photo = Path(__file__).resolve().parent.parent / "lessons" / "my_photo.jpg"
+    fig, _ = memes.meme(
+        str(my_photo),
+        "When the professor says the exam is easy and everyone else in the room laughs",
+        layout="top",
+    )
+    _save(fig, "ug_bar")
 
     # Change the font, color, outline and size
     captions = ["thought it was due today", "it is due next week"]
@@ -113,7 +124,6 @@ def generate_user_guide_images() -> None:
     _save(fig, "ug_outline_size")
 
     # Use your own picture: the sample photo of the photo lesson (CC0)
-    my_photo = Path(__file__).resolve().parent.parent / "lessons" / "my_photo.jpg"
     fig, _ = memes.meme(str(my_photo), "did you say", "exam tomorrow")
     _save(fig, "ug_own_picture")
 
@@ -124,16 +134,28 @@ def generate_user_guide_images() -> None:
     fig, ax = plt.subplots()
     ax.bar(days, cups)
     ax.set_title("Cups of coffee this week")
-    fig.subplots_adjust(top=0.75)
-    memes.memify(fig, "exam week")
+    memes.memify(fig, "exam week", make_room=True)
     _save(fig, "ug_chart_top")
 
     fig, ax = plt.subplots()
     ax.bar(days, cups)
     ax.set_title("Cups of coffee this week")
-    fig.subplots_adjust(bottom=0.25)
-    memes.memify(fig, "exam week", position="bottom")
+    memes.memify(fig, "exam week", position="bottom", make_room=True)
     _save(fig, "ug_chart_bottom")
+
+    fig, ax = plt.subplots()
+    ax.bar(days, cups)
+    ax.set_title("Cups of coffee this week")
+    memes.memify(fig, "Nobody talk to me until I finish cup number seven", layout="top")
+    _save(fig, "ug_chart_bar")
+
+    fig, (left, right) = plt.subplots(1, 2, figsize=(9, 4))
+    left.plot(days, [8, 7, 6, 4, 2])
+    left.set_title("Hours of sleep")
+    right.plot(days, cups)
+    right.set_title("Cups of coffee")
+    memes.memify(right, "this is fine")
+    _save(fig, "ug_one_chart")
 
     # Put several memes side by side
     fig, (left, right) = plt.subplots(1, 2, figsize=(12, 5))

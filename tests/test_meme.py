@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import io
+
 import matplotlib
 
 matplotlib.use("Agg")
@@ -231,3 +233,23 @@ def test_save_keeps_the_dpi_of_render(sample_template, tmp_path):
     m.render(dpi=100)
     assert width() == 800
     assert width(dpi=50) == 400
+
+
+class TestNotebookDisplay:
+    def test_shows_the_picture_once(self, sample_template):
+        m = Meme(sample_template, "a")
+        png, metadata = m._repr_png_()
+        with Image.open(io.BytesIO(png)) as img:
+            assert img.format == "PNG"
+        assert metadata == {"alt": m.alt_text}
+        assert not plt.get_fignums()  # or the notebook would show it again
+
+    def test_leaves_a_figure_that_was_already_there(self, sample_template):
+        fig, axes = plt.subplots(1, 2)
+        m = Meme(sample_template, "a")
+        m.render(ax=axes[0])
+        m._repr_png_()
+        assert plt.fignum_exists(fig.number)
+
+    def test_repr_needs_no_network(self):
+        assert repr(Meme("buzz").bottom("b")) == "Meme('buzz', '', 'b')"

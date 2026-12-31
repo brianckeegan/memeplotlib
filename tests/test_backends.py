@@ -3,17 +3,20 @@
 from __future__ import annotations
 
 import io
+import re
 
+import matplotlib.pyplot as plt
 import numpy as np
 import pytest
 import responses
 from PIL import Image
 
 import memeplotlib as memes
-from memeplotlib import meme
+from memeplotlib import Meme, meme
+from memeplotlib import _rendering as rendering
 from memeplotlib._rendering import _select_backend
 from memeplotlib._template import Template
-from tests.conftest import memegen_rendered_pattern
+from tests.conftest import memegen_rendered_pattern, user_warnings
 
 API_BASE = "https://api.memegen.link"
 
@@ -511,3 +514,60 @@ class TestApiKey:
     def test_repr_masks_key(self, keyed):
         assert "secret-key" not in repr(memes.config)
         assert "'api_key': '***'" in repr(memes.config)
+
+
+class TestAnimatedFiles:
+    @pytest.fixture
+    def animation(self, buzz_metadata_response):
+        frames = [Image.new("RGB", (40, 30), color) for color in ("red", "green", "blue")]
+        buffer = io.BytesIO()
+        frames[0].save(buffer, format="GIF", save_all=True, append_images=frames[1:])
+        responses.add(responses.GET, memegen_rendered_pattern("buzz"), body=buffer.getvalue())
+        return buffer.getvalue()
+
+    @responses.activate
+    def test_gif_file_is_animated(self, animation, tmp_path):
+        meme("buzz", "a", extension="gif", savefig=tmp_path / "a.GIF")
+        assert (tmp_path / "a.GIF").read_bytes() == animation
+        m = Meme("buzz", "a", extension="gif")
+        m.save(tmp_path / "b.gif")
+        assert (tmp_path / "b.gif").read_bytes() == animation
+
+    @responses.activate
+    def test_other_files_hold_one_frame(self, animation, fake_png_bytes, tmp_path):
+        responses.add(responses.GET, f"{API_BASE}/images/buzz.png", body=fake_png_bytes)
+        meme("buzz", "a", extension="webp", savefig=tmp_path / "a.png")
+        _, axes = plt.subplots(1, 2)
+        meme("buzz", "a", extension="webp", ax=axes[0], savefig=tmp_path / "two.webp")
+        _, ax = meme("buzz", "a", extension="webp")
+        meme("buzz", "a", ax=ax, backend="pillow", savefig=tmp_path / "reused.webp")
+        for name in ("a.png", "two.webp", "reused.webp"):
+            with Image.open(tmp_path / name) as img:
+                assert getattr(img, "n_frames", 1) == 1, name
+
+
+class TestBarBackend:
+    @pytest.fixture
+    def used(self, monkeypatch):
+        used = []
+        for name in ("_render_via_memegen", "render_caption_bar"):
+            original = getattr(rendering, name)
+
+            def spy(*args, _name=name, _original=original, **kwargs):
+                used.append((_name, args[1]))
+                return _original(*args, **kwargs)
+
+            monkeypatch.setattr(rendering, name, spy)
+        return used
+
+    @responses.activate
+    def test_memegen_draws_the_bar_only_when_it_has_to(
+        self, used, buzz_metadata_response, fake_png_bytes, recwarn
+    ):
+        responses.add(responses.GET, re.compile(r".*/images/buzz.*"), body=fake_png_bytes)
+        meme("buzz", "As typed", layout="top")
+        meme("buzz", "As typed", layout="top", width=300)
+        meme("buzz", "As typed", layout="top", backend="memegen")
+        assert [name for name, _ in used] == ["render_caption_bar"] + ["_render_via_memegen"] * 2
+        assert "As_typed.png?" in responses.calls[-1].request.url
+        assert not user_warnings(recwarn)

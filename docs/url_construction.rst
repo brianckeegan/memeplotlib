@@ -90,7 +90,11 @@ string when at least one parameter is supplied.
                   each template keeps its own caption colors.
 ``width=``        Width of memegen's picture, in pixels.
 ``height=``       Height of memegen's picture, in pixels.
-``layout=``       Alternate layout (e.g. ``top``).
+``layout=``       ``top`` puts the text in a white bar above the picture. The
+                  bar has a fixed height and cuts off longer text, so under
+                  ``backend="auto"`` :func:`~memeplotlib.meme` draws the bar
+                  with Pillow, unless you also use an option that only
+                  memegen has.
 ``background=``   Custom background URL. memegen honors it **only** on the
                   ``custom`` template; :func:`~memeplotlib.meme` switches
                   to ``custom`` automatically when ``background`` is set.

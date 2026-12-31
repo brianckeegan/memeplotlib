@@ -152,7 +152,7 @@ def render_meme_tool(
     width, height : int, optional
         Memegen output dimensions.
     layout : str, optional
-        Memegen layout (e.g. ``"top"``).
+        ``"top"`` puts the text in a white bar above the picture.
     background : str, optional
         Custom background image URL forwarded to memegen.
     template_style : str, optional

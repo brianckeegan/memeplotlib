@@ -23,7 +23,10 @@ from __future__ import annotations
 
 import io
 import textwrap
+from dataclasses import replace
+from pathlib import PurePosixPath
 from typing import TYPE_CHECKING, Any, cast
+from urllib.parse import urlsplit
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -33,7 +36,9 @@ from matplotlib.axes import Axes
 from matplotlib.backends.backend_agg import RendererAgg
 from matplotlib.cbook import normalize_kwargs
 from matplotlib.colors import to_hex
+from matplotlib.patches import Rectangle
 from matplotlib.text import Text
+from matplotlib.transforms import Bbox
 from PIL import Image, ImageColor
 
 from memeplotlib._cache import TemplateCache, decode_image
@@ -44,10 +49,20 @@ from memeplotlib._config import (
     DEFAULT_FONT,
     DEFAULT_OUTLINE_COLOR,
     DEFAULT_OUTLINE_WIDTH,
+    DEFAULT_STYLE,
     config,
 )
 from memeplotlib._fonts import caption_weight, resolve_font
-from memeplotlib._pillow import render_pillow, warn_unfittable
+from memeplotlib._layout import extend_figure
+from memeplotlib._pillow import (
+    BAR_PADDING,
+    BAR_WIDTH_PER_FONTSIZE,
+    load_font,
+    render_caption_bar,
+    render_pillow,
+    warn_unfittable,
+    wrap_paragraph,
+)
 from memeplotlib._template import (
     DEFAULT_TEXT_POSITIONS,
     Template,
@@ -380,6 +395,7 @@ def _figure_for_image(
 
     ax.imshow(img, aspect="auto")
     ax.axis("off")
+    setattr(ax, _ANIMATION_ATTR, None)  # an earlier meme's, on a reused axes
     return fig, ax
 
 
@@ -400,6 +416,46 @@ def _still_frame(image_bytes: bytes) -> bytes:
     return buf.getvalue()
 
 
+# Set on an axes that shows one frame of an animation, to the animation's URL and
+# the memegen server it is on.
+_ANIMATION_ATTR = "_memeplotlib_animation"
+
+
+def fetch_animation(fig: Figure, suffix: str) -> bytes | None:
+    """Return memegen's own file if *fig* holds just one animated meme.
+
+    Parameters
+    ----------
+    fig : Figure
+        The figure to save.
+    suffix : str
+        The file name's ending, such as ``".gif"``.
+
+    Returns
+    -------
+    bytes or None
+        ``None`` if the meme isn't animated or *suffix* names another format.
+    """
+    source = getattr(fig.axes[0], _ANIMATION_ATTR, None) if len(fig.axes) == 1 else None
+    if source is None:
+        return None
+    url, api_base = source
+    if PurePosixPath(urlsplit(url).path).suffix != suffix.lower():
+        return None
+    content = _download(url, api_base)
+    with Image.open(io.BytesIO(content)) as img:
+        return content if getattr(img, "n_frames", 1) > 1 else None
+
+
+def _download(url: str, api_base: str | None) -> bytes:
+    """Fetch an image that memegen rendered."""
+    resp = _get_session().get(
+        url, timeout=config["image_timeout"], headers=_auth_headers(url, api_base)
+    )
+    resp.raise_for_status()
+    return resp.content
+
+
 def _fetch_rendered_image(
     url: str, cache: TemplateCache | None, api_base: str | None = None
 ) -> np.ndarray:
@@ -413,11 +469,7 @@ def _fetch_rendered_image(
         if cached is not None:
             return cached
 
-    resp = _get_session().get(
-        url, timeout=config["image_timeout"], headers=_auth_headers(url, api_base)
-    )
-    resp.raise_for_status()
-    image_bytes = _still_frame(resp.content)
+    image_bytes = _still_frame(_download(url, api_base))
 
     if cache is not None and config["cache_enabled"]:
         decoded = cache.set_image(url, image_bytes)
@@ -506,7 +558,10 @@ def _render_via_memegen(
     )
 
     img = _fetch_rendered_image(url, cache, api_base)
-    return _figure_for_image(img, ax, figsize, dpi)
+    fig, ax_out = _figure_for_image(img, ax, figsize, dpi)
+    if extension in ("gif", "webp"):
+        setattr(ax_out, _ANIMATION_ATTR, (url, api_base))
+    return fig, ax_out
 
 
 def _render_via_pillow(
@@ -650,7 +705,7 @@ def render_meme(
     width, height : int or None, optional
         Output dimensions for memegen.
     layout : str or None, optional
-        Alternate memegen layout (e.g. ``"top"``).
+        ``"top"`` puts the captions in a white bar above the image.
     background : str or None, optional
         Custom background image URL for memegen.
     overlays : sequence of OverlaySpec or None, optional
@@ -696,34 +751,42 @@ def render_meme(
         outline_color_val != DEFAULT_OUTLINE_COLOR or outline_width_val != DEFAULT_OUTLINE_WIDTH
     )
 
-    chosen = _select_backend(
-        backend_input,
-        template,
-        font=font_val,
-        force_pillow=force_pillow or custom_outline,
-        text_kwargs=text_kwargs,
-        per_line_overrides=per_line_overrides,
-        style=style_val,
-    )
-
-    if chosen == "memegen" and background_val:
-        # memegen draws a custom background on its two-line "custom" template.
-        _warn_dropped_lines(lines, 2, "A meme with a custom background")
-    else:
-        capacity = template.lines_count if chosen == "memegen" else len(template.text_positions)
-        _warn_dropped_lines(lines, capacity, f"Template {template.id!r}")
-
     # Options passed for this call (not config defaults) that only the
     # memegen service can apply.
     memegen_only = {
         "extension": extension is not None and extension != DEFAULT_EXTENSION,
         "width": width is not None,
         "height": height is not None,
-        "layout": layout is not None,
         "background": background is not None,
         "overlays": bool(overlays),
         "template_style": template_style is not None,
     }
+
+    has_bar = layout_val == "top"
+    if has_bar and style is None and style_val == DEFAULT_STYLE:
+        style_val = "none"  # captions in a bar are written as typed
+
+    chosen = _select_backend(
+        backend_input,
+        template,
+        font=font_val,
+        # Pillow makes the bar as tall as the text. memegen's has a fixed height
+        # and cuts long captions off, so use it only for what it alone can do.
+        force_pillow=(
+            force_pillow or custom_outline or (has_bar and not any(memegen_only.values()))
+        ),
+        text_kwargs=text_kwargs,
+        per_line_overrides=per_line_overrides,
+        # memegen keeps the casing of text in a bar.
+        style=DEFAULT_STYLE if has_bar else style_val,
+    )
+
+    if chosen == "memegen" and background_val:
+        # memegen draws a custom background on its two-line "custom" template.
+        _warn_dropped_lines(lines, 2, "A meme with a custom background")
+    elif not (has_bar and chosen == "pillow"):
+        capacity = template.lines_count if chosen == "memegen" else len(template.text_positions)
+        _warn_dropped_lines(lines, capacity, f"Template {template.id!r}")
 
     if chosen == "memegen":
         _warn_ignored_options(
@@ -780,10 +843,30 @@ def render_meme(
     _warn_ignored_options(
         {
             **memegen_only,
+            "layout": layout is not None and not (has_bar and chosen == "pillow"),
             "per-line overrides": chosen == "matplotlib" and bool(per_line_overrides),
         },
         chosen,
     )
+
+    if chosen == "pillow" and has_bar:
+        plain_color = color is None and config["color"] == DEFAULT_COLOR
+        composed = render_caption_bar(
+            template.get_image(cache=cache),
+            lines,
+            font=font_val,
+            color="black" if plain_color else color_val,
+            outline_color=outline_color_val,
+            outline_width=(
+                outline_width_val
+                if custom_outline or outline_color is not None or outline_width is not None
+                else 0.0
+            ),
+            fontsize=fontsize,
+            style=style_val,
+            per_line_overrides=per_line_overrides,
+        )
+        return _figure_for_image(composed, ax, figsize, dpi_val)
 
     if chosen == "pillow":
         return _render_via_pillow(
@@ -876,8 +959,16 @@ def _select_backend(
     return "memegen"
 
 
+_MEMIFY_POSITIONS = {
+    "top-bottom": DEFAULT_TEXT_POSITIONS,
+    "top": DEFAULT_TEXT_POSITIONS[:1],
+    "bottom": DEFAULT_TEXT_POSITIONS[1:],
+    "center": [TextPosition(anchor_x=0.0, anchor_y=0.4, scale_x=1.0, scale_y=0.2)],
+}
+
+
 def render_memify(
-    fig: Figure,
+    target: Figure | Axes,
     lines: list[str],
     position: str = "top-bottom",
     font: str | None = None,
@@ -886,17 +977,16 @@ def render_memify(
     outline_width: float | None = None,
     fontsize: float | None = None,
     style: str | None = None,
+    layout: str | None = None,
+    make_room: bool = False,
     **text_kwargs: Any,
-) -> Figure:
-    """Add meme text overlay to an existing matplotlib figure.
-
-    Creates a transparent overlay axes spanning the full figure and draws
-    meme-style text on top.
+) -> Figure | Axes:
+    """Add meme text to an existing matplotlib figure, or to one axes in it.
 
     Parameters
     ----------
-    fig : Figure
-        The matplotlib figure to add text to.
+    target : Figure or Axes
+        What to caption.
     lines : list of str
         Text lines to overlay.
     position : str, optional
@@ -914,74 +1004,208 @@ def render_memify(
         Font size in points (auto if ``None``).
     style : str or None, optional
         Text style (``"upper"``, ``"lower"``, ``"none"``).
+    layout : str or None, optional
+        ``"top"`` writes the captions in a white bar above the figure.
+    make_room : bool, optional
+        Make the figure taller, so that the captions cover nothing.
     **text_kwargs
         Additional keyword arguments forwarded to :meth:`Axes.text` for each
         rendered caption.
 
     Returns
     -------
-    Figure
-        The modified Figure with meme text overlay.
+    Figure or Axes
+        *target*, with the captions added.
     """
-    if isinstance(fig, Axes):
-        raise TypeError(
-            "memify needs the figure, but it was given the axes. Pass fig, not ax "
-            "(from fig, ax = plt.subplots())."
-        )
     check_captions(lines)
-    font = font or config["font"]
-    color = color or config["color"]
-    outline_color = outline_color or config["outline_color"]
-    outline_width = outline_width if outline_width is not None else config["outline_width"]
-    style = style or config["style"]
-
-    # Determine text positions based on layout preset
-    valid_positions = {"top-bottom", "top", "bottom", "center"}
-    if position not in valid_positions:
+    if layout not in (None, "top"):
+        raise ValueError(f"Invalid layout {layout!r}. Must be 'top' or None.")
+    if position not in _MEMIFY_POSITIONS:
         raise ValueError(
             f"Invalid position {position!r}. Must be one of: "
-            f"{', '.join(sorted(valid_positions))}"
+            f"{', '.join(sorted(_MEMIFY_POSITIONS))}"
         )
+    if layout or make_room:
+        if isinstance(target, Axes):
+            raise ValueError(
+                "make_room and layout='top' change the whole figure. "
+                "Pass the figure (fig), not one of its charts (ax)."
+            )
+        if target.figure is not target or target.subfigs:
+            raise ValueError("make_room and layout='top' don't work with subfigures.")
+    if layout and position != "top-bottom":
+        raise ValueError("position has no effect with layout='top'. Use one of them.")
+    if make_room and position == "center":
+        raise ValueError("make_room needs a caption at the top or bottom, not the center.")
 
-    if position == "top-bottom":
-        positions = list(DEFAULT_TEXT_POSITIONS)
-    elif position == "top":
-        positions = [DEFAULT_TEXT_POSITIONS[0]]
-    elif position == "bottom":
-        positions = [DEFAULT_TEXT_POSITIONS[1]]
-    else:  # center
-        positions = [TextPosition(anchor_x=0.0, anchor_y=0.4, scale_x=1.0, scale_y=0.2)]
+    if layout:
+        # Bars are plain black on white, as typed, unless this call says otherwise.
+        _add_caption_bar(
+            cast("Figure", target),
+            lines,
+            font=font or config["font"],
+            color=color or "black",
+            outline_color=outline_color,
+            outline_width=outline_width,
+            fontsize=fontsize,
+            style=style or "none",
+            text_kwargs=text_kwargs,
+        )
+        return target
 
+    positions = list(_MEMIFY_POSITIONS[position])
     _warn_dropped_lines(lines, len(positions), f"memify position {position!r}")
+    captions = [(text, pos) for text, pos in zip(lines, positions, strict=False) if text]
+    top = bottom = 0.0
+    if make_room:
+        fig = cast("Figure", target)
+        old_height = fig.get_figheight()
+        # Each caption gets a strip as tall as the box that it would cover.
+        strips = {pos.anchor_y == 0.0: pos.scale_y * old_height for _, pos in captions}
+        top, bottom = strips.get(True, 0.0), strips.get(False, 0.0)
+        extend_figure(fig, top, bottom)
+        shrink = old_height / fig.get_figheight()
+        captions = [
+            (
+                text,
+                replace(
+                    pos,
+                    anchor_y=0.0 if pos.anchor_y == 0.0 else 1.0 - pos.scale_y * shrink,
+                    scale_y=pos.scale_y * shrink,
+                ),
+            )
+            for text, pos in captions
+        ]
 
-    # Create a transparent overlay axes spanning the full figure, above every
-    # chart in it.
-    previous_ax = fig.gca() if fig.axes else None
+    overlay_ax = _overlay_axes(target)
+    try:
+        for text, pos in captions:
+            _draw_meme_text(
+                overlay_ax,
+                text,
+                pos,
+                font=font or config["font"],
+                color=color or config["color"],
+                outline_color=outline_color or config["outline_color"],
+                outline_width=(
+                    outline_width if outline_width is not None else config["outline_width"]
+                ),
+                fontsize=fontsize,
+                style=style or config["style"],
+                **text_kwargs,
+            )
+    except BaseException:
+        overlay_ax.remove()
+        if make_room:
+            extend_figure(cast("Figure", target), -top, -bottom)
+        raise
+    return target
+
+
+class _SamePlace:
+    """An axes locator that follows another axes. Unlike a lambda, it can be pickled."""
+
+    def __init__(self, ax: Axes) -> None:
+        self.ax = ax
+
+    def __call__(self, ax: Any, renderer: Any) -> Bbox:
+        return self.ax.get_position()
+
+
+def _overlay_axes(target: Figure | Axes) -> Axes:
+    """Add an invisible axes that covers *target*, in front of every chart."""
+    if isinstance(target, Axes):
+        fig = target.get_figure()
+        if fig is None:
+            raise ValueError("The axes is not part of a figure.")
+        root = fig.figure
+        if root.get_layout_engine() is not None:
+            # Captions are measured now, so the chart has to be in its final place.
+            root.draw_without_rendering()
+        bounds = target.get_position().bounds
+    else:
+        fig, bounds = target, (0.0, 0.0, 1.0, 1.0)
+
+    current = fig.gca() if fig.axes else None
     zorder = 1 + max((ax.get_zorder() for ax in fig.axes), default=0)
-    overlay_ax = fig.add_axes((0.0, 0.0, 1.0, 1.0), facecolor="none", zorder=zorder)
+    overlay_ax = fig.add_axes(bounds, facecolor="none", zorder=zorder)
     overlay_ax.set_xlim(0, 1)
     overlay_ax.set_ylim(0, 1)
     overlay_ax.axis("off")
-    if previous_ax is not None:
-        fig.sca(previous_ax)  # so that plt.xlabel() and friends still reach the chart
+    if isinstance(target, Axes):
+        # Stay on the chart when it moves, for example when a layout is applied.
+        overlay_ax.set_axes_locator(_SamePlace(target))
+    if current is not None:
+        fig.sca(current)  # so that plt.xlabel() and friends still reach the chart
+    return overlay_ax
 
+
+def _add_caption_bar(
+    fig: Figure,
+    lines: list[str],
+    *,
+    font: str,
+    color: str,
+    outline_color: str | None,
+    outline_width: float | None,
+    fontsize: float | None,
+    style: str,
+    text_kwargs: dict[str, Any],
+) -> None:
+    """Add a white bar with *lines* on top of *fig*, as tall as they need."""
+    points_wide = fig.get_figwidth() * 72
+    size = fontsize if fontsize is not None else points_wide / BAR_WIDTH_PER_FONTSIZE
+    family, font_path = resolve_font(font)
+    text = "\n".join(
+        wrap_paragraph(
+            apply_style(line, style),
+            load_font(font_path, max(1, round(size))),
+            int(points_wide - 2 * size * BAR_PADDING),
+        )
+        for line in lines
+        if line
+    )
+    effects = []
+    if outline_color is not None or outline_width is not None:
+        width = outline_width if outline_width is not None else config["outline_width"]
+        edge = outline_color or config["outline_color"]
+        effects = [
+            patheffects.Stroke(linewidth=width * 2, foreground=edge),
+            patheffects.Normal(),
+        ]
+
+    bar_ax = _overlay_axes(fig)
     try:
-        for text, pos in zip(lines, positions, strict=False):
-            if text:
-                _draw_meme_text(
-                    overlay_ax,
-                    text,
-                    pos,
-                    font=font,
-                    color=color,
-                    outline_color=outline_color,
-                    outline_width=outline_width,
-                    fontsize=fontsize,
-                    style=style,
-                    **text_kwargs,
-                )
+        caption = bar_ax.text(
+            BAR_PADDING * size / points_wide,
+            0.5,
+            text,
+            **{
+                **normalize_kwargs(
+                    dict(
+                        fontsize=size,
+                        fontfamily=family,
+                        fontweight=caption_weight(family),
+                        color=color,
+                        ha="left",
+                        va="center",
+                        linespacing=1.0,
+                        parse_math=False,
+                        path_effects=effects,
+                    ),
+                    Text,
+                ),
+                **normalize_kwargs(text_kwargs, Text),
+            },
+        )
+        text_height = caption.get_window_extent(_get_renderer(fig)).height / fig.dpi
+        bar_height = text_height + 2 * BAR_PADDING * size / 72
+        extend_figure(fig, top=bar_height)
     except BaseException:
-        overlay_ax.remove()
+        bar_ax.remove()
         raise
-
-    return fig
+    share = bar_height / fig.get_figheight()
+    bar_ax.set_position((0.0, 1.0 - share, 1.0, share))
+    bar_ax.add_patch(
+        Rectangle((0, 0), 1, 1, transform=bar_ax.transAxes, facecolor="white", linewidth=0)
+    )

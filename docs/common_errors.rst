@@ -190,13 +190,14 @@ Template 'distracted boyfriend' not found
 
 .. code-block:: text
 
-   TemplateNotFoundError: Template 'distracted boyfriend' not found. Search with memeplotlib.TemplateRegistry().search('distracted boyfriend') or `memeplotlib search distracted boyfriend`.
+   TemplateNotFoundError: Template 'distracted boyfriend' not found. Did you mean 'db' (Distracted Boyfriend)?
 
 A *template* is the picture a meme is built on. Each one has a short name
 called an ID, and that is what :func:`~memeplotlib.meme` needs. The ID is
 often not the name people use for the meme.
 
-Search for a word from the name to find the ID:
+If the message suggests a template, use the ID it gives. Otherwise, search for a
+word from the name to find the ID:
 
 .. code-block:: python
 
@@ -506,33 +507,6 @@ that picture.
 
 Charts
 ------
-
-.. _err-memify-axes:
-
-memify needs the figure
-~~~~~~~~~~~~~~~~~~~~~~~
-
-.. code-block:: text
-
-   TypeError: memify needs the figure, but it was given the axes. Pass fig, not ax (from fig, ax = plt.subplots()).
-
-memeplotlib 1.0.0 says ``'Axes' object has no attribute 'add_axes'`` instead.
-
-``plt.subplots()`` gives you two things. The *figure*, usually called
-``fig``, is the whole picture. The *axes*, usually called ``ax``, is the chart
-inside it. :func:`~memeplotlib.memify` needs the figure, and it was given the
-axes.
-
-Pass ``fig`` instead of ``ax``:
-
-.. code-block:: python
-
-   import matplotlib.pyplot as plt
-   import memeplotlib as memes
-
-   fig, ax = plt.subplots()
-   ax.bar(["Mon", "Tue", "Wed"], [2, 3, 7])
-   fig = memes.memify(fig, "coffee this week")
 
 .. _err-closed-figure:
 

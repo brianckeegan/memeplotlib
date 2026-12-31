@@ -115,6 +115,14 @@ def _isolated_cache_dir(tmp_path, monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def _fresh_registry(monkeypatch):
+    """Forget the template list that an earlier test may have loaded."""
+    from memeplotlib import _template
+
+    monkeypatch.setattr(_template, "_registry", None)
+
+
+@pytest.fixture(autouse=True)
 def _close_figures():
     """Close all matplotlib figures after each test to prevent memory leaks."""
     yield

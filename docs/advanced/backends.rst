@@ -9,7 +9,7 @@ picks for you:
     The memegen service renders the finished image server-side, matching
     memegen.link exactly. Used for memegen template IDs when you only set
     options memegen understands (``font``, ``color``, ``template_style``,
-    ``width``, ``height``, ``layout``, and others in
+    ``width``, ``height``, and others in
     :doc:`/url_construction`).
 ``"pillow"``
     The blank template is downloaded and captions are drawn locally with
@@ -17,8 +17,8 @@ picks for you:
     something memegen can't do: an explicit ``fontsize``,
     ``outline_color`` or ``outline_width``, an outline changed in
     ``config``, a ``style`` other than ``"upper"``, a font memegen doesn't
-    have, or per-line styling with
-    :meth:`Meme.line <memeplotlib.Meme.line>`.
+    have, ``layout="top"`` without an option that only memegen has, or
+    per-line styling with :meth:`Meme.line <memeplotlib.Meme.line>`.
 ``"matplotlib"``
     Captions are drawn as matplotlib text artists. Use it when you need
     extra :meth:`~matplotlib.axes.Axes.text` keyword arguments such as

@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING, Any
 import matplotlib as mpl
 
 from memeplotlib._alt import savefig_metadata
+from memeplotlib._rendering import fetch_animation
 
 if TYPE_CHECKING:
     from matplotlib.figure import Figure
@@ -29,10 +30,15 @@ def save_figure(fig: Figure, path: str | Path, alt_text: str | None, **kwargs: A
     """Save *fig* without borders, embedding *alt_text*; return the file written.
 
     Entries in *kwargs* (including those inside ``metadata``) take
-    precedence over the defaults.
+    precedence over the defaults. An animated meme saved in its own format is
+    written as memegen made it, because a figure holds only one frame.
     """
     fmt = kwargs.get("format")
     out = output_path(path) if fmt is None else Path(path).expanduser()
+    animation = fetch_animation(fig, out.suffix) if fmt is None else None
+    if animation is not None:
+        out.write_bytes(animation)
+        return out
     metadata = {**savefig_metadata(out, alt_text, fmt), **(kwargs.pop("metadata", None) or {})}
     if metadata:
         kwargs["metadata"] = metadata

@@ -70,7 +70,8 @@ fig, ax = memes.meme(
 
 ## Caption your own chart
 
-Make a chart, leave room above it, and add a caption with `memify`:
+Make a chart and add a caption with `memify`. `make_room=True` adds space for the
+caption, so that it covers nothing:
 
 ```python
 import matplotlib.pyplot as plt
@@ -79,8 +80,7 @@ import memeplotlib as memes
 fig, ax = plt.subplots()
 ax.bar(["Mon", "Tue", "Wed", "Thu", "Fri"], [1, 2, 2, 4, 7])
 ax.set_title("Cups of coffee this week")
-fig.subplots_adjust(top=0.75)
-fig = memes.memify(fig, "exam week", savefig="my_chart.png")
+fig = memes.memify(fig, "exam week", make_room=True, savefig="my_chart.png")
 ```
 
 <img width="400" alt="Bar chart titled 'Cups of coffee this week', rising from 1 on Monday to 7 on Friday, with the caption 'exam week' above the title." src="https://raw.githubusercontent.com/brianckeegan/memeplotlib/main/docs/_static/examples/ug_chart_top.png">
