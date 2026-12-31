@@ -2,43 +2,31 @@
 
 from __future__ import annotations
 
+import io
 import re
 import warnings
 
 import matplotlib
 import numpy as np
 import pytest
+import pytest_socket
+import responses
+from PIL import Image
 
 matplotlib.use("Agg")  # Non-interactive backend for testing
 import matplotlib.pyplot as plt  # noqa: E402
 
+from memeplotlib import _template, config  # noqa: E402
+from memeplotlib._cache import default_cache  # noqa: E402
 from memeplotlib._template import DEFAULT_TEXT_POSITIONS, Template  # noqa: E402
 
+API_BASE = "https://api.memegen.link"
 
-# Tests that pre-date the v0.5.0 backend split assume the old blank-image-
-# fetch + matplotlib draw flow. Force ``backend="matplotlib"`` for those
-# legacy tests via a config snapshot fixture; new tests for the memegen
-# and pillow backends opt in explicitly with ``backend=...``.
-@pytest.fixture(autouse=True)
-def _legacy_matplotlib_backend(request):
-    """Default tests to the legacy matplotlib backend.
 
-    Tests opt out by adding ``@pytest.mark.uses_default_backend``; in that
-    case ``config["backend"]`` is left at its default (``"auto"``) so the
-    test exercises the new dispatcher.
-    """
-    from memeplotlib import config
-
-    if request.node.get_closest_marker("uses_default_backend"):
-        yield
-        return
-
-    original = config["backend"]
-    config["backend"] = "matplotlib"
-    try:
-        yield
-    finally:
-        config["backend"] = original
+@pytest.fixture
+def matplotlib_backend(monkeypatch):
+    """Draw captions with matplotlib. Without this, tests get what users get."""
+    monkeypatch.setitem(config, "backend", "matplotlib")
 
 
 def memegen_rendered_pattern(template_id: str = ".+") -> re.Pattern[str]:
@@ -53,12 +41,59 @@ def memegen_rendered_pattern(template_id: str = ".+") -> re.Pattern[str]:
     )
 
 
+RENDERED_BUZZ = memegen_rendered_pattern("buzz")
+
+
+def template_json(template_id: str = "buzz", **changes: object) -> dict[str, object]:
+    """What memegen says about a template."""
+    return {
+        "id": template_id,
+        "name": "Buzz Lightyear" if template_id == "buzz" else template_id.title(),
+        "lines": 2,
+        "overlays": 0,
+        "styles": [],
+        "blank": f"{API_BASE}/images/{template_id}.png",
+        "keywords": [],
+        "example": {"text": []},
+        **changes,
+    }
+
+
 def user_warnings(record) -> list[warnings.WarningMessage]:
     """The plain ``UserWarning``s in *record*, which is all memeplotlib emits.
 
     Older matplotlib releases also trigger pyparsing's own subclass of it.
     """
     return [w for w in record if w.category is UserWarning]
+
+
+@pytest.fixture
+def png_bytes() -> bytes:
+    """A small PNG file."""
+    rng = np.random.default_rng(seed=7)
+    buffer = io.BytesIO()
+    pixels = rng.integers(0, 255, (80, 160, 3), dtype=np.uint8)
+    Image.fromarray(pixels).save(buffer, format="PNG")
+    return buffer.getvalue()
+
+
+@pytest.fixture
+def memegen(png_bytes):
+    """A stand-in for the memegen service that knows only the buzz template.
+
+    ``memegen.calls`` holds the requests. Use ``memegen.upsert`` to change an answer.
+    """
+    with responses.RequestsMock(assert_all_requests_are_fired=False) as mock:
+        mock.get(f"{API_BASE}/templates/", json=[])
+        mock.get(f"{API_BASE}/templates/buzz", json=template_json())
+        mock.get(f"{API_BASE}/images/buzz.png", body=png_bytes)
+        mock.get(RENDERED_BUZZ, body=png_bytes)
+        yield mock
+
+
+def requested(mock) -> list[str]:
+    """The addresses that were asked for, in order."""
+    return [str(call.request.url) for call in mock.calls]
 
 
 @pytest.fixture
@@ -71,11 +106,8 @@ def sample_image() -> np.ndarray:
 @pytest.fixture
 def sample_image_file(tmp_path, sample_image) -> str:
     """Write a sample image to a temp file and return its path."""
-    from PIL import Image
-
-    img = Image.fromarray(sample_image)
     path = tmp_path / "test_image.png"
-    img.save(str(path))
+    Image.fromarray(sample_image).save(path)
     return str(path)
 
 
@@ -95,8 +127,6 @@ def sample_template(sample_image) -> Template:
 @pytest.fixture(autouse=True)
 def _fresh_shared_cache_memory():
     """Empty the shared in-memory image LRU so tests can't see each other's images."""
-    from memeplotlib._cache import default_cache
-
     default_cache()._memory.clear()
     yield
     default_cache()._memory.clear()
@@ -109,16 +139,12 @@ def _isolated_cache_dir(tmp_path, monkeypatch):
     Keeps tests from reading or writing the user's real cache when
     ``config["cache_enabled"]`` is left on.
     """
-    from memeplotlib import config
-
     monkeypatch.setitem(config, "cache_dir", str(tmp_path / "memeplotlib-cache"))
 
 
 @pytest.fixture(autouse=True)
 def _fresh_registry(monkeypatch):
     """Forget the template list that an earlier test may have loaded."""
-    from memeplotlib import _template
-
     monkeypatch.setattr(_template, "_registry", None)
 
 
@@ -156,7 +182,6 @@ def _block_real_network(request):
     if request.node.get_closest_marker("allow_network"):
         yield
         return
-    pytest_socket = pytest.importorskip("pytest_socket")
     pytest_socket.disable_socket(allow_unix_socket=True)
     try:
         yield

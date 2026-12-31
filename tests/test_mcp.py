@@ -3,11 +3,12 @@
 from __future__ import annotations
 
 import base64
+import inspect
 import io
 import json
 from pathlib import Path
 
-import numpy as np
+import matplotlib.pyplot as plt
 import pytest
 import responses
 from PIL import Image
@@ -15,43 +16,11 @@ from PIL import Image
 mcp = pytest.importorskip("mcp", reason="MCP extra not installed")
 from mcp.server.mcpserver.exceptions import ToolError  # noqa: E402
 
-from memeplotlib import _mcp  # noqa: E402  imported after mcp guard
-
-API_BASE = "https://api.memegen.link"
-
-
-@pytest.fixture
-def fake_png_bytes():
-    rng = np.random.default_rng(seed=7)
-    img = Image.fromarray(rng.integers(0, 255, (100, 200, 3), dtype=np.uint8))
-    buf = io.BytesIO()
-    img.save(buf, format="PNG")
-    return buf.getvalue()
-
-
-@pytest.fixture(autouse=True)
-def _isolate_registry(tmp_path, monkeypatch):
-    """Reset the module-level registry singleton and force cache to tmp."""
-    import memeplotlib._template as t
-    from memeplotlib import config
-
-    monkeypatch.setitem(config, "cache_dir", str(tmp_path / "cache"))
-    monkeypatch.setitem(config, "cache_enabled", False)
-    original = t._registry
-    t._registry = None
-    yield
-    t._registry = original
+from memeplotlib import _mcp, meme  # noqa: E402  imported after mcp guard
+from tests.conftest import API_BASE, template_json  # noqa: E402
 
 
 class TestServerSurface:
-    def test_server_is_named_memeplotlib(self):
-        assert _mcp.server.name == "memeplotlib"
-
-    def test_main_is_callable(self):
-        # We don't actually run the server (it would block on stdio); we just
-        # confirm the entry point exists with the expected signature.
-        assert callable(_mcp.main)
-
     def test_main_keeps_stdout_clean(self, monkeypatch, capsys):
         # stdout carries JSON-RPC on the stdio transport; a banner there
         # breaks the client handshake.
@@ -63,111 +32,40 @@ class TestServerSurface:
 
 
 class TestRenderMemeTool:
-    @responses.activate
-    def test_render_returns_image_content_path_and_alt_text(self, fake_png_bytes, tmp_path):
-        responses.add(responses.GET, f"{API_BASE}/templates/", json=[])
-        responses.add(
-            responses.GET,
-            f"{API_BASE}/templates/buzz",
-            json={
-                "id": "buzz",
-                "name": "Buzz",
-                "lines": 2,
-                "blank": f"{API_BASE}/images/buzz.png",
-                "keywords": [],
-                "example": {"text": []},
-            },
-        )
-        responses.add(
-            responses.GET,
-            f"{API_BASE}/images/buzz.png",
-            body=fake_png_bytes,
-            content_type="image/png",
-        )
-
+    def test_returns_image_content_path_and_alt_text(self, memegen, tmp_path):
         out = tmp_path / "out.png"
-        result = _mcp.render_meme_tool(
-            template="buzz",
-            top="hello",
-            bottom="world",
-            out_path=str(out),
-        )
+        result = _mcp.render_meme_tool("buzz", top="hello", bottom="world", out_path=str(out))
         image, text = result.content
-        assert image.type == "image"
-        assert image.mime_type == "image/png"
+        assert (image.type, image.mime_type) == ("image", "image/png")
         assert base64.b64decode(image.data) == out.read_bytes()
         assert result.structured_content["path"] == str(out)
-        assert result.structured_content["alt_text"].startswith('Meme using the "Buzz" template.')
+        assert result.structured_content["alt_text"].startswith(
+            'Meme using the "Buzz Lightyear" template.'
+        )
         # Clients that ignore structured content still get path + alt text.
         assert json.loads(text.text) == result.structured_content
 
-    @responses.activate
-    def test_render_closes_its_figures(self, fake_png_bytes, tmp_path):
-        import matplotlib.pyplot as plt
-
-        responses.add(responses.GET, f"{API_BASE}/templates/", json=[])
-        responses.add(
-            responses.GET,
-            f"{API_BASE}/templates/buzz",
-            json={
-                "id": "buzz",
-                "name": "Buzz",
-                "lines": 2,
-                "blank": f"{API_BASE}/images/buzz.png",
-            },
-        )
-        responses.add(
-            responses.GET,
-            f"{API_BASE}/images/buzz.png",
-            body=fake_png_bytes,
-            content_type="image/png",
-        )
-
-        before = plt.get_fignums()
+    def test_closes_its_figures(self, memegen, tmp_path):
+        mine = plt.figure()
         for i in range(3):
-            _mcp.render_meme_tool(
-                template="buzz", top=f"call {i}", out_path=str(tmp_path / f"{i}.png")
-            )
-        assert plt.get_fignums() == before
+            _mcp.render_meme_tool("buzz", top="hello", out_path=str(tmp_path / f"{i}.png"))
+        assert plt.get_fignums() == [mine.number]
 
-    def test_render_closes_figures_on_error(self, tmp_path, monkeypatch):
-        import matplotlib.pyplot as plt
-
+    def test_closes_figures_on_error(self, tmp_path, monkeypatch):
         def boom(*args, **kwargs):
             plt.figure()
             raise RuntimeError("render failed")
 
         monkeypatch.setattr(_mcp, "_meme", boom)
-        before = plt.get_fignums()
         with pytest.raises(RuntimeError):
-            _mcp.render_meme_tool(template="buzz", out_path=str(tmp_path / "x.png"))
-        assert plt.get_fignums() == before
+            _mcp.render_meme_tool("buzz", out_path=str(tmp_path / "x.png"))
+        assert not plt.get_fignums()
 
-    @responses.activate
-    def test_render_without_out_path_uses_tempfile(self, fake_png_bytes):
-        responses.add(responses.GET, f"{API_BASE}/templates/", json=[])
-        responses.add(
-            responses.GET,
-            f"{API_BASE}/templates/buzz",
-            json={
-                "id": "buzz",
-                "name": "Buzz",
-                "lines": 2,
-                "blank": f"{API_BASE}/images/buzz.png",
-                "keywords": [],
-                "example": {"text": []},
-            },
-        )
-        responses.add(
-            responses.GET,
-            f"{API_BASE}/images/buzz.png",
-            body=fake_png_bytes,
-            content_type="image/png",
-        )
-
-        result = _mcp.render_meme_tool(template="buzz", top="hi")
-        assert result.structured_content["path"].endswith(".png")
-        assert "memeplotlib-" in result.structured_content["path"]
+    def test_without_out_path_uses_a_temporary_file(self, memegen, tmp_path, monkeypatch):
+        monkeypatch.setattr(_mcp.tempfile, "tempdir", str(tmp_path))
+        path = Path(_mcp.render_meme_tool("buzz", top="hi").structured_content["path"])
+        assert path.parent == tmp_path
+        assert path.match("memeplotlib-*.png")
 
 
 class TestSearchAndList:
@@ -176,20 +74,7 @@ class TestSearchAndList:
         responses.add(
             responses.GET,
             f"{API_BASE}/templates/",
-            json=[
-                {
-                    "id": "drake",
-                    "name": "Drake",
-                    "blank": f"{API_BASE}/images/drake.png",
-                    "keywords": ["drake"],
-                },
-                {
-                    "id": "buzz",
-                    "name": "Buzz",
-                    "blank": f"{API_BASE}/images/buzz.png",
-                    "keywords": ["buzz"],
-                },
-            ],
+            json=[template_json("drake"), template_json("buzz")],
         )
         results = _mcp.search_templates_tool("drake")
         assert len(results) == 1
@@ -201,10 +86,7 @@ class TestSearchAndList:
         responses.add(
             responses.GET,
             f"{API_BASE}/templates/",
-            json=[
-                {"id": "buzz", "name": "Buzz"},
-                {"id": "drake", "name": "Drake"},
-            ],
+            json=[template_json("buzz"), template_json("drake")],
         )
         results = _mcp.list_templates_tool()
         assert len(results) == 2
@@ -222,8 +104,6 @@ class TestRenderMemeToolForwarding:
             calls.append((args, kwargs))
             # The tool returns the saved file as image content, so write a real PNG.
             Image.new("RGB", (4, 4)).save(kwargs["savefig"])
-            import matplotlib.pyplot as plt
-
             return plt.subplots()
 
         monkeypatch.setattr(_mcp, "_meme", fake_meme)
@@ -262,6 +142,12 @@ class TestRenderMemeToolForwarding:
         assert kwargs["background"] == "https://example.com/bg.png"
         assert kwargs["dpi"] == 72
 
+    def test_every_option_of_meme_is_offered(self):
+        """Except those that make no sense for an assistant."""
+        offered = set(inspect.signature(_mcp.render_meme_tool).parameters)
+        options = set(inspect.signature(meme).parameters) - {"text_kwargs"}
+        assert options - offered == {"ax", "figsize", "savefig", "show", "overlays"}
+
     def test_unset_options_are_not_forwarded(self, spy, tmp_path):
         # meme() relies on sentinel defaults to pick a backend, so the tool
         # must not pass explicit None for knobs the client left unset.
@@ -282,8 +168,6 @@ class TestWireFormat:
 
         def fake_meme(*args, **kwargs):
             Image.new("RGB", (4, 4)).save(kwargs["savefig"])
-            import matplotlib.pyplot as plt
-
             return plt.subplots()
 
         monkeypatch.setattr(_mcp, "_meme", fake_meme)
@@ -325,7 +209,8 @@ class TestOutputFiles:
         _mcp.render_meme_tool(
             template=sample_image_file, top="hi", out_path=str(existing), overwrite=True
         )
-        assert Image.open(existing).format == "PNG"
+        with Image.open(existing) as img:
+            assert img.format == "PNG"
 
     def test_failed_render_leaves_no_temporary_file(self, tmp_path, monkeypatch):
         monkeypatch.setattr(_mcp.tempfile, "tempdir", str(tmp_path))
@@ -339,8 +224,6 @@ def test_concurrent_calls_do_not_close_each_others_figures(monkeypatch, tmp_path
     import threading
     import time
     from concurrent.futures import ThreadPoolExecutor
-
-    import matplotlib.pyplot as plt
 
     barrier = threading.Barrier(4)
     survived = []
@@ -388,8 +271,6 @@ def test_clients_see_the_reason_for_a_failure():
 
 
 def test_tool_schema_survives_error_handling():
-    import inspect
-
     assert inspect.signature(_mcp.search_templates_tool).parameters.keys() == {"query"}
     assert "overwrite" in inspect.signature(_mcp.render_meme_tool).parameters
 

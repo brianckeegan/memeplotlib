@@ -11,8 +11,6 @@ from PIL import Image
 
 from memeplotlib import Meme, TemplateNotFoundError, gallery, get_alt_text, grid, preview
 
-pytestmark = pytest.mark.uses_default_backend
-
 API_BASE = "https://api.memegen.link"
 
 

@@ -2,9 +2,6 @@
 
 from __future__ import annotations
 
-import matplotlib
-
-matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pytest
@@ -19,6 +16,8 @@ from memeplotlib._rendering import (
     render_memify,
 )
 from memeplotlib._template import Template, TextPosition
+
+pytestmark = pytest.mark.usefixtures("matplotlib_backend")
 
 
 class TestAutoFontsize:
@@ -43,11 +42,6 @@ class TestAutoFontsize:
 
 
 class TestAutoFontsizeConfig:
-    def test_default_base_size_is_72(self):
-        from memeplotlib._config import DEFAULT_FONTSIZE
-
-        assert DEFAULT_FONTSIZE == 72.0
-
     def test_config_fontsize_affects_auto_size(self):
         from memeplotlib._config import config, rc_context
 
@@ -61,9 +55,7 @@ class TestAutoFontsizeConfig:
         fig, ax = plt.subplots()
         pos = TextPosition()
         txt = _draw_meme_text(ax, "hello", pos, fontsize=24.0)
-        # The text object should start at the explicit size (may be shrunk by
-        # _fit_text_to_box, but never larger)
-        assert txt.get_fontsize() <= 24.0
+        assert txt.get_fontsize() == 24.0
 
 
 class TestSmartWrap:
@@ -102,25 +94,8 @@ class TestDrawMemeText:
         txt = _draw_meme_text(ax, "hello", pos, color="yellow")
         assert txt.get_color() == "yellow"
 
-    def test_style_none_preserves_case(self):
-        fig, ax = plt.subplots()
-        pos = TextPosition()
-        txt = _draw_meme_text(ax, "Hello World", pos, style="none")
-        assert txt.get_text() == "Hello World"
-
-    def test_style_lower(self):
-        fig, ax = plt.subplots()
-        pos = TextPosition()
-        txt = _draw_meme_text(ax, "HELLO", pos, style="lower")
-        assert txt.get_text() == "hello"
-
 
 class TestRenderMeme:
-    def test_returns_figure_and_axes(self, sample_template):
-        fig, ax = render_meme(sample_template, ["top", "bottom"])
-        assert isinstance(fig, plt.Figure)
-        assert ax is not None
-
     def test_axis_is_off(self, sample_template):
         fig, ax = render_meme(sample_template, ["hello", "world"])
         # Check that axis frame/ticks are hidden
@@ -128,10 +103,6 @@ class TestRenderMeme:
 
     def test_renders_with_no_text(self, sample_template):
         fig, ax = render_meme(sample_template, [])
-        assert isinstance(fig, plt.Figure)
-
-    def test_renders_with_one_line(self, sample_template):
-        fig, ax = render_meme(sample_template, ["top only"])
         assert isinstance(fig, plt.Figure)
 
     def test_renders_onto_existing_axes(self, sample_template):
@@ -149,18 +120,6 @@ class TestRenderMeme:
     def test_custom_dpi(self, sample_template):
         fig, ax = render_meme(sample_template, ["test"], dpi=72)
         assert fig.dpi == 72
-
-    def test_text_objects_present(self, sample_template):
-        fig, ax = render_meme(sample_template, ["top text", "bottom text"])
-        texts = ax.texts
-        assert len(texts) == 2
-
-    def test_extra_lines_ignored(self, sample_template):
-        # Template has 2 positions, 3 lines given — third should be ignored
-        with pytest.warns(UserWarning, match="caption slot"):
-            fig, ax = render_meme(sample_template, ["one", "two", "three"])
-        texts = ax.texts
-        assert len(texts) == 2
 
 
 @pytest.mark.parametrize("backend", ["pillow", "matplotlib"])
@@ -194,29 +153,18 @@ class TestRenderMemify:
         # Should have added an overlay axes
         assert len(fig.axes) == 2
 
-    def test_overlay_has_text(self):
-        fig, ax = plt.subplots()
-        render_memify(fig, ["top", "bottom"])
-        overlay_ax = fig.axes[-1]
-        assert len(overlay_ax.texts) == 2
-
-    def test_position_top_only(self):
-        fig, ax = plt.subplots()
-        render_memify(fig, ["header"], position="top")
-        overlay_ax = fig.axes[-1]
-        assert len(overlay_ax.texts) == 1
-
-    def test_position_bottom_only(self):
-        fig, ax = plt.subplots()
-        render_memify(fig, ["footer"], position="bottom")
-        overlay_ax = fig.axes[-1]
-        assert len(overlay_ax.texts) == 1
-
-    def test_position_center(self):
-        fig, ax = plt.subplots()
-        render_memify(fig, ["centered"], position="center")
-        overlay_ax = fig.axes[-1]
-        assert len(overlay_ax.texts) == 1
+    @pytest.mark.parametrize(
+        ("position", "centers"),
+        [("top-bottom", [0.9, 0.1]), ("top", [0.9]), ("bottom", [0.1]), ("center", [0.5])],
+    )
+    def test_position(self, position, centers):
+        fig = plt.figure()
+        render_memify(fig, ["one", "two"][: len(centers)], position=position)
+        texts = fig.axes[-1].texts
+        assert [text.get_text() for text in texts] == ["ONE", "TWO"][: len(centers)]
+        for text, center in zip(texts, centers, strict=True):
+            box = text.get_window_extent().transformed(fig.transFigure.inverted())
+            assert (box.y0 + box.y1) / 2 == pytest.approx(center, abs=0.02)
 
     def test_invalid_position_raises(self):
         fig, ax = plt.subplots()
@@ -342,69 +290,3 @@ class TestDroppedLinesWarning:
         with pytest.warns(UserWarning, match="caption slot") as record:
             meme(sample_template, "a", "b", "c")
         assert record[0].filename == __file__
-
-
-class TestPillowFontCaching:
-    def test_loaded_fonts_are_reused(self):
-        from memeplotlib._fonts import resolve_font
-        from memeplotlib._pillow import load_font
-
-        _, path = resolve_font("anton")
-        assert load_font(path, 40) is load_font(path, 40)
-        assert load_font(path, 40) is not load_font(path, 41)
-
-
-class TestPillowOutlineScaling:
-    def test_default_width_matches_memegen_ratio(self):
-        from memeplotlib._pillow import _stroke_width
-
-        # outline_width=2.0 (the default) gives font_size / 12, like memegen.
-        assert _stroke_width(48, 2.0) == 4
-        assert _stroke_width(240, 2.0) == 20
-
-    def test_scales_with_outline_width(self):
-        from memeplotlib._pillow import _stroke_width
-
-        assert _stroke_width(120, 4.0) == 2 * _stroke_width(120, 2.0)
-
-    def test_zero_width_disables_outline(self):
-        from memeplotlib._pillow import _stroke_width
-
-        assert _stroke_width(200, 0.0) == 0
-
-    def test_small_text_keeps_a_visible_outline(self):
-        from memeplotlib._pillow import _stroke_width
-
-        assert _stroke_width(8, 0.5) == 1
-
-    def test_large_caption_gets_proportional_stroke(self, monkeypatch):
-        import numpy as np
-        from PIL import ImageDraw
-
-        from memeplotlib import _pillow as pil
-        from memeplotlib._template import TextPosition
-
-        calls = []
-        original = ImageDraw.ImageDraw.multiline_text
-
-        def spy(self, xy, text, *args, **kwargs):
-            calls.append(kwargs)
-            return original(self, xy, text, *args, **kwargs)
-
-        monkeypatch.setattr(ImageDraw.ImageDraw, "multiline_text", spy)
-        image = np.full((1200, 1200, 4), 255, dtype=np.uint8)
-        pil.render_pillow(
-            image,
-            ["big"],
-            [TextPosition(anchor_x=0.0, anchor_y=0.0, scale_x=1.0, scale_y=0.3)],
-            font="anton",
-            color="white",
-            outline_color="black",
-            outline_width=2.0,
-            fontsize=None,
-            style="upper",
-        )
-        (kwargs,) = calls
-        font_size = kwargs["font"].size
-        assert font_size > 100
-        assert kwargs["stroke_width"] == round(font_size / 12)

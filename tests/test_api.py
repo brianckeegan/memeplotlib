@@ -1,91 +1,64 @@
-"""Tests for the functional (simple) API."""
+"""Tests for the functions ``meme`` and ``memify``: showing, saving and returning."""
 
 from __future__ import annotations
 
-import matplotlib
-
-matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import pytest
+from PIL import Image
 
-from memeplotlib._api import meme, memify
+from memeplotlib import Meme, meme, memify
 
 
-class TestMemeFunction:
-    def test_returns_figure_axes(self, sample_template, mocker):
-        mocker.patch("memeplotlib._api._resolve_template", return_value=sample_template)
-        mocker.patch("matplotlib.pyplot.show")
-        fig, ax = meme("test", "top", "bottom")
-        assert isinstance(fig, plt.Figure)
-        assert ax is not None
+@pytest.fixture
+def shown(monkeypatch):
+    """Count the calls of plt.show()."""
+    calls = []
+    monkeypatch.setattr(plt, "show", lambda: calls.append(True))
+    return calls
 
-    def test_show_false_no_plt_show(self, sample_template, mocker):
-        mocker.patch("memeplotlib._api._resolve_template", return_value=sample_template)
-        mock_show = mocker.patch("matplotlib.pyplot.show")
-        fig, ax = meme("test", "hello", show=False)
-        mock_show.assert_not_called()
 
-    def test_show_true_calls_plt_show(self, sample_template, mocker):
-        mocker.patch("memeplotlib._api._resolve_template", return_value=sample_template)
-        mock_show = mocker.patch("matplotlib.pyplot.show")
-        meme("test", "hello", show=True)
-        mock_show.assert_called_once()
+class TestMeme:
+    def test_returns_figure_and_axes(self, sample_template):
+        fig, ax = meme(sample_template, "top", "bottom")
+        assert ax in fig.axes
 
-    def test_savefig(self, sample_template, mocker, tmp_path):
-        mocker.patch("memeplotlib._api._resolve_template", return_value=sample_template)
-        mocker.patch("matplotlib.pyplot.show")
-        output = tmp_path / "meme.png"
-        meme("test", "top", "bottom", savefig=str(output))
-        assert output.exists()
-        assert output.stat().st_size > 0
-
-    def test_custom_figsize(self, sample_template, mocker):
-        mocker.patch("memeplotlib._api._resolve_template", return_value=sample_template)
-        mocker.patch("matplotlib.pyplot.show")
-        fig, ax = meme("test", "hello", figsize=(4, 3))
-        w, h = fig.get_size_inches()
-        assert w == pytest.approx(4)
-        assert h == pytest.approx(3)
-
-    def test_render_onto_existing_axes(self, sample_template, mocker):
-        mocker.patch("memeplotlib._api._resolve_template", return_value=sample_template)
-        mocker.patch("matplotlib.pyplot.show")
+    def test_draws_on_your_axes(self, sample_template):
         fig, ax = plt.subplots()
-        fig_out, ax_out = meme("test", "text", ax=ax)
-        assert fig_out is fig
-        assert ax_out is ax
+        assert meme(sample_template, "text", ax=ax) == (fig, ax)
+
+    def test_figsize(self, sample_template):
+        fig, _ = meme(sample_template, "hello", figsize=(4, 3))
+        assert tuple(fig.get_size_inches()) == (4, 3)
+
+    def test_shows_only_when_asked(self, sample_template, shown):
+        meme(sample_template, "hello")
+        assert not shown
+        meme(sample_template, "hello", show=True)
+        assert shown == [True]
 
 
-class TestMemifyFunction:
-    def test_returns_figure(self, mocker):
-        mocker.patch("matplotlib.pyplot.show")
-        fig, ax = plt.subplots()
-        ax.plot([1, 2], [3, 4])
-        result = memify(fig, "stonks")
-        assert result is fig
+class TestMemify:
+    def test_returns_the_figure(self):
+        fig, _ = plt.subplots()
+        assert memify(fig, "stonks") is fig
 
-    def test_adds_overlay(self, mocker):
-        mocker.patch("matplotlib.pyplot.show")
-        fig, ax = plt.subplots()
-        memify(fig, "top", "bottom")
-        assert len(fig.axes) == 2
+    def test_shows_only_when_asked(self, shown):
+        memify(plt.figure(), "hello")
+        assert not shown
+        memify(plt.figure(), "hello", show=True)
+        assert shown == [True]
 
-    def test_savefig(self, mocker, tmp_path):
-        mocker.patch("matplotlib.pyplot.show")
-        fig, ax = plt.subplots()
-        output = tmp_path / "memified.png"
-        memify(fig, "stonks", savefig=str(output))
-        assert output.exists()
 
-    def test_show_false(self, mocker):
-        mock_show = mocker.patch("matplotlib.pyplot.show")
-        fig, ax = plt.subplots()
-        memify(fig, "test", show=False)
-        mock_show.assert_not_called()
-
-    def test_position_options(self, mocker):
-        mocker.patch("matplotlib.pyplot.show")
-        for pos in ("top-bottom", "top", "bottom", "center"):
-            fig, ax = plt.subplots()
-            result = memify(fig, "text", position=pos)
-            assert result is fig
+@pytest.mark.parametrize("dpi", [50, 100, None])
+def test_saved_files_have_the_dpi_you_ask_for(sample_template, tmp_path, dpi):
+    """The default figure is 8 inches wide; the default dpi is 150."""
+    out = tmp_path / "out.png"
+    fig = plt.figure(figsize=(8, 4))
+    for save in (
+        lambda: meme(sample_template, "hello", dpi=dpi, savefig=out),
+        lambda: Meme(sample_template, "hello").save(out, **({"dpi": dpi} if dpi else {})),
+        lambda: memify(fig, "hello", savefig=out) if dpi is None else None,
+    ):
+        save()
+        with Image.open(out) as img:
+            assert img.width == 8 * (dpi or 150)

@@ -22,8 +22,6 @@ from memeplotlib._template import DEFAULT_TEXT_POSITIONS, Template
 from memeplotlib._url import memegen_drops
 from tests.conftest import user_warnings
 
-pytestmark = pytest.mark.uses_default_backend
-
 FONT = resolve_font("impact")[1]
 STYLE = {
     "font": "impact",

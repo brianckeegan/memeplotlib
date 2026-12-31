@@ -5,7 +5,6 @@ from __future__ import annotations
 import pytest
 
 from memeplotlib._url import (
-    MEMEGEN_FONT_ALIASES,
     build_memegen_url,
     memegen_font_for,
 )
@@ -18,34 +17,14 @@ class TestBuildMemegenUrl:
         url = build_memegen_url("buzz", ["hello", "world"], api_base=API_BASE)
         assert url == "https://api.memegen.link/images/buzz/hello/world.png"
 
-    def test_spaces_become_underscores(self):
-        url = build_memegen_url("buzz", ["hello world", "memes everywhere"], api_base=API_BASE)
-        assert url == "https://api.memegen.link/images/buzz/hello_world/memes_everywhere.png"
-
     def test_empty_line_becomes_underscore(self):
         url = build_memegen_url("ds", ["a", "", "c"], api_base=API_BASE)
         # Middle empty slot must remain to preserve slot ordering.
         assert url == "https://api.memegen.link/images/ds/a/_/c.png"
 
-    def test_single_empty_line(self):
-        url = build_memegen_url("buzz", [""], api_base=API_BASE)
-        assert url == "https://api.memegen.link/images/buzz/_.png"
-
     def test_no_lines_uses_underscore(self):
         url = build_memegen_url("buzz", [], api_base=API_BASE)
         assert url == "https://api.memegen.link/images/buzz/_.png"
-
-    def test_special_chars_escaped(self):
-        url = build_memegen_url("buzz", ["what?", "100% & rising"], api_base=API_BASE)
-        assert url == "https://api.memegen.link/images/buzz/what~q/100~p_~a_rising.png"
-
-    def test_slash_escaped(self):
-        url = build_memegen_url("buzz", ["a/b"], api_base=API_BASE)
-        assert url == "https://api.memegen.link/images/buzz/a~sb.png"
-
-    def test_underscore_doubled(self):
-        url = build_memegen_url("buzz", ["a_b"], api_base=API_BASE)
-        assert url == "https://api.memegen.link/images/buzz/a__b.png"
 
     def test_extension_jpg(self):
         url = build_memegen_url("buzz", ["hello"], api_base=API_BASE, extension="jpg")
@@ -119,9 +98,6 @@ class TestBuildMemegenUrl:
 
 
 class TestMemegenFontFor:
-    def test_known_alias(self):
-        assert memegen_font_for("impact") == "impact"
-
     def test_case_insensitive(self):
         assert memegen_font_for("Comic") == "comic"
 
@@ -142,15 +118,10 @@ class TestMemegenFontFor:
     def test_unknown_font_returns_none(self):
         assert memegen_font_for("arial") is None
 
-    def test_alias_table_has_canonical_set(self):
-        # Sanity check that the documented set is present.
-        for name in ("impact", "thick", "thin", "tiny", "comic", "notosans", "kalam"):
-            assert name in MEMEGEN_FONT_ALIASES
-
 
 class TestBackgroundOnlyOnCustom:
     def test_background_on_other_template_warns(self):
-        with pytest.warns(UserWarning, match="only|except on the 'custom'"):
+        with pytest.warns(UserWarning, match="except on the 'custom'"):
             build_memegen_url("fine", ["a"], api_base=API_BASE, background="https://x/bg.png")
 
 

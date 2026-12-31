@@ -10,8 +10,6 @@ from PIL import Image
 from memeplotlib import Meme, Template, TextPosition, get_alt_text, meme
 from tests.conftest import user_warnings
 
-pytestmark = pytest.mark.uses_default_backend
-
 
 class TestSources:
     @pytest.mark.parametrize(

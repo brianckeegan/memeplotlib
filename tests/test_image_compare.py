@@ -11,8 +11,6 @@ pictures would differ between platforms.
 from __future__ import annotations
 
 import matplotlib
-
-matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import pytest  # noqa: E402
 from PIL import Image, ImageFont  # noqa: E402
@@ -41,18 +39,21 @@ def local_template(tmp_path):
     return str(path)
 
 
+@pytest.mark.usefixtures("matplotlib_backend")
 @pytest.mark.mpl_image_compare(baseline_dir=_BASELINE_DIR, tolerance=_TOLERANCE)
 def test_meme_local_template(local_template):
     fig, _ = meme(local_template, "TOP CAPTION", "BOTTOM CAPTION", font=_BUNDLED_FONT)
     return fig
 
 
+@pytest.mark.usefixtures("matplotlib_backend")
 @pytest.mark.mpl_image_compare(baseline_dir=_BASELINE_DIR, tolerance=_TOLERANCE)
 def test_meme_custom_color(local_template):
     fig, _ = meme(local_template, "yellow", color="yellow", font=_BUNDLED_FONT)
     return fig
 
 
+@pytest.mark.usefixtures("matplotlib_backend")
 @pytest.mark.mpl_image_compare(baseline_dir=_BASELINE_DIR, tolerance=_TOLERANCE)
 def test_memify_overlay():
     fig, ax = plt.subplots(figsize=(6, 4))
@@ -80,7 +81,6 @@ def basic_layout(monkeypatch):
 
 
 @pytest.mark.usefixtures("basic_layout")
-@pytest.mark.uses_default_backend
 @pytest.mark.mpl_image_compare(baseline_dir=_BASELINE_DIR, tolerance=_TOLERANCE)
 def test_photo_captions(local_template):
     fig, _ = meme(
@@ -93,7 +93,6 @@ def test_photo_captions(local_template):
 
 
 @pytest.mark.usefixtures("basic_layout")
-@pytest.mark.uses_default_backend
 @pytest.mark.mpl_image_compare(baseline_dir=_BASELINE_DIR, tolerance=_TOLERANCE)
 def test_photo_three_styled_captions(local_template):
     styled = Meme(local_template, "one", "two", "three", font=_BUNDLED_FONT, outline_width=4)
@@ -101,7 +100,6 @@ def test_photo_three_styled_captions(local_template):
 
 
 @pytest.mark.usefixtures("basic_layout")
-@pytest.mark.uses_default_backend
 @pytest.mark.mpl_image_compare(baseline_dir=_BASELINE_DIR, tolerance=20)
 def test_photo_caption_bar(local_template):
     # The bar is one pixel taller with older versions of Pillow.
@@ -111,7 +109,6 @@ def test_photo_caption_bar(local_template):
 
 
 @pytest.mark.usefixtures("basic_layout")
-@pytest.mark.uses_default_backend
 @pytest.mark.mpl_image_compare(baseline_dir=_BASELINE_DIR, tolerance=_TOLERANCE)
 def test_grid(local_template):
     fig, _ = grid([Meme(local_template, text, font=_BUNDLED_FONT) for text in ("a", "b", "c")])
