@@ -54,7 +54,7 @@ Check that it works
 
    print(memes.__version__)
 
-This prints the version number, such as ``1.1.1``. If you get an error message
+This prints the version number, such as ``1.1.2``. If you get an error message
 instead, see :doc:`common_errors`. If not, make
 :doc:`your first meme <tutorial/plot_1_first_meme>`.
 

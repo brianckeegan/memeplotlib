@@ -6,10 +6,17 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.1.2] — 2026-12-31
+
+New examples in the documentation. The library works the same as 1.1.1.
+
 ### Changed
 
 - The examples in the documentation use about 40 well-known memes, with jokes about
   Python, matplotlib and data. Most of them showed Buzz Lightyear or a photo of a cat.
+- The examples in the help of functions and commands changed in the same way.
+- The source package contains `AGENTS.md`, the instructions for coding agents, in place
+  of `CLAUDE.md`.
 
 ## [1.1.1] — 2026-12-31
 
