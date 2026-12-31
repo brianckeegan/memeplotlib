@@ -248,7 +248,12 @@ Test conventions
   ``@pytest.mark.allow_network``.
 * Image-comparison tests use :mod:`pytest_mpl`. Baselines live in
   ``tests/baseline/``. Regenerate with
-  ``pytest --mpl-generate-path=tests/baseline``.
+  ``pytest --mpl-generate-path=tests/baseline``. Tests of Pillow captions use the
+  ``basic_layout`` fixture, because Pillow places letters differently where the raqm
+  library is missing.
+* ``tests/test_boundaries.py`` holds unusual input: exact limits, wrong objects and
+  damaged files. ``tests/test_random_captions.py`` lets Hypothesis invent
+  captions, the same ones in every run.
 * Mocked HTTP responses use the :mod:`responses` library; for retry or
   timeout behavior that ``responses`` cannot model, use
   :mod:`pytest_httpserver`.
