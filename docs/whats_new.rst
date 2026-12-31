@@ -12,6 +12,12 @@ Every example needs this line first:
 
    import memeplotlib as memes
 
+Version 1.1.2
+-------------
+
+**More memes.** The examples in this documentation use about 40 well-known memes, with
+jokes about Python, matplotlib and data. The functions work the same as in 1.1.1.
+
 Version 1.1.1
 -------------
 
