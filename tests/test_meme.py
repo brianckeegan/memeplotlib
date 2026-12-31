@@ -73,7 +73,7 @@ class TestLineOutlineAndStyleOverrides:
         }
 
     def test_pillow_applies_per_line_outline_and_style(self, monkeypatch, sample_image):
-        import memeplotlib._pillow as pil
+        import memeplotlib._backends.pillow as pil
         from memeplotlib._template import DEFAULT_TEXT_POSITIONS
 
         calls: list[dict] = []

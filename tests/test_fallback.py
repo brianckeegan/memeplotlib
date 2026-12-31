@@ -13,11 +13,12 @@ import responses
 from matplotlib.font_manager import fontManager
 
 import memeplotlib as memes
-from memeplotlib import _fallback, _pillow
+from memeplotlib import _fallback
 from memeplotlib import _rendering as rendering
+from memeplotlib._backends import pillow as _pillow
+from memeplotlib._backends.pillow import MixedFont, caption_font, render_pillow, wrap_paragraph
 from memeplotlib._fallback import is_emoji, is_wide, split_symbols, stand_in_fonts, without_color
 from memeplotlib._fonts import resolve_font
-from memeplotlib._pillow import MixedFont, caption_font, render_pillow, wrap_paragraph
 from memeplotlib._template import DEFAULT_TEXT_POSITIONS, Template
 from memeplotlib._url import memegen_drops
 from tests.conftest import user_warnings
@@ -181,7 +182,7 @@ class TestMemegen:
         return Template(id="buzz", name="Buzz", image_url=sample_image_file, is_memegen=True)
 
     def test_auto_draws_them_locally(self, buzz, monkeypatch, recwarn):
-        monkeypatch.setattr(rendering, "_render_via_memegen", None)
+        monkeypatch.setattr(rendering, "render_via_memegen", None)
         memes.meme(buzz, "привет")
         assert not user_warnings(recwarn)
 

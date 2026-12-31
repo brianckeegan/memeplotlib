@@ -16,7 +16,7 @@ from tests.conftest import API_BASE, memegen_rendered_pattern, template_json
 
 EXAMPLES = [
     example
-    for module in pkgutil.iter_modules(memeplotlib.__path__, "memeplotlib.")
+    for module in pkgutil.walk_packages(memeplotlib.__path__, "memeplotlib.")
     if module.name not in ("memeplotlib.__main__", "memeplotlib._mcp")
     for example in doctest.DocTestFinder().find(importlib.import_module(module.name))
     if example.examples

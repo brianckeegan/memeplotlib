@@ -16,7 +16,7 @@ import pytest  # noqa: E402
 from PIL import Image, ImageFont  # noqa: E402
 
 from memeplotlib import Meme, grid, meme, memify  # noqa: E402
-from memeplotlib._pillow import load_font  # noqa: E402
+from memeplotlib._backends.pillow import load_font  # noqa: E402
 
 # Text rasterization varies slightly between platforms. A missing caption, or one
 # in the wrong color, differs by more than this.

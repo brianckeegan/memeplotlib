@@ -10,9 +10,8 @@ import pytest
 from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 
-from memeplotlib import _pillow
-from memeplotlib._fonts import resolve_font
-from memeplotlib._pillow import (
+from memeplotlib._backends import pillow as _pillow
+from memeplotlib._backends.pillow import (
     _FIT_MIN_FONTSIZE,
     _fit_font_to_box,
     _measure,
@@ -22,6 +21,7 @@ from memeplotlib._pillow import (
     render_pillow,
     wrap_paragraph,
 )
+from memeplotlib._fonts import resolve_font
 from memeplotlib._template import TextPosition
 from memeplotlib._text import clean_caption, encode_text_for_url
 
