@@ -19,15 +19,23 @@ from __future__ import annotations
 
 import functools
 import math
+import re
 import textwrap
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 from matplotlib.colors import to_rgba
-from matplotlib.font_manager import get_font
 from PIL import Image, ImageColor, ImageDraw, ImageFont
 
+from memeplotlib._fallback import (
+    emoji_font,
+    is_emoji,
+    is_wide,
+    missing_characters,
+    split_symbols,
+    stand_in_fonts,
+)
 from memeplotlib._fonts import resolve_font
 from memeplotlib._template import TextPosition
 from memeplotlib._text import apply_style
@@ -56,13 +64,218 @@ def load_font(font_path: Path, size: int) -> ImageFont.FreeTypeFont:
     return ImageFont.truetype(str(font_path), size=size)
 
 
+# Color emoji fonts hold pictures in a few fixed sizes, which differ by system.
+_EMOJI_SIZES = (109, 160, 136, 128, 96, 64)
+
+
+@functools.lru_cache(maxsize=1)
+def _load_emoji_font() -> ImageFont.FreeTypeFont | None:
+    path = emoji_font()
+    for size in _EMOJI_SIZES if path is not None else ():
+        try:
+            return ImageFont.truetype(str(path), size=size)
+        except OSError:
+            continue
+    return None
+
+
+class MixedFont:
+    """A font that borrows the characters it lacks from other fonts.
+
+    Offers what this module needs of :class:`PIL.ImageFont.FreeTypeFont`, which
+    can't do this. Use :func:`caption_font` to get one only where it is needed.
+    """
+
+    def __init__(self, font_path: Path, size: int, stand_ins: list[Path]) -> None:
+        self.size = size
+        self._paths = [font_path, *stand_ins]
+        self._fonts = [load_font(path, size) for path in self._paths]
+        self._emoji = _load_emoji_font()
+        self._ascent = max(font.getmetrics()[0] for font in self._fonts)
+        self._line_height = max(sum(font.getmetrics()) for font in self._fonts)
+
+    def _font_for(self, symbol: str) -> ImageFont.FreeTypeFont:
+        if self._emoji is not None and is_emoji(symbol):
+            return self._emoji
+        for path, font in zip(self._paths, self._fonts, strict=True):
+            if not missing_characters(symbol, path):
+                return font
+        return self._fonts[0]
+
+    def _runs(self, line: str) -> list[tuple[str, ImageFont.FreeTypeFont]]:
+        """Split *line* into pieces that one font can draw."""
+        runs: list[tuple[str, ImageFont.FreeTypeFont]] = []
+        for part in re.split(r"(\s+)", line):
+            if part.isspace():
+                runs.append((part, self._fonts[0]))
+                continue
+            for symbol in split_symbols(part):
+                font = self._font_for(symbol)
+                if runs and runs[-1][1] is font:
+                    runs[-1] = (runs[-1][0] + symbol, font)
+                elif (
+                    len(runs) > 1
+                    and runs[-1][0].isspace()
+                    and runs[-2][1] is font
+                    and font is not self._emoji
+                ):
+                    # Words of one alphabet stay together, which keeps a
+                    # right-to-left sentence in order.
+                    space, _ = runs.pop()
+                    runs[-1] = (runs[-1][0] + space + symbol, font)
+                else:
+                    runs.append((symbol, font))
+        return runs
+
+    def _scale(self, font: ImageFont.FreeTypeFont) -> float:
+        return self.size / font.size if font is self._emoji else 1.0
+
+    def getlength(self, text: str) -> float:
+        """Return the width of one line of text in pixels."""
+        return sum(font.getlength(run) * self._scale(font) for run, font in self._runs(text))
+
+    def _layout(
+        self, text: str, align: str
+    ) -> list[tuple[float, float, str, ImageFont.FreeTypeFont]]:
+        """Return ``(x, baseline, text, font)`` for every piece of *text*."""
+        lines = text.split("\n")
+        widths = [self.getlength(line) for line in lines]
+        share = {"left": 0.0, "right": 1.0}.get(align, 0.5)
+        placed: list[tuple[float, float, str, ImageFont.FreeTypeFont]] = []
+        for i, (line, width) in enumerate(zip(lines, widths, strict=True)):
+            x = (max(widths) - width) * share
+            baseline = self._ascent + i * self._line_height
+            for run, font in self._runs(line):
+                placed.append((x, baseline, run, font))
+                x += font.getlength(run) * self._scale(font)
+        return placed
+
+    def getbbox(self, text: str, align: str, stroke: int) -> tuple[float, float, float, float]:
+        """Return the box around *text* relative to where it is drawn."""
+        boxes = []
+        for x, y, run, font in self._layout(text, align):
+            scale = self._scale(font)
+            box = font.getbbox(run, anchor="ls", stroke_width=0 if font is self._emoji else stroke)
+            boxes.append(
+                [offset + scale * edge for offset, edge in zip((x, y, x, y), box, strict=True)]
+            )
+        lefts, tops, rights, bottoms = zip(*boxes, strict=True)
+        return min(lefts), min(tops), max(rights), max(bottoms)
+
+    def draw(
+        self,
+        img: Image.Image,
+        origin: tuple[float, float],
+        text: str,
+        *,
+        fill: tuple[int, ...],
+        stroke: int,
+        stroke_fill: tuple[int, ...],
+        align: str,
+    ) -> None:
+        """Draw *text* on *img*."""
+        draw = ImageDraw.Draw(img)
+        placed = [
+            ((origin[0] + x, origin[1] + y), run, font)
+            for x, y, run, font in self._layout(text, align)
+        ]
+        letters = [piece for piece in placed if piece[2] is not self._emoji]
+        if stroke:
+            # First, so that no outline covers the letter before it.
+            for xy, run, font in letters:
+                draw.text(xy, run, stroke_fill, font, "ls", stroke_width=stroke)
+        for xy, run, font in letters:
+            draw.text(xy, run, fill, font, "ls")
+        for xy, run, font in placed:
+            if font is self._emoji:
+                self._paste_emoji(img, xy, run, font)
+
+    def _paste_emoji(
+        self,
+        img: Image.Image,
+        xy: tuple[float, float],
+        run: str,
+        font: ImageFont.FreeTypeFont,
+    ) -> None:
+        left, top, right, bottom = font.getbbox(run, anchor="ls")
+        picture = Image.new("RGBA", (math.ceil(right - left), math.ceil(bottom - top)))
+        ImageDraw.Draw(picture).text(
+            (-left, -top), run, font=font, anchor="ls", embedded_color=True
+        )
+        scale = self._scale(font)
+        width, height = (max(1, round(side * scale)) for side in picture.size)
+        picture = picture.resize((width, height), Image.Resampling.LANCZOS)
+        corner = (round(xy[0] + left * scale), round(xy[1] + top * scale))
+        # Pasting RGB keeps the image opaque where the emoji's edge is not.
+        img.paste(picture.convert("RGB"), corner, picture.getchannel("A"))
+
+
+Font = ImageFont.FreeTypeFont | MixedFont
+
+
+def _letters(text: str) -> str:
+    """Return *text* without the emoji that the color emoji font draws."""
+    if _load_emoji_font() is None:
+        return text
+    return "".join(symbol for symbol in split_symbols(text) if not is_emoji(symbol))
+
+
+def caption_font(font_path: Path, size: int, text: str) -> Font:
+    """Load *font_path* at *size*, with stand-ins if *text* needs them."""
+    letters = _letters(text)
+    if letters == text and not missing_characters(text, font_path):
+        return load_font(font_path, size)
+    return MixedFont(font_path, size, [Path(e.fname) for e in stand_in_fonts(letters, font_path)])
+
+
+def _warn_missing_characters(text: str, font_path: Path) -> None:
+    """Warn about characters that no installed font has."""
+    letters = _letters(text)
+    missing = missing_characters(letters, font_path)
+    for entry in stand_in_fonts(letters, font_path):
+        missing = missing_characters("".join(missing), entry.fname)
+    if missing:
+        warn_user(
+            f"None of your fonts has {', '.join(map(repr, missing))}; "
+            f"a box appears instead. Install a font that has it."
+        )
+
+
+def _draw_text(
+    img: Image.Image,
+    origin: tuple[float, float],
+    text: str,
+    font: Font,
+    *,
+    fill: tuple[int, ...],
+    stroke: int,
+    stroke_fill: tuple[int, ...],
+    align: str,
+) -> None:
+    """Draw wrapped *text*, which :func:`_text_bbox` measures."""
+    if isinstance(font, MixedFont):
+        font.draw(
+            img, origin, text, fill=fill, stroke=stroke, stroke_fill=stroke_fill, align=align
+        )
+        return
+    ImageDraw.Draw(img).multiline_text(
+        origin,
+        text,
+        font=font,
+        fill=fill,
+        stroke_width=stroke,
+        stroke_fill=stroke_fill,
+        align=align,
+    )
+
+
 # A 1x1 scratch canvas used only for text measurement. textbbox doesn't
 # draw, so one shared instance is enough.
 _MEASURE_DRAW = ImageDraw.Draw(Image.new("RGBA", (1, 1)))
 
 
 def _text_bbox(
-    font: ImageFont.FreeTypeFont, text: str, *, stroke: int = 0, align: str = "center"
+    font: Font, text: str, *, stroke: int = 0, align: str = "center"
 ) -> tuple[int, int, int, int]:
     """Pixel box ``(left, top, right, bottom)`` of *text*, outline included.
 
@@ -70,13 +283,17 @@ def _text_bbox(
     aren't zero: Pillow places the origin at the font's ascender line, above
     the visible glyphs.
     """
-    left, top, right, bottom = _MEASURE_DRAW.multiline_textbbox(
-        (0, 0), text, font=font, align=align, stroke_width=stroke
+    left, top, right, bottom = (
+        font.getbbox(text, align, stroke)
+        if isinstance(font, MixedFont)
+        else _MEASURE_DRAW.multiline_textbbox(
+            (0, 0), text, font=font, align=align, stroke_width=stroke
+        )
     )
     return math.floor(left), math.floor(top), math.ceil(right), math.ceil(bottom)
 
 
-def _measure(font: ImageFont.FreeTypeFont, text: str, stroke: int = 0) -> tuple[int, int]:
+def _measure(font: Font, text: str, stroke: int = 0) -> tuple[int, int]:
     """Return ``(width, height)`` of *text* rendered with *font*."""
     left, top, right, bottom = _text_bbox(font, text, stroke=stroke)
     return right - left, bottom - top
@@ -84,7 +301,7 @@ def _measure(font: ImageFont.FreeTypeFont, text: str, stroke: int = 0) -> tuple[
 
 def _wrap_for_box(
     text: str,
-    font: ImageFont.FreeTypeFont,
+    font: Font,
     box_width: int,
     stroke: int = 0,
     break_words: bool = False,
@@ -95,6 +312,7 @@ def _wrap_for_box(
     """
     if "\n" in text:
         return text
+    break_words = break_words or is_wide(text)
 
     # Estimate average char width to pick a starting wrap width, then refine.
     avg_w = max(1, _measure(font, "abcdefghijklmnopqrstuvwxyz")[0] // 26)
@@ -113,7 +331,7 @@ def _wrap_for_box(
     return wrapped
 
 
-def wrap_paragraph(text: str, font: ImageFont.FreeTypeFont, width: int) -> str:
+def wrap_paragraph(text: str, font: Font, width: int) -> str:
     """Fill lines with as many words as fit in *width*, keeping line breaks.
 
     Only words that are wider than a whole line are split.
@@ -147,7 +365,7 @@ def _fit_font_to_box(
     box: tuple[int, int],
     initial: int,
     outline_width: float = 0.0,
-) -> tuple[ImageFont.FreeTypeFont, str]:
+) -> tuple[Font, str]:
     """Shrink the font size until *text*, outline included, fits in *box*.
 
     Parameters
@@ -172,7 +390,7 @@ def _fit_font_to_box(
     box_w, box_h = box
     size = max(_FIT_MIN_FONTSIZE, int(initial))
     while True:
-        font = load_font(font_path, size)
+        font = caption_font(font_path, size, text)
         stroke = _stroke_width(size, outline_width)
         # Shrink rather than split a long word, until shrinking runs out.
         at_minimum = size <= _FIT_MIN_FONTSIZE
@@ -191,19 +409,6 @@ def warn_unfittable(text: str) -> None:
         f"font size; it may be unreadable. Shorten the text or use a template "
         f"with more room."
     )
-
-
-def _warn_missing_characters(text: str, font_path: Path) -> None:
-    """Warn about characters that *font_path* would draw as empty boxes."""
-    font = get_font(font_path)
-    missing = [
-        c for c in dict.fromkeys(text) if not c.isspace() and not font.get_char_index(ord(c))
-    ]
-    if missing:
-        warn_user(
-            f"The font {font.family_name!r} has no {', '.join(map(repr, missing))}; "
-            f"a box appears instead. Choose a font that has it."
-        )
 
 
 def _to_rgba(color: Any) -> tuple[int, ...]:
@@ -272,14 +477,14 @@ def _draw_caption(
         text_x = box_x + (box_w - text_w) // 2
     text_y = box_y + (box_h - text_h) // 2
 
-    draw = ImageDraw.Draw(img)
-    draw.multiline_text(
+    _draw_text(
+        img,
         # Drawing starts at the origin, not at the visible text's corner.
         (text_x - left, text_y - top),
         wrapped,
-        font=pil_font,
+        pil_font,
         fill=_to_rgba(color),
-        stroke_width=stroke,
+        stroke=stroke,
         stroke_fill=_to_rgba(outline_color),
         align=align,
     )
@@ -408,7 +613,7 @@ def render_caption_bar(
         _, font_path = resolve_font(options["font"])
         text = apply_style(line, options["style"])
         _warn_missing_characters(text, font_path)
-        pil_font = load_font(font_path, max(1, round(options["fontsize"])))
+        pil_font = caption_font(font_path, max(1, round(options["fontsize"])), text)
         stroke = _stroke_width(pil_font.size, options["outline_width"])
         text = wrap_paragraph(text, pil_font, width - 2 * margin - 2 * stroke)
         left, top, _, bottom = _text_bbox(pil_font, text, stroke=stroke, align="left")
@@ -419,14 +624,14 @@ def render_caption_bar(
         return image
     result = Image.new("RGBA", (width, y + image.shape[0]), "white")
     result.paste(Image.fromarray(image), (0, y))
-    draw = ImageDraw.Draw(result)
     for origin, text, pil_font, stroke, options in paragraphs:
-        draw.multiline_text(
+        _draw_text(
+            result,
             origin,
             text,
-            font=pil_font,
+            pil_font,
             fill=_to_rgba(options["color"]),
-            stroke_width=stroke,
+            stroke=stroke,
             stroke_fill=_to_rgba(options["outline_color"]),
             align="left",
         )
