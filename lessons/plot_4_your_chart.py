@@ -64,8 +64,7 @@ bars = ax.bar(days, cups)
 # -------------
 #
 # The ``memify()`` function writes a caption on a picture that you already have.
-# The caption goes on the picture as a whole, so ``memify()`` needs ``fig``, not
-# ``ax``.
+# Give it ``fig``, because the caption goes on the picture as a whole.
 
 # sphinx_gallery_alt_text = "The coffee bar chart with the caption 'I can stop anytime' at the top. The caption covers the chart's title."
 fig, ax = plt.subplots()
@@ -102,22 +101,16 @@ fig = memes.memify(fig, "I can stop anytime")
 # Make room for the caption
 # -------------------------
 #
-# A caption at the top uses the top fifth of the figure. ``memify()`` does not
-# move the chart out of the way, so you need to do that first.
-#
-# The ``fig.subplots_adjust()`` function sets where the chart begins and ends
-# inside the figure. Heights are numbers from 0, the bottom edge of the figure,
-# to 1, the top edge. With ``top=0.75``, the bars stop three quarters of the way
-# up. The space above them holds the title, and then the caption.
+# Add ``make_room=True``. ``memify()`` then makes the figure taller and writes the
+# caption in the new space. The chart keeps its size.
 
-# sphinx_gallery_alt_text = "The coffee bar chart, now shorter. The caption 'I can stop anytime' sits in the white space above the title and covers nothing."
+# sphinx_gallery_alt_text = "The coffee bar chart in a taller picture. The caption 'I can stop anytime' sits in the white space above the title and covers nothing."
 fig, ax = plt.subplots()
 ax.set_title("My coffee during exam week")
 ax.set_ylabel("Cups of coffee")
 ax.bar(days, cups)
 
-fig.subplots_adjust(top=0.75)
-fig = memes.memify(fig, "I can stop anytime")
+fig = memes.memify(fig, "I can stop anytime", make_room=True)
 
 # %%
 # Now you can read both the title and the caption.
@@ -132,9 +125,7 @@ fig = memes.memify(fig, "I can stop anytime")
 # --------------------
 #
 # Give ``memify()`` two captions, and it puts the first at the top and the second
-# at the bottom. The bottom caption needs room as well, or it would cover the
-# names of the days. With ``bottom=0.25``, the bars start a quarter of the way
-# up.
+# at the bottom. With ``make_room=True``, each caption gets its own space.
 
 # sphinx_gallery_alt_text = "The coffee bar chart with room above and below it. The caption at the top says 'just one cup a day' and the caption at the bottom says 'starting tomorrow'."
 fig, ax = plt.subplots()
@@ -142,17 +133,14 @@ ax.set_title("My coffee during exam week")
 ax.set_ylabel("Cups of coffee")
 ax.bar(days, cups)
 
-fig.subplots_adjust(top=0.75, bottom=0.25)
-fig = memes.memify(fig, "just one cup a day", "starting tomorrow")
+fig = memes.memify(fig, "just one cup a day", "starting tomorrow", make_room=True)
 
 # %%
-# For a single caption at the bottom, leave the top alone and add
-# ``position="bottom"``:
+# For a single caption at the bottom, add ``position="bottom"``:
 #
 # .. code-block:: python
 #
-#    fig.subplots_adjust(bottom=0.25)
-#    fig = memes.memify(fig, "I can stop anytime", position="bottom")
+#    fig = memes.memify(fig, "I can stop anytime", position="bottom", make_room=True)
 
 # %%
 # If your code has no fig
@@ -170,8 +158,7 @@ plt.title("My coffee during exam week")
 plt.ylabel("Cups of coffee")
 
 fig = plt.gcf()
-fig.subplots_adjust(top=0.75)
-fig = memes.memify(fig, "I can stop anytime")
+fig = memes.memify(fig, "I can stop anytime", make_room=True)
 
 # %%
 # The first line, ``plt.figure()``, starts a new picture. In a script, the bars
@@ -185,8 +172,7 @@ fig = memes.memify(fig, "I can stop anytime")
 #    df.plot(x="day", y="cups", kind="bar", rot=0)
 #
 #    fig = plt.gcf()
-#    fig.subplots_adjust(top=0.75)
-#    fig = memes.memify(fig, "I can stop anytime")
+#    fig = memes.memify(fig, "I can stop anytime", make_room=True)
 #
 # Here ``rot=0`` keeps the names of the days level instead of turning them
 # sideways.
@@ -246,11 +232,11 @@ description = (
     "The captions say: just one cup a day, starting tomorrow."
 )
 
-fig.subplots_adjust(top=0.75, bottom=0.25)
 fig = memes.memify(
     fig,
     "just one cup a day",
     "starting tomorrow",
+    make_room=True,
     alt_text=description,
     savefig="my_chart.png",
 )
@@ -264,24 +250,22 @@ fig = memes.memify(
 # If something went wrong
 # -----------------------
 #
-# - ``memify needs the figure, but it was given the axes``: write ``fig``, not
-#   ``ax``, inside ``memify()``. Version 1.0.0 says ``'Axes' object has no
-#   attribute 'add_axes'`` instead.
-# - ``'FigureCanvasBase' object has no attribute 'get_renderer'``: your memeplotlib
-#   is version 1.0.0, which cannot add a caption to a picture from an earlier
-#   cell. Draw the chart and add the caption in the same cell.
+# - ``'Text' object has no property 'make_room'``: your memeplotlib is too old for
+#   this lesson. Run ``pip install --upgrade memeplotlib``. In a notebook, write
+#   ``%`` in front of that line and restart the notebook afterward.
+# - ``Pass the figure (fig), not one of its charts (ax)``: write ``fig``, not
+#   ``ax``, inside ``memify()``.
 # - **No picture appears:** the chart was drawn in an earlier cell. Write ``fig``
 #   on a line of its own at the end of the cell.
 # - **The caption is on an empty picture:** ``plt.gcf()`` ran in a different cell
 #   from the chart. Put both in one cell.
-# - **The caption still covers part of the chart:** make the ``top`` number
-#   smaller, or the ``bottom`` number larger. If your code calls
-#   ``plt.tight_layout()``, put ``fig.subplots_adjust()`` after it.
+# - **The caption covers part of the chart:** check that you wrote
+#   ``make_room=True``. If your code calls ``plt.tight_layout()``, put it before
+#   ``memify()``.
 #
-# `Fixing Common Errors <https://brianckeegan.github.io/memeplotlib/common_errors.html>`_
-# explains the first message in more detail, under the heading *memify needs the
-# figure*. If your script shows nothing, look there for *The script runs but shows
-# no picture*.
+# If your script shows nothing, look at
+# `Fixing Common Errors <https://brianckeegan.github.io/memeplotlib/common_errors.html>`_,
+# under the heading *The script runs but shows no picture*.
 #
 # Next
 # ----

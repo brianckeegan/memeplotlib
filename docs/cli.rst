@@ -27,8 +27,11 @@ followed by one argument per caption slot. Useful options:
     Caption styling.
 ``--backend {auto,memegen,pillow,matplotlib}``
     Force a rendering backend.
-``--ext``, ``--width``, ``--height``, ``--layout``, ``--background``, ``--template-style``
-    Options forwarded to the memegen service.
+``--layout top``
+    Put the text in a white bar above the picture.
+``--ext``, ``--width``, ``--height``, ``--background``, ``--template-style``
+    Options forwarded to the memegen service. ``--ext gif -o meme.gif`` saves an
+    animation.
 ``--dpi``
     Resolution of the saved file.
 

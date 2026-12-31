@@ -128,7 +128,17 @@ fig, ax = memes.meme("gb", "1", "2", "3", "4")
 # Browse the templates with pictures
 # ----------------------------------
 #
-# When you do not have a template in mind, look through the
+# When you do not have a template in mind, the ``gallery()`` function shows you
+# pictures. Give it a word, and it draws every template that matches, up to 12.
+
+fig, axes = memes.gallery("cat")
+
+# %%
+# The ID is above each picture, in quotation marks. Without a word,
+# ``memes.gallery()`` shows the first 12 of all the templates. To see more, add a
+# number, as in ``memes.gallery(limit=40)``.
+#
+# You can also look through the
 # `memegen examples page <https://api.memegen.link/examples>`_. Memegen is the
 # service that supplies the templates. The page shows a finished meme for each
 # one. It is not written for classrooms, and a few of the jokes are for adults.
@@ -172,11 +182,15 @@ fig, ax = memes.meme(
 # If something went wrong
 # -----------------------
 #
-# * **The search prints nothing.** No template matches your word. Try a shorter
-#   word, or another word from the name.
+# * **The search prints nothing.** No template matches all of your words. Try only
+#   one of them, or another word from the name.
+# * **The error says** ``module 'memeplotlib' has no attribute 'gallery'``. Your
+#   memeplotlib is too old for this lesson. Run
+#   ``pip install --upgrade memeplotlib``. In a notebook, write ``%`` in front of
+#   that line and restart the notebook afterward.
 # * **The last line of the error says** ``TemplateNotFoundError``. Check that you
-#   gave ``meme()`` the ID, such as ``"db"``, and not the full name. IDs are
-#   written in small letters.
+#   gave ``meme()`` the ID, such as ``"db"``, and not the full name. The error may
+#   suggest the right one. IDs are written in small letters.
 # * **A warning says** ``ignoring extra text``. You wrote more captions than the
 #   template has, and the last ones were left out.
 # * **The error says** ``Each caption must be text``. Put quotation marks around

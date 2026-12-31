@@ -23,6 +23,8 @@ re-exported from `memeplotlib/__init__.py`. The source lives under
 | `_fonts.py` | Font lookup shared by the Pillow and matplotlib backends (matplotlib's font manager, Mona Sans fallback). |
 | `_save.py` | `output_path` / `save_figure`: the one place that writes image files, with borderless defaults and alt text metadata. |
 | `_warn.py` | `warn_user`: a `UserWarning` attributed to the caller's line, not to memeplotlib. |
+| `_layout.py` | `extend_figure`: adds space above or below a figure without changing its charts, for `memify(make_room=True)` and `memify(layout="top")`. |
+| `_gallery.py` | `gallery()`: a labeled picture grid of templates. |
 | `_alt.py` | Alt text: generated descriptions for `meme`/`memify`/`Meme`, `get_alt_text`, and savefig metadata (PNG/SVG `Description`, PDF `Subject`). |
 | `_text.py` | Text styling helpers (`upper`/`lower`/`none`) and memegen URL encoding (`encode_text_for_url`). |
 | `_config.py` | RcParams-style `MemeplotlibConfig` mapping + `rc_context` context manager. |
@@ -62,6 +64,11 @@ re-exported from `memeplotlib/__init__.py`. The source lives under
   `outline_color` / `outline_width`, passed or set in `config`, forces the
   Pillow backend under `auto`. memegen always renders a hard-coded black
   stroke.
+- **`layout="top"` is a Pillow job under `auto`**, because memegen's caption bar
+  has a fixed height and cuts text off. memegen draws it only when another
+  option needs memegen. Bars default to black text as typed, no outline.
+- **A figure holds one frame.** `save_figure` writes memegen's own file for an
+  animated meme (`_rendering.fetch_animation`).
 - **Per-line overrides** belong on `Meme.line(index, text, ...)`, not
   `Meme.text(index, text)`. `text()` keeps its existing
   `(index, text)` signature; `line()` extends it with kwarg overrides

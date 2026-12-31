@@ -65,7 +65,21 @@ This prints ``db - Distracted Boyfriend``, so the ID is ``db``:
    :alt: Distracted Boyfriend meme: a man labeled "me" turns to look at a woman labeled "a new hobby", while his girlfriend, labeled "my homework", stares at him
    :width: 400px
 
-To look through the templates instead, open the `memegen example page
+To see pictures of the templates instead, use :func:`~memeplotlib.gallery`. The
+ID is above each picture:
+
+.. code-block:: python
+
+   fig, axes = memes.gallery("cat")
+
+.. image:: _static/examples/ug_gallery.png
+   :alt: Six pictures of cats in two rows. Above each one is its ID and its name, such as "grumpycat" and Grumpy Cat
+   :width: 600px
+
+It shows up to 12 templates. Add ``limit=40`` to see more, and leave out the word
+to see templates of every kind.
+
+You can also open the `memegen example page
 <https://api.memegen.link/examples>`_. memegen is the free website that
 supplies them. In the address of each picture, the ID comes right after
 ``/images/``. The page is not written for classrooms, and a few of the jokes are
@@ -123,6 +137,27 @@ Captions are changed to capital letters. To keep them as you typed them, add
    :width: 400px
 
 ``style="lower"`` changes everything to lowercase.
+
+Write above the picture
+~~~~~~~~~~~~~~~~~~~~~~~
+
+Add ``layout="top"`` to put the captions in a white bar above the picture. They
+cover nothing there, and the bar grows to fit them, so this suits longer
+sentences:
+
+.. code-block:: python
+
+   fig, ax = memes.meme("my_photo.jpg",
+                        "When the professor says the exam is easy "
+                        "and everyone else in the room laughs",
+                        layout="top")
+
+.. image:: _static/examples/ug_bar.png
+   :alt: A tabby cat stares to one side with wide eyes. In a white bar above it, black text says "When the professor says the exam is easy and everyone else in the room laughs"
+   :width: 300px
+
+Captions in a bar are black and keep your own capital letters. The options in
+the next section can change both.
 
 Change the font, color, outline and size
 ----------------------------------------
@@ -227,35 +262,68 @@ Make the chart with matplotlib, then give it to
    fig, ax = plt.subplots()
    ax.bar(["Mon", "Tue", "Wed", "Thu", "Fri"], [1, 2, 2, 4, 7])
    ax.set_title("Cups of coffee this week")
-   fig.subplots_adjust(top=0.75)
-   fig = memes.memify(fig, "exam week")
+   fig = memes.memify(fig, "exam week", make_room=True)
 
 .. image:: _static/examples/ug_chart_top.png
    :alt: Bar chart titled "Cups of coffee this week", rising from 1 on Monday to 7 on Friday, with the caption "exam week" above the title
    :width: 400px
 
 ``fig`` is the *figure*, the whole picture. ``ax`` is the *axes*, the chart
-inside it. ``memify`` needs the figure.
+inside it.
 
-A caption covers whatever is under it, so make room first. In the example,
-``fig.subplots_adjust(top=0.75)`` ends the chart three quarters of the way up,
-which leaves the rest of the figure free for the caption.
+``make_room=True`` makes the figure taller and writes the caption in the new
+space. Without it, the figure keeps its size and the caption covers whatever is
+under it. If you use ``fig.tight_layout()``, put it before ``memify``.
 
 The first caption goes at the top and a second one goes at the bottom. To put a
-single caption somewhere else, add ``position="bottom"`` or
-``position="center"``. For the bottom, make room there instead:
+single caption at the bottom, add ``position="bottom"``:
 
 .. code-block:: python
 
    fig, ax = plt.subplots()
    ax.bar(["Mon", "Tue", "Wed", "Thu", "Fri"], [1, 2, 2, 4, 7])
    ax.set_title("Cups of coffee this week")
-   fig.subplots_adjust(bottom=0.25)
-   fig = memes.memify(fig, "exam week", position="bottom")
+   fig = memes.memify(fig, "exam week", position="bottom", make_room=True)
 
 .. image:: _static/examples/ug_chart_bottom.png
    :alt: The same bar chart with the caption "exam week" below the days of the week
    :width: 400px
+
+``position="center"`` writes the caption across the middle of the chart.
+
+For a longer sentence, use ``layout="top"`` instead of ``make_room=True``. It
+writes above the chart in a white bar, as it does for a photo:
+
+.. code-block:: python
+
+   fig, ax = plt.subplots()
+   ax.bar(["Mon", "Tue", "Wed", "Thu", "Fri"], [1, 2, 2, 4, 7])
+   ax.set_title("Cups of coffee this week")
+   fig = memes.memify(fig, "Nobody talk to me until I finish cup number seven",
+                      layout="top")
+
+.. image:: _static/examples/ug_chart_bar.png
+   :alt: The same bar chart below a white bar, where black text says "Nobody talk to me until I finish cup number seven"
+   :width: 400px
+
+If your figure has several charts, you can caption just one. Give ``memify`` the
+axes of that chart instead of the figure:
+
+.. code-block:: python
+
+   fig, (left, right) = plt.subplots(1, 2, figsize=(9, 4))
+   left.plot(["Mon", "Tue", "Wed", "Thu", "Fri"], [8, 7, 6, 4, 2])
+   left.set_title("Hours of sleep")
+   right.plot(["Mon", "Tue", "Wed", "Thu", "Fri"], [1, 2, 2, 4, 7])
+   right.set_title("Cups of coffee")
+   memes.memify(right, "this is fine")
+
+.. image:: _static/examples/ug_one_chart.png
+   :alt: Two line charts side by side. Hours of sleep fall from 8 to 2 without a caption. Cups of coffee rise from 1 to 7, with the caption "this is fine" at the top of that chart
+   :width: 600px
+
+The caption is on the chart itself here, because ``make_room`` and ``layout``
+work only on a whole figure.
 
 The options for font, color and outline work here too. In a script, add
 ``show=True`` to see the chart. You may see a message
@@ -348,6 +416,9 @@ later:
    my_meme.line(1, "homework everywhere", color="yellow")
    my_meme.show()
 
+In a notebook, you can write ``my_meme`` on the last line of a cell instead of
+``my_meme.show()``.
+
 .. image:: _static/examples/ug_step_by_step.png
    :alt: Buzz Lightyear meme with the top caption "homework" in white and the bottom caption "homework everywhere" in yellow
    :width: 400px
@@ -383,6 +454,18 @@ directory, see :ref:`err-save-folder`.
 
 **File types.** The ending of the name decides the type. ``.png`` suits almost
 everything. You can also use ``.jpg``, or ``.pdf`` for printing.
+
+**Moving pictures.** Many templates also exist as an animation. Ask for one with
+``extension="gif"`` and save it with the ending ``.gif``:
+
+.. code-block:: python
+
+   fig, ax = memes.meme("buzz", "homework", "homework everywhere",
+                        extension="gif", savefig="my_meme.gif")
+
+Your notebook shows only the first picture of the animation. Open the file to see
+it move. This works only for memes that the memegen website draws, as explained
+in :ref:`Why captions can look different <rendering-backends>`.
 
 **Sharper captions.** Add ``width=1200`` to ask for a picture 1200 pixels wide.
 The letters get smoother edges, but the photo behind them stays the same. This

@@ -117,7 +117,8 @@ wrongly typed value raises ``ValueError``):
      - Output height in pixels for memegen renders.
    * - ``layout``
      - ``None``
-     - memegen layout (e.g. ``"top"``).
+     - ``"top"`` puts the captions of memes in a white bar above the picture.
+       :func:`~memeplotlib.memify` doesn't use this setting.
    * - ``background``
      - ``None``
      - Custom background image URL forwarded to memegen.
