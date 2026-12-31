@@ -83,4 +83,4 @@ needs an extra package:
 
    python -m pip install "memeplotlib[mcp]"
 
-:doc:`cli` explains how to connect it.
+:doc:`advanced/mcp` explains how to connect it.

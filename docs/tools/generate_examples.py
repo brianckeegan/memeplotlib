@@ -278,6 +278,10 @@ def generate_advanced_images() -> None:
     )
     _save(fig, "ug_config")
 
+    # mcp.rst
+    fig, _ = memes.meme("fine", "", "the group project is due at midnight")
+    _save(fig, "mcp_fine")
+
 
 # --------------------------------------------------------------------------- #
 #  Main

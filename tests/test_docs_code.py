@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import asyncio
+import inspect
 import io
+import json
 import re
 import shutil
 import textwrap
@@ -83,3 +86,24 @@ def test_every_public_name_is_in_the_table():
     # Not things to choose: types that other names use, and the version.
     other = {"MemeplotlibConfig", "OverlaySpec", "TemplateNotFoundError", "__version__"}
     assert listed == set(memeplotlib.__all__) - other
+
+
+def test_the_guide_for_assistants_matches_the_server():
+    pytest.importorskip("mcp")
+    from memeplotlib import _mcp
+
+    text = (DOCS / "advanced" / "mcp.rst").read_text(encoding="utf-8")
+    tools = set(re.findall(r"^``(\w+)``$", text, re.MULTILINE))
+    assert tools == {tool.name for tool in asyncio.run(_mcp.server.list_tools())}
+
+    options = text[text.index("``meme``\n") : text.index("``search_templates``\n")]
+    missing = set(inspect.signature(_mcp.render_meme_tool).parameters) - set(
+        re.findall(r"``(\w+)``", options)
+    )
+    assert missing <= {"overwrite"}  # described under "Privacy and safety"
+
+    examples = re.findall(r"code-block:: json\n\n((?: +.*\n)+)", text)
+    assert len(examples) == 2
+    for example in examples:
+        command = json.loads(example)["mcpServers"]["memeplotlib"]["command"]
+        assert command.endswith("memeplotlib-mcp")

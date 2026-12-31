@@ -53,4 +53,4 @@ matplotlib's own ``fig.savefig()`` does not embed it. Pass it yourself:
    fig.savefig("meme.png", metadata={"Description": memes.get_alt_text(fig)})
 
 The command line accepts ``--alt-text`` and prints the description after saving,
-and the MCP ``meme`` tool returns it as ``alt_text``. See :doc:`/cli`.
+and the MCP ``meme`` tool returns it as ``alt_text``. See :doc:`/cli` and :doc:`mcp`.

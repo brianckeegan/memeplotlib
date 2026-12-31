@@ -11,7 +11,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Four new parts of the tutorial: place each caption, make many memes with a loop, put a
   picture into a template, and make a meme that moves.
 - A flow chart for choosing the right function, new sections in the user guide, and
-  advanced guides on charts and on using memeplotlib in apps.
+  advanced guides on charts, on using memeplotlib in apps and on AI assistants (MCP).
 - The lessons in the documentation are now called the tutorial. Links to the old
   addresses still work.
 - A mistake in `overlays` is an error that says what to write. An unknown key, such as
