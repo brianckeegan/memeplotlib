@@ -2,10 +2,10 @@
 Put several memes in one picture
 ================================
 
-In this lesson you will tell a short story with four memes, arrange them in rows,
+In this part you will tell a short story with four memes, arrange them in rows,
 and save them all as one picture.
 
-.. image:: /lessons/images/thumb/sphx_glr_plot_5_several_memes_thumb.png
+.. image:: /tutorial/images/thumb/sphx_glr_plot_5_several_memes_thumb.png
    :alt: Four memes about exam week in two rows: a proud toddler, Buzz and Woody, a dog in a burning room, and Doge with yellow captions.
 """
 
@@ -14,7 +14,7 @@ and save them all as one picture.
 # -------------
 #
 # You need Python 3.11 or later, an internet connection, and memeplotlib. The
-# notebook version of this lesson installs memeplotlib in its first cell. To
+# notebook version of this part installs memeplotlib in its first cell. To
 # install it in a terminal instead, run:
 #
 # .. code-block:: bash
@@ -150,7 +150,7 @@ fig, axes = memes.grid(story, savefig="my_exam_week.png")
 # -----------------------
 #
 # * ``module 'memeplotlib' has no attribute 'grid'``: your memeplotlib is too old
-#   for this lesson. Run ``pip install --upgrade memeplotlib``. In a notebook, write
+#   for this tutorial. Run ``pip install --upgrade memeplotlib``. In a notebook, write
 #   ``%`` in front of that line and restart the notebook afterward.
 # * ``Each meme must be a Meme or a tuple``: the parentheses around one of the memes
 #   are missing.
@@ -162,6 +162,6 @@ fig, axes = memes.grid(story, savefig="my_exam_week.png")
 # Next
 # ----
 #
-# This is the last lesson. Read the
+# This is the last part. Read the
 # `user guide <https://brianckeegan.github.io/memeplotlib/user_guide.html>`_
 # to see what else memeplotlib can do.

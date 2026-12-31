@@ -2,10 +2,10 @@
 Find a template and fill in every caption
 =========================================
 
-In this lesson you will search for a template, find out where each of its
+In this part you will search for a template, find out where each of its
 captions goes, and fill them all in.
 
-.. image:: /lessons/images/thumb/sphx_glr_plot_2_templates_thumb.png
+.. image:: /tutorial/images/thumb/sphx_glr_plot_2_templates_thumb.png
    :alt: Four brains, each glowing more than the last. The captions beside them say 'read the book', 'take notes', 'teach a friend' and 'make a meme'.
 """
 
@@ -14,7 +14,7 @@ captions goes, and fill them all in.
 # -------------
 #
 # You need Python 3.11 or later, an internet connection, and memeplotlib. The
-# notebook version of this lesson installs memeplotlib in its first cell. To
+# notebook version of this part installs memeplotlib in its first cell. To
 # install it in a terminal instead, run:
 #
 # .. code-block:: bash
@@ -186,7 +186,7 @@ fig, ax = memes.meme(
 # * **The search prints nothing.** No template matches all of your words. Try only
 #   one of them, or another word from the name.
 # * **The error says** ``module 'memeplotlib' has no attribute 'preview'`` **or**
-#   ``'gallery'``. Your memeplotlib is too old for this lesson. Run
+#   ``'gallery'``. Your memeplotlib is too old for this tutorial. Run
 #   ``pip install --upgrade memeplotlib``. In a notebook, write ``%`` in front of
 #   that line and restart the notebook afterward.
 # * **The last line of the error says** ``TemplateNotFoundError``. Check that you
@@ -205,5 +205,5 @@ fig, ax = memes.meme(
 # Next
 # ----
 #
-# The next lesson puts captions on a picture of your own:
-# `Caption your own photo <https://brianckeegan.github.io/memeplotlib/lessons/plot_3_your_photo.html>`_
+# The next part puts captions on a picture of your own:
+# `Caption your own photo <https://brianckeegan.github.io/memeplotlib/tutorial/plot_3_your_photo.html>`_

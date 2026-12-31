@@ -2,10 +2,10 @@
 Add a caption to your own chart
 ===============================
 
-In this lesson you will draw a chart, make room around it, and add meme captions
+In this part you will draw a chart, make room around it, and add meme captions
 that leave every number readable.
 
-.. image:: /lessons/images/thumb/sphx_glr_plot_4_your_chart_thumb.png
+.. image:: /tutorial/images/thumb/sphx_glr_plot_4_your_chart_thumb.png
    :alt: Bar chart of cups of coffee rising from 1 on Monday to 7 on Friday. The captions say 'just one cup a day' and 'starting tomorrow'.
 """
 
@@ -14,7 +14,7 @@ that leave every number readable.
 # -------------
 #
 # You need Python 3.11 or later and memeplotlib. The notebook version of this
-# lesson installs memeplotlib in its first cell. To install it in a terminal
+# part installs memeplotlib in its first cell. To install it in a terminal
 # instead, run:
 #
 # .. code-block:: bash
@@ -251,7 +251,7 @@ fig = memes.memify(
 # -----------------------
 #
 # - ``'Text' object has no property 'make_room'``: your memeplotlib is too old for
-#   this lesson. Run ``pip install --upgrade memeplotlib``. In a notebook, write
+#   this tutorial. Run ``pip install --upgrade memeplotlib``. In a notebook, write
 #   ``%`` in front of that line and restart the notebook afterward.
 # - ``Pass the figure (fig), not one of its charts (ax)``: write ``fig``, not
 #   ``ax``, inside ``memify()``.
@@ -270,5 +270,5 @@ fig = memes.memify(
 # Next
 # ----
 #
-# The next lesson tells a story with four memes in one picture:
-# `Put several memes in one picture <https://brianckeegan.github.io/memeplotlib/lessons/plot_5_several_memes.html>`_
+# The next part tells a story with four memes in one picture:
+# `Put several memes in one picture <https://brianckeegan.github.io/memeplotlib/tutorial/plot_5_several_memes.html>`_

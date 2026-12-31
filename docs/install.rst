@@ -54,7 +54,7 @@ Check that it works
 
 This prints the version number, such as ``1.1.0``. If you get an error message
 instead, see :doc:`common_errors`. If not, make
-:doc:`your first meme <lessons/plot_1_first_meme>`.
+:doc:`your first meme <tutorial/plot_1_first_meme>`.
 
 Update to the newest version
 ----------------------------

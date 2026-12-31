@@ -17,7 +17,7 @@ venv/
 env/
 docs/_build/
 docs/auto_examples/
-docs/lessons/
+docs/tutorial/
 docs/sg_execution_times.rst
 
 # Sphinx-gallery sometimes writes example outputs into the source dir

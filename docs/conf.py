@@ -7,7 +7,7 @@ import sys
 
 # Make sure the source directory is importable for autodoc
 sys.path.insert(0, os.path.abspath("../src"))
-sys.path.insert(0, os.path.abspath("tools"))  # for lesson_tools
+sys.path.insert(0, os.path.abspath("tools"))  # for gallery_tools
 
 import memeplotlib
 
@@ -28,7 +28,7 @@ extensions = [
     "sphinx.ext.viewcode",
     "numpydoc",
     "sphinx_gallery.gen_gallery",
-    "lesson_tools",
+    "gallery_tools",
 ]
 
 # numpydoc handles NumPy-format docstrings and renders typed signatures;
@@ -47,11 +47,11 @@ autodoc_default_options = {
 
 # -- Sphinx-Gallery configuration -------------------------------------------
 
-# gallery/examples/ is for developers; gallery/lessons/ holds the beginner lessons.
-# The pages made from them go into auto_examples/ and lessons/, which git ignores.
-# "Writing a lesson" in conventions.rst explains the format.
+# gallery/examples/ is for developers; gallery/tutorial/ holds the beginner tutorial.
+# The pages made from them go into auto_examples/ and tutorial/, which git ignores.
+# "Writing a part of the tutorial" in conventions.rst explains the format.
 #
-# Every example and lesson runs against the live memegen service. If one fails
+# Every example and every part of the tutorial runs against the live memegen service. If one fails
 # for any reason, a memegen outage included, the build fails, so a page never
 # goes online with an error message where its picture should be. memeplotlib
 # already retries short interruptions. In a longer outage the published site
@@ -59,11 +59,11 @@ autodoc_default_options = {
 # https://api.memegen.link is back. Don't turn on `only_warn_on_example_error`
 # or suppress sphinx-gallery's warnings to get past it.
 sphinx_gallery_conf = {
-    "examples_dirs": ["gallery/lessons", "gallery/examples"],
-    "gallery_dirs": ["lessons", "auto_examples"],
+    "examples_dirs": ["gallery/tutorial", "gallery/examples"],
+    "gallery_dirs": ["tutorial", "auto_examples"],
     "filename_pattern": r"/plot_",
-    "within_subsection_order": "lesson_tools.GallerySortKey",
-    "image_scrapers": ("lesson_tools.scrape_figures",),
+    "within_subsection_order": "gallery_tools.GallerySortKey",
+    "image_scrapers": ("gallery_tools.scrape_figures",),
     "remove_config_comments": True,
     "plot_gallery": "True",
     "only_warn_on_example_error": False,

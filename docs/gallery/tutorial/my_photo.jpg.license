@@ -1,4 +1,4 @@
-Sample photo for docs/gallery/lessons/plot_3_your_photo.py
+Sample photo for docs/gallery/tutorial/plot_3_your_photo.py
 
 File:     my_photo.jpg
 Subject:  Chelsea the cat
@@ -13,7 +13,7 @@ Evidence: The documentation of skimage.data.chelsea() in the same release,
 Checked:  2026-12-30
 Changes:  Converted from PNG to JPEG. Same size, 451 x 300 pixels.
 
-The lesson also loads a second photo from the web. It is not stored here.
+The page also loads a second photo from the web. It is not stored here.
 
 Subject:  Coffee cup
 Author:   Rachel Michetti, courtesy of Pikolo Espresso Bar

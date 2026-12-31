@@ -104,7 +104,7 @@ re-exported from `memeplotlib/__init__.py`. The source lives under
 - HTTP responses are mocked with `responses`. For retry / timeout
   behavior `responses` cannot model, use `pytest-httpserver`.
 - `tests/test_docs_templates.py` checks the template IDs in the README, docs,
-  examples and lessons against `tests/memegen_template_ids.txt`. Refresh that
+  examples and tutorial against `tests/memegen_template_ids.txt`. Refresh that
   list with `python scripts/update_template_geometry.py`; never hand-edit.
 - Image-comparison tests use `pytest-mpl` with baselines under
   `tests/baseline/` (matplotlib >= 3.11) and
@@ -124,9 +124,9 @@ re-exported from `memeplotlib/__init__.py`. The source lives under
 including a `**kwargs` forward test if applicable; entry in `docs/api.rst`;
 addition to `__init__.__all__` and re-export.
 
-**Adding or editing a lesson or beginner page** — `docs/gallery/lessons/plot_*.py` become
-pages and notebooks under `docs/lessons/` (generated, not committed). Follow
-"Writing for beginners" and "Writing a lesson" in
+**Adding or editing a part of the tutorial or a beginner page** — `docs/gallery/tutorial/plot_*.py` become
+pages and notebooks under `docs/tutorial/` (generated, not committed). Follow
+"Writing for beginners" and "Writing a part of the tutorial" in
 [docs/conventions.rst](docs/conventions.rst).
 
 **Changing the rendering pipeline** — regenerate `tests/baseline/` with
@@ -168,7 +168,7 @@ pytest --mpl-generate-path=tests/baseline
 
 # Docs (warnings as errors)
 sphinx-build -W docs docs/_build
-# Preview one lesson
+# Preview one part of the tutorial
 sphinx-build -D sphinx_gallery_conf.filename_pattern=plot_2 docs docs/_build
 
 # numpydoc validation (uses [tool.numpydoc_validation] from pyproject.toml)
@@ -208,7 +208,7 @@ memeplotlib-mcp   # reads JSON-RPC on stdin
   `.. autoclass::` / `.. autofunction::` blocks in `docs/api.rst`
   instead of `.. autosummary:: :toctree: generated`.
 - **Sphinx-gallery hits the live memegen API** when building docs. Any
-  failed lesson or example fails the build, memegen outages included;
+  failed tutorial part or example fails the build, memegen outages included;
   `docs/conf.py` explains why and what to do.
 - **`pydata-sphinx-theme`** must be in the `docs` extras of
   `pyproject.toml`. It's referenced from `docs/conf.py::html_theme` and
