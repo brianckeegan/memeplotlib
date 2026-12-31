@@ -12,8 +12,8 @@ Every example needs this line first:
 
    import memeplotlib as memes
 
-Since version 1.0.0
--------------------
+Version 1.1.0
+-------------
 
 Five new :doc:`lessons <lessons/index>` teach memeplotlib step by step.
 

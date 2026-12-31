@@ -133,7 +133,7 @@ def gallery(
 
     description = "Meme templates: " + ", ".join(f"{t.id} ({t.name})" for t in shown) + "."
     if len(matches) > len(shown):
-        note = f"Showing {len(shown)} of {len(matches)} templates. Use limit= to see more."
+        note = f"Showing {len(shown)} of {len(matches)} templates. Raise the limit to see more."
         fig.supxlabel(note, fontsize=9)
         description += f" {note}"
     set_alt_text(fig, description)

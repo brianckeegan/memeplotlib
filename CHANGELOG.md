@@ -4,10 +4,11 @@ All notable changes to memeplotlib are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.1.0] — 2026-12-31
 
-The documentation is rewritten for students with a few weeks of Python and no
-experience with matplotlib (#131).
+Emoji and other alphabets in captions, captions beside a chart instead of on top of
+it, and pictures of templates to choose from. The documentation is rewritten for
+students with a few weeks of Python and no experience with matplotlib (#131).
 
 ### Added
 
