@@ -126,7 +126,7 @@ def render_meme(
     overlays : sequence of OverlaySpec or None, optional
         Ad-hoc overlay placements for memegen.
     template_style : str or None, optional
-        Template-specific style name (e.g. ``"maga"``).
+        Template-specific style name (e.g. ``"padding"``).
     force_pillow : bool, optional
         When ``True``, ``backend="auto"`` resolves to ``"pillow"``.
     per_line_overrides : dict, optional

@@ -1,10 +1,10 @@
 Configuration Reference
 =======================
 
-The :data:`~memeplotlib.config` mapping (a
-:class:`~memeplotlib.MemeplotlibConfig`) holds defaults that apply
-to every meme creation call unless overridden by keyword arguments. It
-behaves like :data:`matplotlib.rcParams` — a validated key-value store:
+One ``config`` to rule them all: the :data:`~memeplotlib.config` mapping (a
+:class:`~memeplotlib.MemeplotlibConfig`) holds defaults that apply to every meme
+creation call unless overridden by keyword arguments. It behaves like
+:data:`matplotlib.rcParams` — a validated key-value store:
 
 .. code-block:: python
 
@@ -16,10 +16,10 @@ behaves like :data:`matplotlib.rcParams` — a validated key-value store:
    memes.config["outline_width"] = 3.0
    memes.config["style"] = "none"
 
-   memes.meme("buzz", "custom defaults", "applied everywhere")
+   memes.meme("oprah", "you get a default", "everybody gets a default")
 
 .. image:: ../_static/examples/ug_config.png
-   :alt: Buzz Lightyear meme in yellow, mixed-case text with a blue outline: "custom defaults" / "applied everywhere"
+   :alt: Oprah Winfrey spreads her arms. Yellow, mixed-case captions with a blue outline say "you get a default" and "everybody gets a default"
    :width: 400px
 
 ``memes.config.reset()`` restores every key to its default. For scoped
@@ -30,7 +30,7 @@ overrides that auto-restore on block exit, use
 
    memes.config.reset()
    with memes.rc_context({"color": "yellow", "font": "comic"}):
-       memes.meme("buzz", "scoped style")
+       memes.meme("gandalf", "I have no memory", "of these settings")
    # config is back to its prior values here
 
 All configuration keys (setting an unknown key raises ``KeyError``; a

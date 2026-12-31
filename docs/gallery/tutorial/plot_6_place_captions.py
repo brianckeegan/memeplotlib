@@ -2,11 +2,11 @@
 Put each caption where you want it
 ==================================
 
-In this part you will give every caption its own color, size and place, and label
-the things in a photo.
+If you could put each caption in the right place, that would be great. In this part you
+will give every caption its own color, size and place, and label the things in a photo.
 
 .. image:: /tutorial/images/thumb/sphx_glr_plot_6_place_captions_thumb.png
-   :alt: A tabby cat labeled 'me' looks past the yellow words 'my homework' toward the light blue words 'my phone'.
+   :alt: A girl labeled 'tight_layout()' in yellow smiles at the camera while the house behind her, labeled 'my figure' in light blue, burns.
 """
 
 # %%
@@ -20,11 +20,6 @@ the things in a photo.
 # .. code-block:: bash
 #
 #    pip install memeplotlib
-#
-# This part uses the photo of a cat from
-# `Caption your own photo <https://brianckeegan.github.io/memeplotlib/tutorial/plot_3_your_photo.html>`_.
-# Save the `sample photo <https://brianckeegan.github.io/memeplotlib/_images/my_photo.jpg>`_
-# as ``my_photo.jpg`` in the same folder as your notebook or script.
 
 # %%
 # Build a meme in steps
@@ -36,9 +31,9 @@ the things in a photo.
 
 import memeplotlib as memes
 
-my_meme = memes.Meme("buzz")
-my_meme.top("homework")
-my_meme.bottom("homework everywhere")
+my_meme = memes.Meme("officespace")
+my_meme.top("if you could label your axes")
+my_meme.bottom("that would be great")
 
 fig, ax = my_meme.render()
 
@@ -57,9 +52,9 @@ fig, ax = my_meme.render()
 # alone. It needs the number of the caption first. Python counts from 0, so 0 is
 # the first caption and 1 is the second.
 
-my_meme = memes.Meme("buzz")
-my_meme.line(0, "homework", fontsize=40)
-my_meme.line(1, "homework everywhere", color="yellow", fontsize=90)
+my_meme = memes.Meme("officespace")
+my_meme.line(0, "if you could label your axes", fontsize=30)
+my_meme.line(1, "that would be great", color="yellow", fontsize=70)
 
 fig, ax = my_meme.render()
 
@@ -83,17 +78,19 @@ fig, ax = my_meme.render()
 # Each number is a part of the whole picture, from 0 to 1. So 0.5 is half of the
 # width or half of the height.
 
-# sphinx_gallery_alt_text = "A tabby cat stares to one side with wide eyes. The caption 'me' is in the lower left quarter of the photo."
-lower_left = memes.TextPosition(anchor_x=0, anchor_y=0.5, scale_x=0.5, scale_y=0.5)
+# sphinx_gallery_alt_text = "Disaster Girl smiles at the camera while a house burns behind her. The caption 'my figure' is in the upper left quarter of the photo, above the fire."
+upper_left = memes.TextPosition(anchor_x=0, anchor_y=0, scale_x=0.5, scale_y=0.5)
 
-my_meme = memes.Meme("my_photo.jpg")
-my_meme.line(0, "me", position=lower_left)
+my_meme = memes.Meme("disastergirl")
+my_meme.line(0, "my figure", position=upper_left)
 
 fig, ax = my_meme.render()
 
 # %%
-# This box starts at the left side, halfway down. It is half as wide and half as
-# tall as the photo, so it fills the lower left quarter.
+# This box starts in the top left corner. It is half as wide and half as tall as the
+# photo, so it fills the upper left quarter.
+#
+# The girl in this meme looks as if she started the fire.
 
 # %%
 # Label a photo
@@ -101,45 +98,46 @@ fig, ax = my_meme.render()
 #
 # Many memes put a label on each thing in a picture. Make one box for each label.
 # To find good numbers, guess, look at the result, and change them a little.
+#
+# In matplotlib, ``tight_layout()`` moves the parts of a figure closer together. Most of
+# the time, that helps.
 
-# sphinx_gallery_alt_text = "A tabby cat with the label 'me' on its forehead looks to the right. On the left is 'my homework' and on the right is 'my phone'."
-forehead = memes.TextPosition(anchor_x=0.3, anchor_y=0.05, scale_x=0.4, scale_y=0.2)
-left = memes.TextPosition(anchor_x=0.02, anchor_y=0.75, scale_x=0.4, scale_y=0.2)
-right = memes.TextPosition(anchor_x=0.65, anchor_y=0.75, scale_x=0.33, scale_y=0.2)
+# sphinx_gallery_alt_text = "Disaster Girl smiles at the camera while a house burns behind her. The fire has the label 'my figure', and the girl has the label 'tight_layout()'."
+fire = memes.TextPosition(anchor_x=0.05, anchor_y=0.05, scale_x=0.5, scale_y=0.2)
+girl = memes.TextPosition(anchor_x=0.55, anchor_y=0.75, scale_x=0.43, scale_y=0.2)
 
-my_meme = memes.Meme("my_photo.jpg")
-my_meme.line(0, "me", position=forehead)
-my_meme.line(1, "my homework", position=left)
-my_meme.line(2, "my phone", position=right)
+my_meme = memes.Meme("disastergirl")
+my_meme.line(0, "my figure", position=fire)
+my_meme.line(1, "tight_layout()", position=girl)
 
 fig, ax = my_meme.render()
 
 # %%
 # A label that is too long for its box gets smaller or goes on a second line. For
 # bigger letters, make the box wider or taller.
+#
+# This works on a photo of your own too. Write its file name in place of
+# ``"disastergirl"``. On your own photo you can use as many labels as you like.
 
 # %%
 # The complete code
 # -----------------
 #
-# This block labels the photo, gives two labels their own colors, and saves the
-# meme. The description says what the picture shows, because memeplotlib doesn't
-# know what is in your photo.
+# This block labels the photo, gives each label its own color, and saves the meme. The
+# description says what the picture shows, because memeplotlib doesn't know.
 
 # sphinx_gallery_thumbnail_number = -1
 import memeplotlib as memes
 
-forehead = memes.TextPosition(anchor_x=0.3, anchor_y=0.05, scale_x=0.4, scale_y=0.2)
-left = memes.TextPosition(anchor_x=0.02, anchor_y=0.75, scale_x=0.4, scale_y=0.2)
-right = memes.TextPosition(anchor_x=0.65, anchor_y=0.75, scale_x=0.33, scale_y=0.2)
+fire = memes.TextPosition(anchor_x=0.05, anchor_y=0.05, scale_x=0.5, scale_y=0.2)
+girl = memes.TextPosition(anchor_x=0.55, anchor_y=0.75, scale_x=0.43, scale_y=0.2)
 
 my_meme = memes.Meme(
-    "my_photo.jpg",
-    alt_text="A cat labeled 'me' ignores 'my homework' and looks at 'my phone'.",
+    "disastergirl",
+    alt_text="A girl labeled 'tight_layout()' smiles while 'my figure' burns behind her.",
 )
-my_meme.line(0, "me", position=forehead)
-my_meme.line(1, "my homework", position=left, color="yellow")
-my_meme.line(2, "my phone", position=right, color="lightblue")
+my_meme.line(0, "my figure", position=fire, color="lightblue")
+my_meme.line(1, "tight_layout()", position=girl, color="yellow")
 
 fig, ax = my_meme.render()
 my_meme.save("my_labels.png")
@@ -151,12 +149,11 @@ my_meme.save("my_labels.png")
 # * **Two labels overlap.** Their boxes overlap. Change ``anchor_x`` or
 #   ``anchor_y`` of one of them.
 # * **A label is cut off or missing.** Its box is partly outside the picture. The
-#   place and the size together must not be more than 1: with ``anchor_x=0.65``,
-#   ``scale_x`` can be up to 0.35.
+#   place and the size together must not be more than 1: with ``anchor_x=0.55``,
+#   ``scale_x`` can be up to 0.45.
 # * ``scale_x and scale_y must be more than 0``: a box needs a width and a height.
-# * **Template image file not found: my_photo.jpg**: the photo is not in the folder
-#   where your code runs. See
-#   `Fixing Common Errors <https://brianckeegan.github.io/memeplotlib/common_errors.html>`_.
+# * **A label is left out**, and there is a warning about ``ignoring extra text``: a
+#   template has a fixed number of captions, and this one has two.
 #
 # Next
 # ----

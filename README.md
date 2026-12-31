@@ -35,13 +35,13 @@ import memeplotlib as memes
 
 fig, ax = memes.meme(
     "buzz",
-    "homework",
-    "homework everywhere",
+    "plots",
+    "plots everywhere",
     savefig="my_meme.png",
 )
 ```
 
-<img width="400" alt="Buzz Lightyear stands beside a worried Woody and points into the distance. The captions say 'homework' and 'homework everywhere'." src="https://raw.githubusercontent.com/brianckeegan/memeplotlib/main/docs/_static/examples/first_meme.png">
+<img width="400" alt="Buzz Lightyear stands beside a worried Woody and points into the distance. The captions say 'plots' and 'plots everywhere'." src="https://raw.githubusercontent.com/brianckeegan/memeplotlib/main/docs/_static/examples/plots_everywhere.png">
 
 `"buzz"` is the name of the template. The two captions come after it, and
 `savefig` saves the meme as a picture file.
@@ -54,20 +54,21 @@ matplotlib.
 ## Use your own photo
 
 Write the name of a picture file in place of the template. This example uses a
-photo of a cat, saved in the same folder as the code:
+[dog at a computer](https://api.memegen.link/images/noidea.jpg), saved in the same
+folder as the code:
 
 ```python
 import memeplotlib as memes
 
 fig, ax = memes.meme(
     "my_photo.jpg",
-    "did you say",
-    "exam tomorrow",
-    savefig="cat_meme.png",
+    "I have no idea",
+    "what axis=1 does",
+    savefig="dog_meme.png",
 )
 ```
 
-<img width="400" alt="A tabby cat stares to one side with wide eyes. The captions say 'did you say' and 'exam tomorrow'." src="https://raw.githubusercontent.com/brianckeegan/memeplotlib/main/docs/_static/examples/ug_own_picture.png">
+<img width="400" alt="A golden retriever sits at a computer with its paws on the keyboard. The captions say 'I have no idea' and 'what axis=1 does'." src="https://raw.githubusercontent.com/brianckeegan/memeplotlib/main/docs/_static/examples/ug_own_dog.png">
 
 ## Caption your own chart
 
@@ -80,11 +81,13 @@ import memeplotlib as memes
 
 fig, ax = plt.subplots()
 ax.bar(["Mon", "Tue", "Wed", "Thu", "Fri"], [1, 2, 2, 4, 7])
-ax.set_title("Cups of coffee this week")
-fig = memes.memify(fig, "exam week", make_room=True, savefig="my_chart.png")
+ax.set_title("Errors this week")
+fig = memes.memify(
+    fig, "I only changed one line", make_room=True, savefig="my_chart.png"
+)
 ```
 
-<img width="400" alt="Bar chart titled 'Cups of coffee this week', rising from 1 on Monday to 7 on Friday, with the caption 'exam week' above the title." src="https://raw.githubusercontent.com/brianckeegan/memeplotlib/main/docs/_static/examples/ug_chart_top.png">
+<img width="400" alt="Bar chart titled 'Errors this week', rising from 1 on Monday to 7 on Friday, with the caption 'I only changed one line' above the title." src="https://raw.githubusercontent.com/brianckeegan/memeplotlib/main/docs/_static/examples/ug_chart_room.png">
 
 ## Learn more
 
@@ -109,7 +112,7 @@ fig = memes.memify(fig, "exam week", make_room=True, savefig="my_chart.png")
 You can make a meme from a terminal, without writing Python:
 
 ```bash
-memeplotlib meme buzz "homework" "homework everywhere" -o my_meme.png
+memeplotlib meme buzz "plots" "plots everywhere" -o my_meme.png
 ```
 
 AI assistants can make memes through the included

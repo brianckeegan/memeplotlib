@@ -1,9 +1,9 @@
 Caching and Offline Use
 =======================
 
-memeplotlib caches downloaded images (blank templates and memes drawn by
-the memegen service) and the template catalog to disk so that subsequent
-runs do not download them again. The cache uses a two-level strategy:
+Pepperidge Farm remembers, and so does memeplotlib. It caches downloaded images (blank
+templates and memes drawn by the memegen service) and the template catalog to disk so
+that subsequent runs do not download them again. The cache uses a two-level strategy:
 
 1. **In-memory LRU** -- up to 50 images kept in RAM for the current session.
 2. **On-disk file cache** -- images stored as files in an ``images``

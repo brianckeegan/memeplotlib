@@ -1,11 +1,11 @@
 User Guide
 ==========
 
-Use this guide to look up how to do one thing. Each section is short, and you
-can read them in any order. If you are new to memeplotlib, start with the first
-part of the tutorial, :doc:`tutorial/plot_1_first_meme`. To find the function you
-need, follow the chart in :doc:`choosing`. If you get an error message, see
-:doc:`common_errors`.
+You get a section, and you get a section: everybody gets a section! Each one is short
+and shows how to do one thing, and you can read them in any order. If you are new to
+memeplotlib, start with the first part of the tutorial,
+:doc:`tutorial/plot_1_first_meme`. To find the function you need, follow the chart in
+:doc:`choosing`. If you get an error message, see :doc:`common_errors`.
 
 This guide describes the newest version of memeplotlib. If a function or an option
 does not work for you, update yours first. See :ref:`err-old-version`.
@@ -32,7 +32,7 @@ and give it a picture, followed by the words to write on it:
 
 .. code-block:: python
 
-   fig, ax = memes.meme("buzz", "homework", "homework everywhere")
+   fig, ax = memes.meme("mordor", "one does not simply", "rotate the axis labels")
 
 ``fig`` and ``ax`` hold the finished meme. You can ignore them until a section
 below uses them.
@@ -42,7 +42,8 @@ you ask. Add ``show=True`` to open the meme in a window:
 
 .. code-block:: python
 
-   fig, ax = memes.meme("buzz", "homework", "homework everywhere", show=True)
+   fig, ax = memes.meme("mordor", "one does not simply", "rotate the axis labels",
+                        show=True)
 
 .. _template-discovery:
 
@@ -64,10 +65,10 @@ mistakes in the word are fine:
 
 .. code-block:: python
 
-   fig, ax = memes.meme("db", "a new hobby", "me", "my homework")
+   fig, ax = memes.meme("db", "a new library", "me", "matplotlib")
 
 .. image:: _static/examples/ug_template.png
-   :alt: Distracted Boyfriend meme: a man labeled "me" turns to look at a woman labeled "a new hobby", while his girlfriend, labeled "my homework", stares at him
+   :alt: Distracted Boyfriend meme: a man labeled "me" turns to look at a woman labeled "a new library", while his girlfriend, labeled "matplotlib", stares at him
    :width: 400px
 
 To see pictures of the templates instead, use :func:`~memeplotlib.gallery`. The
@@ -75,10 +76,10 @@ ID is above each picture:
 
 .. code-block:: python
 
-   fig, axes = memes.gallery("cat")
+   fig, axes = memes.gallery("office")
 
 .. image:: _static/examples/ug_gallery.png
-   :alt: Six pictures of cats in two rows. Above each one is its ID and its name, such as "grumpycat" and Grumpy Cat
+   :alt: Five scenes from the film Office Space and the series The Office. Above each one is its ID and its name, such as "officespace" and That Would Be Great
    :width: 600px
 
 It shows up to 12 templates. Add ``limit=40`` to see more, and leave out the word
@@ -135,10 +136,10 @@ the bottom one is used:
 
 .. code-block:: python
 
-   fig, ax = memes.meme("fine", "", "exam week")
+   fig, ax = memes.meme("fine", "", "all my axis labels overlap")
 
 .. image:: _static/examples/ug_skip_caption.png
-   :alt: This Is Fine meme: a dog sits calmly in a burning room. The only caption, at the bottom, says "exam week"
+   :alt: This Is Fine meme: a dog sits calmly in a burning room. The only caption, at the bottom, says "all my axis labels overlap"
    :width: 300px
 
 Keep your own capital letters
@@ -149,11 +150,10 @@ Captions are changed to capital letters. To keep them as you typed them, add
 
 .. code-block:: python
 
-   fig, ax = memes.meme("fry", "Not sure if the class is easy",
-                        "Or if I missed something", style="none")
+   fig, ax = memes.meme("fry", "Not sure if fig", "Or ax", style="none")
 
 .. image:: _static/examples/ug_own_capitals.png
-   :alt: Fry from Futurama squints with suspicion. The captions keep their lowercase letters: "Not sure if the class is easy" and "Or if I missed something"
+   :alt: Fry from Futurama squints with suspicion. The captions keep their lowercase letters: "Not sure if fig" and "Or ax"
    :width: 400px
 
 ``style="lower"`` changes everything to lowercase.
@@ -165,18 +165,18 @@ Captions can hold emoji and letters of other alphabets:
 
 .. code-block:: python
 
-   fig, ax = memes.meme("my_photo.jpg", "exam week 😂", "удачи ♥")
+   fig, ax = memes.meme("leo", "my first plot 😎", "красота ♥")
 
 .. image:: _static/examples/ug_emoji.png
-   :alt: A tabby cat stares to one side with wide eyes. The captions say "exam week", with a laughing emoji, and "удачи", Russian for good luck, with a heart
+   :alt: Leonardo DiCaprio struts down a street, very pleased. The captions say "my first plot", with a sunglasses emoji, and "красота", Russian for beauty, with a heart
    :width: 300px
 
 If the font of the caption does not have a character, memeplotlib borrows it from
 another font on your computer. If no font has it, a box appears in its place and
 memeplotlib shows a warning. See :ref:`err-missing-character`.
 
-On your own pictures, emoji are in color if your computer has a color emoji font.
-On charts, they always have one color.
+On pictures, emoji are in color if your computer has a color emoji font. On charts,
+they always have one color.
 
 .. _guide-above:
 
@@ -189,13 +189,13 @@ sentences:
 
 .. code-block:: python
 
-   fig, ax = memes.meme("my_photo.jpg",
-                        "When the professor says the exam is easy "
-                        "and everyone else in the room laughs",
+   fig, ax = memes.meme("harold",
+                        "When you restart the kernel "
+                        "and the notebook no longer runs",
                         layout="top")
 
 .. image:: _static/examples/ug_bar.png
-   :alt: A tabby cat stares to one side with wide eyes. In a white bar above it, black text says "When the professor says the exam is easy and everyone else in the room laughs"
+   :alt: An older man at a laptop holds a mug and smiles, but looks unhappy. In a white bar above him, black text says "When you restart the kernel and the notebook no longer runs"
    :width: 300px
 
 Captions in a bar are black and keep your own capital letters. The options in
@@ -211,12 +211,12 @@ value:
 
 .. code-block:: python
 
-   fig, ax = memes.meme("success", "thought it was due today",
-                        "it is due next week",
+   fig, ax = memes.meme("success", "all the labels fit",
+                        "on the first try",
                         color="yellow", font="comic")
 
 .. image:: _static/examples/ug_color_font.png
-   :alt: Success Kid meme with yellow, handwritten-looking captions: "thought it was due today" and "it is due next week"
+   :alt: Success Kid meme with yellow, handwritten-looking captions: "all the labels fit" and "on the first try"
    :width: 300px
 
 You can use as many of these options as you like:
@@ -247,8 +247,8 @@ This meme uses four of them:
 
 .. code-block:: python
 
-   fig, ax = memes.meme("success", "thought it was due today",
-                        "it is due next week",
+   fig, ax = memes.meme("success", "all the labels fit",
+                        "on the first try",
                         color="yellow", outline_color="blue",
                         outline_width=4, fontsize=40)
 
@@ -273,14 +273,15 @@ the same folder as your notebook or script first:
 
 .. code-block:: python
 
-   fig, ax = memes.meme("my_photo.jpg", "did you say", "exam tomorrow")
+   fig, ax = memes.meme("my_photo.jpg", "I have no idea", "what axis=1 does")
 
-.. image:: _static/examples/ug_own_picture.png
-   :alt: A tabby cat stares to one side with wide eyes. The captions say "did you say" and "exam tomorrow"
+.. image:: _static/examples/ug_own_dog.png
+   :alt: A golden retriever sits at a computer with its paws on the keyboard. The captions say "I have no idea" and "what axis=1 does"
    :width: 300px
 
-Here, ``my_photo.jpg`` is a photo of a cat named Chelsea. Use the full name of
-your own file, including the ending, such as ``.jpg`` or ``.png``.
+Here, ``my_photo.jpg`` is a `picture of a dog at a computer
+<https://api.memegen.link/images/noidea.jpg>`_, a meme of its own. Use the full name
+of your own file, including the ending, such as ``.jpg`` or ``.png``.
 
 If the picture is on a website, write its address instead, starting with
 ``https://``.
@@ -290,10 +291,11 @@ are spread evenly from top to bottom:
 
 .. code-block:: python
 
-   fig, ax = memes.meme("my_photo.jpg", "Monday", "Tuesday", "Wednesday", "Thursday")
+   fig, ax = memes.meme("my_photo.jpg", "import numpy", "import pandas",
+                        "import matplotlib", "import everything")
 
 .. image:: _static/examples/ug_four_captions.png
-   :alt: A tabby cat stares to one side with wide eyes. The captions "Monday", "Tuesday", "Wednesday" and "Thursday" are spread from top to bottom
+   :alt: The dog at the computer. The captions "import numpy", "import pandas", "import matplotlib" and "import everything" are spread from top to bottom
    :width: 300px
 
 To choose the place of each caption yourself, see :ref:`guide-place`.
@@ -307,10 +309,10 @@ it to ``memes.meme`` without quotation marks:
    from PIL import Image
 
    photo = Image.open("my_photo.jpg").rotate(180)
-   fig, ax = memes.meme(photo, "my sleep schedule")
+   fig, ax = memes.meme(photo, "I swapped x and y")
 
 .. image:: _static/examples/ug_pillow.png
-   :alt: The tabby cat upside down, with the caption "my sleep schedule"
+   :alt: The dog at the computer, upside down, with the caption "I swapped x and y"
    :width: 300px
 
 The tutorial page :doc:`tutorial/plot_3_your_photo` goes through this step by step. If
@@ -321,18 +323,18 @@ Python cannot find your picture, see :ref:`err-photo-not-found`.
 Change the picture of a template
 --------------------------------
 
-**Put another picture on it.** This template has a butterfly, and ``overlays=`` puts a
-cup of coffee in its place:
+**Put another picture on it.** This template has a butterfly, and ``overlays=`` puts
+Doge, the dog of another meme, in its place:
 
 .. code-block:: python
 
-   coffee = "https://raw.githubusercontent.com/scikit-image/scikit-image/v0.25.2/skimage/data/coffee.png"
+   dog = "https://api.memegen.link/images/doge.jpg"
 
-   fig, ax = memes.meme("pigeon", "me", "coffee", "is this sleep?",
-                        overlays=[{"style": coffee}])
+   fig, ax = memes.meme("pigeon", "my model", "a dog", "is this a cat?",
+                        overlays=[{"style": dog}])
 
 .. image:: _static/examples/ug_overlay.png
-   :alt: Is This a Pigeon meme: a man labeled "me" points at a cup of coffee and asks "is this sleep?"
+   :alt: Is This a Pigeon meme: a man labeled "my model" points at Doge, labeled "a dog", and asks "is this a cat?"
    :width: 400px
 
 The picture must be on the web, because the memegen website draws this meme and
@@ -350,11 +352,11 @@ styles of a template and uses one of them:
 
    print(memes.TemplateRegistry().get("doge").styles)
 
-   fig, ax = memes.meme("doge", "such study", "very tired",
+   fig, ax = memes.meme("doge", "such array", "very broadcast",
                         template_style="full")
 
 .. image:: _static/examples/ug_template_style.png
-   :alt: Doge from farther away: the whole dog lies on a sofa. The captions say "such study" and "very tired"
+   :alt: Doge from farther away: the whole dog lies on a sofa. The captions say "such array" and "very broadcast"
    :width: 400px
 
 A meme can have overlays or another style, but not both.
@@ -376,11 +378,11 @@ Make the chart with matplotlib, then give it to
 
    fig, ax = plt.subplots()
    ax.bar(["Mon", "Tue", "Wed", "Thu", "Fri"], [1, 2, 2, 4, 7])
-   ax.set_title("Cups of coffee this week")
-   fig = memes.memify(fig, "exam week", make_room=True)
+   ax.set_title("Errors this week")
+   fig = memes.memify(fig, "I only changed one line", make_room=True)
 
-.. image:: _static/examples/ug_chart_top.png
-   :alt: Bar chart titled "Cups of coffee this week", rising from 1 on Monday to 7 on Friday, with the caption "exam week" above the title
+.. image:: _static/examples/ug_chart_room.png
+   :alt: Bar chart titled "Errors this week", rising from 1 on Monday to 7 on Friday, with the caption "I only changed one line" above the title
    :width: 400px
 
 ``fig`` is the *figure*, the whole picture. ``ax`` is the *axes*, the chart
@@ -397,11 +399,12 @@ single caption at the bottom, add ``position="bottom"``:
 
    fig, ax = plt.subplots()
    ax.bar(["Mon", "Tue", "Wed", "Thu", "Fri"], [1, 2, 2, 4, 7])
-   ax.set_title("Cups of coffee this week")
-   fig = memes.memify(fig, "exam week", position="bottom", make_room=True)
+   ax.set_title("Errors this week")
+   fig = memes.memify(fig, "I only changed one line", position="bottom",
+                      make_room=True)
 
 .. image:: _static/examples/ug_chart_bottom.png
-   :alt: The same bar chart with the caption "exam week" below the days of the week
+   :alt: The same bar chart with the caption "I only changed one line" below the days of the week
    :width: 400px
 
 ``position="center"`` writes the caption across the middle of the chart.
@@ -413,12 +416,12 @@ writes above the chart in a white bar, as it does for a photo:
 
    fig, ax = plt.subplots()
    ax.bar(["Mon", "Tue", "Wed", "Thu", "Fri"], [1, 2, 2, 4, 7])
-   ax.set_title("Cups of coffee this week")
-   fig = memes.memify(fig, "Nobody talk to me until I finish cup number seven",
+   ax.set_title("Errors this week")
+   fig = memes.memify(fig, "Nobody touch anything, it worked five minutes ago",
                       layout="top")
 
 .. image:: _static/examples/ug_chart_bar.png
-   :alt: The same bar chart below a white bar, where black text says "Nobody talk to me until I finish cup number seven"
+   :alt: The same bar chart below a white bar, where black text says "Nobody touch anything, it worked five minutes ago"
    :width: 400px
 
 If your figure has several charts, you can caption just one. Give ``memify`` the
@@ -430,11 +433,11 @@ axes of that chart instead of the figure:
    left.plot(["Mon", "Tue", "Wed", "Thu", "Fri"], [8, 7, 6, 4, 2])
    left.set_title("Hours of sleep")
    right.plot(["Mon", "Tue", "Wed", "Thu", "Fri"], [1, 2, 2, 4, 7])
-   right.set_title("Cups of coffee")
+   right.set_title("Errors")
    memes.memify(right, "this is fine")
 
 .. image:: _static/examples/ug_one_chart.png
-   :alt: Two line charts side by side. Hours of sleep fall from 8 to 2 without a caption. Cups of coffee rise from 1 to 7, with the caption "this is fine" at the top of that chart
+   :alt: Two line charts side by side. Hours of sleep fall from 8 to 2 without a caption. Errors rise from 1 to 7, with the caption "this is fine" at the top of that chart
    :width: 600px
 
 The caption is on the chart itself here, because ``make_room`` and ``layout``
@@ -459,21 +462,21 @@ template, and put square brackets around them all:
 .. code-block:: python
 
    fig, axes = memes.grid([
-       ("buzz", "homework", "homework everywhere"),
-       ("doge", "such study", "very tired"),
+       ("yodawg", "yo dawg I heard you like plots", "so I put subplots in your plot"),
+       ("oprah", "you get a subplot", "everybody gets a subplot"),
    ])
 
 .. image:: _static/examples/ug_side_by_side.png
-   :alt: Two memes side by side. Left: Buzz Lightyear with "homework" and "homework everywhere". Right: Doge with "such study" and "very tired"
+   :alt: Two memes side by side. Left: Xzibit laughs, with "yo dawg I heard you like plots" and "so I put subplots in your plot". Right: Oprah Winfrey spreads her arms, with "you get a subplot" and "everybody gets a subplot"
    :width: 600px
 
 There are two memes in a row. Add ``columns=3`` to change that, and
 ``savefig="my_memes.png"`` to save them in one file. To change the color or font
-of one meme, use ``memes.Meme("doge", "such study", color="yellow")`` in place of
+of one meme, use ``memes.Meme("oprah", "you get a subplot", color="yellow")`` in place of
 its parentheses.
 
 A photo works too: write its file name first, as in
-``("my_photo.jpg", "did you say", "exam tomorrow")``.
+``("my_photo.jpg", "I have no idea", "what axis=1 does")``.
 
 The tutorial page :doc:`tutorial/plot_5_several_memes` goes through this step by step.
 
@@ -491,13 +494,13 @@ Make a figure with several places in it. Draw the chart in one of them, and use
 
    fig, (left, right) = plt.subplots(1, 2, figsize=(12, 5))
    left.bar(["Mon", "Tue", "Wed", "Thu", "Fri"], [1, 2, 2, 4, 7])
-   left.set_title("Cups of coffee this week")
-   memes.meme("doge", "such study", "very tired", ax=right)
+   left.set_title("Errors this week")
+   memes.meme("stonks", "", "stonks", ax=right)
    right.set_aspect("equal")
    fig.tight_layout()
 
 .. image:: _static/examples/ug_meme_and_chart.png
-   :alt: Left: a bar chart of cups of coffee, rising from 1 on Monday to 7 on Friday. Right: Doge with "such study" and "very tired"
+   :alt: Left: a bar chart of errors, rising from 1 on Monday to 7 on Friday. Right: a man in a suit in front of a rising arrow, with the caption "stonks"
    :width: 600px
 
 ``plt.subplots(1, 2)`` makes one row with two places, which are called
@@ -518,7 +521,8 @@ A ``for`` loop makes one meme for each item in a list. Give every file its own n
    import matplotlib.pyplot as plt
 
    for day in ["Monday", "Tuesday", "Wednesday"]:
-       fig, ax = memes.meme("fine", "", f"it is {day}", savefig=f"{day}.png")
+       fig, ax = memes.meme("winter", "brace yourself", f"{day} is coming",
+                            savefig=f"{day}.png")
        plt.close(fig)
 
 The ``f`` before the quotation marks replaces ``{day}`` with the item. This saves
@@ -533,8 +537,8 @@ columns ``template``, ``top`` and ``bottom``, and read one row at a time:
 .. code-block:: text
 
    template,top,bottom
-   buzz,homework,homework everywhere
-   doge,such study,very tired
+   wonka,so you love pie charts,tell me more
+   spiderman,axis 0,axis 1
 
 .. code-block:: python
 
@@ -561,10 +565,10 @@ it:
    memes.config["color"] = "yellow"
 
    fig, ax = memes.meme("morpheus", "what if I told you",
-                        "the answer is in the syllabus")
+                        "plt and ax are not the same")
 
 .. image:: _static/examples/ug_same_style.png
-   :alt: Morpheus meme with yellow captions: "what if I told you" and "the answer is in the syllabus"
+   :alt: Morpheus meme with yellow captions: "what if I told you" and "plt and ax are not the same"
    :width: 400px
 
 You can set ``"font"``, ``"outline_color"``, ``"outline_width"`` and
@@ -593,16 +597,16 @@ later:
 
 .. code-block:: python
 
-   my_meme = memes.Meme("buzz")
-   my_meme.top("homework")
-   my_meme.line(1, "homework everywhere", color="yellow")
+   my_meme = memes.Meme("officespace")
+   my_meme.top("if you could label your axes")
+   my_meme.line(1, "that would be great", color="yellow")
    my_meme.show()
 
 In a notebook, you can write ``my_meme`` on the last line of a cell instead of
 ``my_meme.show()``.
 
 .. image:: _static/examples/ug_step_by_step.png
-   :alt: Buzz Lightyear meme with the top caption "homework" in white and the bottom caption "homework everywhere" in yellow
+   :alt: The boss from Office Space holds a mug, with the top caption "if you could label your axes" in white and the bottom caption "that would be great" in yellow
    :width: 400px
 
 The most common reason to do this is to give one caption its own look, as
@@ -624,16 +628,16 @@ left and from the top, its width and its height:
 
 .. code-block:: python
 
-   left = memes.TextPosition(anchor_x=0.02, anchor_y=0.75, scale_x=0.4, scale_y=0.2)
-   right = memes.TextPosition(anchor_x=0.65, anchor_y=0.75, scale_x=0.33, scale_y=0.2)
+   fire = memes.TextPosition(anchor_x=0.05, anchor_y=0.05, scale_x=0.5, scale_y=0.2)
+   girl = memes.TextPosition(anchor_x=0.55, anchor_y=0.75, scale_x=0.43, scale_y=0.2)
 
-   my_meme = memes.Meme("my_photo.jpg")
-   my_meme.line(0, "my homework", position=left)
-   my_meme.line(1, "my phone", position=right, color="yellow")
+   my_meme = memes.Meme("disastergirl")
+   my_meme.line(0, "my figure", position=fire)
+   my_meme.line(1, "tight_layout()", position=girl, color="yellow")
    my_meme.show()
 
 .. image:: _static/examples/ug_place.png
-   :alt: A tabby cat turns away from the words "my homework" in the lower left corner, toward the yellow words "my phone" on the right
+   :alt: A girl smiles at the camera while a house burns behind her. The fire is labeled "my figure", and the girl is labeled "tight_layout()" in yellow
    :width: 400px
 
 The tutorial page :doc:`tutorial/plot_6_place_captions` shows how to find good numbers.
@@ -649,11 +653,11 @@ Add ``savefig=`` with a file name:
 
 .. code-block:: python
 
-   fig, ax = memes.meme("doge", "such study", "very tired",
-                        savefig="my_meme.png")
+   fig, ax = memes.meme("philosoraptor", "if a figure has no axes",
+                        "is it still a plot", savefig="my_meme.png")
 
 .. image:: _static/examples/ug_saved.png
-   :alt: Doge meme: "such study" and "very tired"
+   :alt: A thoughtful dinosaur with the captions "if a figure has no axes" and "is it still a plot"
    :width: 300px
 
 **Where the file goes.** It is saved in the folder your notebook is in. For a
@@ -675,8 +679,9 @@ to get the picture without a file on your computer.
 
 .. code-block:: python
 
-   fig, ax = memes.meme("buzz", "homework", "homework everywhere",
-                        extension="gif", savefig="my_meme.gif")
+   fig, ax = memes.meme("rollsafe", "the legend can't cover the data",
+                        "if there is no legend", extension="gif",
+                        savefig="my_meme.gif")
 
 Your notebook shows only the first picture of the animation. Open the file to see
 it move. This works only for memes that the memegen website draws, as explained
@@ -689,8 +694,8 @@ pixels wide, and with ``dpi=300`` it is 2400:
 
 .. code-block:: python
 
-   fig, ax = memes.meme("doge", "such study", "very tired",
-                        savefig="small_meme.png", dpi=75)
+   fig, ax = memes.meme("philosoraptor", "if a figure has no axes",
+                        "is it still a plot", savefig="small_meme.png", dpi=75)
 
 **Sharper captions.** Add ``width=1200`` to ask for a picture 1200 pixels wide.
 The letters get smoother edges, but the photo behind them stays the same. This
@@ -716,13 +721,13 @@ simple one for you, and you can replace it with ``alt_text=``:
 .. code-block:: python
 
    fig, ax = memes.meme(
-       "grumpycat", "surprise group project", "no",
+       "grumpycat", "your bar chart is in 3D", "no",
        alt_text="Grumpy Cat frowns at the camera. The captions say "
-                "'surprise group project' and 'no'.",
+                "'your bar chart is in 3D' and 'no'.",
    )
 
 .. image:: _static/examples/ug_alt_text.png
-   :alt: Grumpy Cat frowns at the camera. The captions say 'surprise group project' and 'no'.
+   :alt: Grumpy Cat frowns at the camera. The captions say 'your bar chart is in 3D' and 'no'.
    :width: 300px
 
 A good description says what the picture shows and repeats the words on it. One
@@ -755,7 +760,7 @@ you can make a meme without writing a program:
 
    memeplotlib search dog
    memeplotlib preview db
-   memeplotlib meme doge "such study" "very tired" --color yellow --out my_meme.png
+   memeplotlib meme keanu "what if the outliers" "are the real data" --out my_meme.png
 
 The first line lists templates that match a word. The second saves a picture of the
 places for captions, and the third saves a meme. For all commands, see :doc:`cli`.

@@ -19,9 +19,9 @@ For matplotlib users who want to keep working with the figure that
 import memeplotlib as memes
 
 fig, ax = memes.meme(
-    "drake",
-    "writing tests",
-    "shipping to prod",
+    "spiderman",
+    "fig",
+    "ax",
     font="impact",
     color="yellow",
 )
@@ -34,9 +34,9 @@ fig, ax = memes.meme(
 # continue to modify the plot — the matplotlib convention.
 
 fig, ax = memes.meme(
-    "buzz",
-    "every API call",
-    "every API call everywhere",
+    "inigo",
+    "you keep using plt.gca()",
+    "I do not think it means what you think it means",
 )
 # fig and ax are real matplotlib objects — annotate, savefig, etc.
 title = ax.set_title("functional API output", fontsize=14)

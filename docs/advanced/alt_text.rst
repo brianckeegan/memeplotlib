@@ -1,9 +1,9 @@
 Alt Text and Saved Files
 ========================
 
-Every render records a text alternative for screen-reader users. This page
-covers where it is stored; :ref:`accessibility-alt-text` in the user guide
-covers writing a good one.
+What do we want? Alt text! When do we want it? In every file! Every render records a
+text alternative for screen-reader users. This page covers where it is stored;
+:ref:`accessibility-alt-text` in the user guide covers writing a good one.
 
 By default the description is generated from the template name and the captions
 *as you typed them*. Many screen readers spell out ALL-CAPS words letter by
@@ -11,10 +11,10 @@ letter, so the upper-cased image text is not reused:
 
 .. code-block:: python
 
-   fig, ax = memes.meme("buzz", "memes", "memes everywhere")
+   fig, ax = memes.meme("scc", "the chart had a title", "all along")
    memes.get_alt_text(fig)
-   # 'Meme using the "X, X Everywhere" template. Top text: "memes".
-   #  Bottom text: "memes everywhere".'
+   # 'Meme using the "Sudden Clarity Clarence" template. Top text: "the chart had a title".
+   #  Bottom text: "all along".'
 
 To write your own, pass ``alt_text=`` to :func:`~memeplotlib.meme`,
 :func:`~memeplotlib.memify` or :class:`~memeplotlib.Meme`, or call

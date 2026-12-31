@@ -1,8 +1,8 @@
 Memes in Apps and Scripts
 =========================
 
-This page is for programs that make memes without a person watching: web apps, chat bots,
-scheduled reports and tests.
+Automate all the things! This page is for programs that make memes without a person
+watching: web apps, chat bots, scheduled reports and tests.
 
 Keep the picture in memory
 --------------------------
@@ -25,7 +25,7 @@ afterward, or a program that keeps running fills up its memory:
        plt.close(fig)
        return file.getvalue()
 
-   data = meme_png("buzz", "memes", "memes everywhere")
+   data = meme_png("officespace", "if you could close your figures", "that would be great")
 
 A web framework can send ``data`` with the type ``image/png``. With ``extension="gif"``, the
 open file gets the animation, and the type is ``image/gif``.
@@ -101,7 +101,7 @@ turn warnings into errors:
 
    with warnings.catch_warnings():
        warnings.simplefilter("error", UserWarning)
-       data = meme_png("buzz", "memes", "memes everywhere")
+       data = meme_png("officespace", "if you could close your figures", "that would be great")
 
 Fewer downloads
 ---------------

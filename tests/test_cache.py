@@ -240,6 +240,12 @@ class TestConfigCacheDir:
         monkeypatch.setitem(config, "cache_dir", None)
         assert TemplateCache()._cache_dir == _cache._default_cache_dir()
 
+    def test_reset_does_not_expose_the_real_cache(self, tmp_path):
+        """The docs call ``config.reset()``, and tests run that code."""
+        with memes.rc_context():
+            config.reset()
+            assert TemplateCache()._cache_dir.is_relative_to(tmp_path)
+
 
 def _png_bytes() -> bytes:
     import io

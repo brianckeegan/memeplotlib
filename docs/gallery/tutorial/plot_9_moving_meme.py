@@ -2,11 +2,11 @@
 Make a meme that moves
 ======================
 
-In this part you will save a meme as an animation, the kind of short, silent video
-that people send in a chat.
+Some memes stand still. Others shake a bundle of money at you. In this part you will save a
+meme as an animation, the kind of short, silent video that people send in a chat.
 
 .. image:: /_static/examples/moving_meme.gif
-   :alt: Fry from Futurama holds out a bundle of money and shakes it. The captions say 'one more day for the essay' and 'take my money'.
+   :alt: Fry from Futurama holds out a bundle of money and shakes it. The captions say 'a chart with readable labels?' and 'take my money'.
    :width: 360px
 """
 
@@ -48,7 +48,7 @@ for template in memes.TemplateRegistry().list_all():
 
 fig, ax = memes.meme(
     "money",
-    "one more day for the essay",
+    "a chart with readable labels?",
     "take my money",
     extension="gif",
     savefig="my_moving_meme.gif",
@@ -81,7 +81,7 @@ print(round(Path("my_moving_meme.gif").stat().st_size / 1000), "kilobytes")
 
 fig, ax = memes.meme(
     "money",
-    "one more day for the essay",
+    "a chart with readable labels?",
     "take my money",
     extension="gif",
     width=300,
@@ -113,7 +113,7 @@ import memeplotlib as memes
 
 fig, ax = memes.meme(
     "money",
-    "one more day for the essay",
+    "a chart with readable labels?",
     "take my money",
     extension="gif",
     width=400,

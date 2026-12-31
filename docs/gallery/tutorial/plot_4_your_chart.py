@@ -2,11 +2,11 @@
 Add a caption to your own chart
 ===============================
 
-In this part you will draw a chart, make room around it, and add meme captions
-that leave every number readable.
+Stonks only go up, and so do the errors in this chart. In this part you will draw a
+chart, make room around it, and add meme captions that leave every number readable.
 
 .. image:: /tutorial/images/thumb/sphx_glr_plot_4_your_chart_thumb.png
-   :alt: Bar chart of cups of coffee rising from 1 on Monday to 7 on Friday. The captions say 'just one cup a day' and 'starting tomorrow'.
+   :alt: Bar chart of errors rising from 1 on Monday to 7 on Friday. The captions say 'it worked yesterday' and 'I changed nothing'.
 """
 
 # %%
@@ -28,21 +28,21 @@ that leave every number readable.
 # Draw a chart
 # ------------
 #
-# Start with a small bar chart. It shows how many cups of coffee a student drank
-# on each day of exam week. The numbers are made up.
+# Start with a small bar chart. It shows how many errors a program had on
+# each day of a week. The numbers are made up, but the feeling is not.
 
 import matplotlib.pyplot as plt
 
 import memeplotlib as memes
 
 days = ["Mon", "Tue", "Wed", "Thu", "Fri"]
-cups = [1, 1, 2, 4, 7]
+errors = [1, 1, 2, 4, 7]
 
-# sphinx_gallery_alt_text = "Bar chart titled 'My coffee during exam week'. Cups per day: Monday 1, Tuesday 1, Wednesday 2, Thursday 4, Friday 7."
+# sphinx_gallery_alt_text = "Bar chart titled 'Errors in my code this week'. Errors per day: Monday 1, Tuesday 1, Wednesday 2, Thursday 4, Friday 7."
 fig, ax = plt.subplots()
-ax.set_title("My coffee during exam week")
-ax.set_ylabel("Cups of coffee")
-bars = ax.bar(days, cups)
+ax.set_title("Errors in my code this week")
+ax.set_ylabel("Errors")
+bars = ax.bar(days, errors)
 
 # %%
 # The line ``fig, ax = plt.subplots()`` makes an empty picture and gives you two
@@ -66,13 +66,13 @@ bars = ax.bar(days, cups)
 # The ``memify()`` function writes a caption on a picture that you already have.
 # Give it ``fig``, because the caption goes on the picture as a whole.
 
-# sphinx_gallery_alt_text = "The coffee bar chart with the caption 'I can stop anytime' at the top. The caption covers the chart's title."
+# sphinx_gallery_alt_text = "The error bar chart with the caption 'I only changed one line' at the top. The caption covers the chart's title."
 fig, ax = plt.subplots()
-ax.set_title("My coffee during exam week")
-ax.set_ylabel("Cups of coffee")
-ax.bar(days, cups)
+ax.set_title("Errors in my code this week")
+ax.set_ylabel("Errors")
+ax.bar(days, errors)
 
-fig = memes.memify(fig, "I can stop anytime")
+fig = memes.memify(fig, "I only changed one line")
 
 # %%
 # The caption is there, but it covers the title of the chart. The next section
@@ -95,7 +95,7 @@ fig = memes.memify(fig, "I can stop anytime")
 #
 #    .. code-block:: python
 #
-#       fig = memes.memify(fig, "I can stop anytime", show=True)
+#       fig = memes.memify(fig, "I only changed one line", show=True)
 
 # %%
 # Make room for the caption
@@ -104,13 +104,13 @@ fig = memes.memify(fig, "I can stop anytime")
 # Add ``make_room=True``. ``memify()`` then makes the figure taller and writes the
 # caption in the new space. The chart keeps its size.
 
-# sphinx_gallery_alt_text = "The coffee bar chart in a taller picture. The caption 'I can stop anytime' sits in the white space above the title and covers nothing."
+# sphinx_gallery_alt_text = "The error bar chart in a taller picture. The caption 'I only changed one line' sits in the white space above the title and covers nothing."
 fig, ax = plt.subplots()
-ax.set_title("My coffee during exam week")
-ax.set_ylabel("Cups of coffee")
-ax.bar(days, cups)
+ax.set_title("Errors in my code this week")
+ax.set_ylabel("Errors")
+ax.bar(days, errors)
 
-fig = memes.memify(fig, "I can stop anytime", make_room=True)
+fig = memes.memify(fig, "I only changed one line", make_room=True)
 
 # %%
 # Now you can read both the title and the caption.
@@ -127,20 +127,20 @@ fig = memes.memify(fig, "I can stop anytime", make_room=True)
 # Give ``memify()`` two captions, and it puts the first at the top and the second
 # at the bottom. With ``make_room=True``, each caption gets its own space.
 
-# sphinx_gallery_alt_text = "The coffee bar chart with room above and below it. The caption at the top says 'just one cup a day' and the caption at the bottom says 'starting tomorrow'."
+# sphinx_gallery_alt_text = "The error bar chart with room above and below it. The caption at the top says 'it worked yesterday' and the caption at the bottom says 'I changed nothing'."
 fig, ax = plt.subplots()
-ax.set_title("My coffee during exam week")
-ax.set_ylabel("Cups of coffee")
-ax.bar(days, cups)
+ax.set_title("Errors in my code this week")
+ax.set_ylabel("Errors")
+ax.bar(days, errors)
 
-fig = memes.memify(fig, "just one cup a day", "starting tomorrow", make_room=True)
+fig = memes.memify(fig, "it worked yesterday", "I changed nothing", make_room=True)
 
 # %%
 # For a single caption at the bottom, add ``position="bottom"``:
 #
 # .. code-block:: python
 #
-#    fig = memes.memify(fig, "I can stop anytime", position="bottom", make_room=True)
+#    fig = memes.memify(fig, "I only changed one line", position="bottom", make_room=True)
 
 # %%
 # If your code has no fig
@@ -151,28 +151,28 @@ fig = memes.memify(fig, "just one cup a day", "starting tomorrow", make_room=Tru
 # ``plt.gcf()`` function gets it for you. The letters stand for *get current
 # figure*.
 
-# sphinx_gallery_alt_text = "The same coffee bar chart, drawn with plt.bar. The caption 'I can stop anytime' sits above the title and covers nothing."
+# sphinx_gallery_alt_text = "The same error bar chart, drawn with plt.bar. The caption 'I only changed one line' sits above the title and covers nothing."
 plt.figure()
-plt.bar(days, cups)
-plt.title("My coffee during exam week")
-plt.ylabel("Cups of coffee")
+plt.bar(days, errors)
+plt.title("Errors in my code this week")
+plt.ylabel("Errors")
 
 fig = plt.gcf()
-fig = memes.memify(fig, "I can stop anytime", make_room=True)
+fig = memes.memify(fig, "I only changed one line", make_room=True)
 
 # %%
 # The first line, ``plt.figure()``, starts a new picture. In a script, the bars
 # would otherwise be drawn over the picture before it.
 #
 # Charts made with the *pandas* library work the same way. If ``df`` is a table
-# with the columns ``day`` and ``cups``, write:
+# with the columns ``day`` and ``errors``, write:
 #
 # .. code-block:: python
 #
-#    df.plot(x="day", y="cups", kind="bar", rot=0)
+#    df.plot(x="day", y="errors", kind="bar", rot=0)
 #
 #    fig = plt.gcf()
-#    fig = memes.memify(fig, "I can stop anytime", make_room=True)
+#    fig = memes.memify(fig, "I only changed one line", make_room=True)
 #
 # Here ``rot=0`` keeps the names of the days level instead of turning them
 # sideways.
@@ -197,9 +197,9 @@ print(memes.get_alt_text(fig))
 # measures, what the numbers do, and what the captions say:
 
 description = (
-    "Bar chart of cups of coffee per day during exam week, "
+    "Bar chart of errors in my code per day, "
     "rising from 1 on Monday to 7 on Friday. "
-    "The captions say: just one cup a day, starting tomorrow."
+    "The captions say: it worked yesterday, I changed nothing."
 )
 
 # %%
@@ -219,23 +219,23 @@ import matplotlib.pyplot as plt
 import memeplotlib as memes
 
 days = ["Mon", "Tue", "Wed", "Thu", "Fri"]
-cups = [1, 1, 2, 4, 7]
+errors = [1, 1, 2, 4, 7]
 
 fig, ax = plt.subplots()
-ax.set_title("My coffee during exam week")
-ax.set_ylabel("Cups of coffee")
-ax.bar(days, cups)
+ax.set_title("Errors in my code this week")
+ax.set_ylabel("Errors")
+ax.bar(days, errors)
 
 description = (
-    "Bar chart of cups of coffee per day during exam week, "
+    "Bar chart of errors in my code per day, "
     "rising from 1 on Monday to 7 on Friday. "
-    "The captions say: just one cup a day, starting tomorrow."
+    "The captions say: it worked yesterday, I changed nothing."
 )
 
 fig = memes.memify(
     fig,
-    "just one cup a day",
-    "starting tomorrow",
+    "it worked yesterday",
+    "I changed nothing",
     make_room=True,
     alt_text=description,
     savefig="my_chart.png",

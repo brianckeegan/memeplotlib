@@ -20,7 +20,12 @@ import memeplotlib as memes
 
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(16, 6))
 
-memes.meme("buzz", "memes", "memes everywhere", ax=ax1)
-memes.meme("doge", "such code", "very bug", ax=ax2)
+memes.meme(
+    "yodawg",
+    "yo dawg I heard you like plots",
+    "so I put a meme in your subplot",
+    ax=ax1,
+)
+memes.meme("handshake", "matplotlib", "memes", "ax=ax2", ax=ax2)
 
 plt.tight_layout()

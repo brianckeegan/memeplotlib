@@ -1,9 +1,9 @@
 What's New
 ==========
 
-This page shows the main new features. The `changelog
-<https://github.com/brianckeegan/memeplotlib/blob/main/CHANGELOG.md>`_ lists every
-change, bug fixes included. If something here does not work for you, :doc:`update
+New features: not over 9000 yet, but getting there. This page shows the main ones. The
+`changelog <https://github.com/brianckeegan/memeplotlib/blob/main/CHANGELOG.md>`_ lists
+every change, bug fixes included. If something here does not work for you, :doc:`update
 memeplotlib <install>` first.
 
 Every example needs this line first:
@@ -34,15 +34,15 @@ shows one template and numbers the places for captions:
 .. code-block:: python
 
    fig, axes = memes.gallery("dog")
-   fig, axes = memes.preview("db")
+   fig, axes = memes.preview("gru")
 
 **Put several memes in one picture:**
 
 .. code-block:: python
 
    fig, axes = memes.grid([
-       ["buzz", "homework", "homework everywhere"],
-       ["fry", "not sure if sleepy", "or just bored"],
+       ["spiderman", "plt.plot()", "ax.plot()"],
+       ["inigo", "you keep using that axis", "I do not think it means what you think it means"],
    ])
 
 **Keep a chart readable.** ``make_room=True`` makes the figure taller, so that the
@@ -54,21 +54,22 @@ caption covers nothing:
 
    fig, ax = plt.subplots()
    ax.bar(["Mon", "Tue", "Wed"], [1, 2, 4])
-   ax.set_title("Cups of coffee")
-   fig = memes.memify(fig, "exam week", make_room=True)
+   ax.set_title("Errors")
+   fig = memes.memify(fig, "send help", make_room=True)
 
 **Write above the picture.** ``layout="top"`` puts the words in a white bar. It works
 with templates, your own photos and charts:
 
 .. code-block:: python
 
-   fig, ax = memes.meme("buzz", "when the exam is open book", layout="top")
+   fig, ax = memes.meme("gandalf", "When you open your code from last semester",
+                        layout="top")
 
 **Use emoji and any alphabet,** as long as a font on your computer has the letters:
 
 .. code-block:: python
 
-   fig, ax = memes.meme("buzz", "домашняя работа", "😱")
+   fig, ax = memes.meme("success", "первый график", "🎉")
 
 **Start again with fresh downloads.** ``clear_cache`` deletes the pictures and the
 list of templates that memeplotlib keeps on your computer:
@@ -78,7 +79,7 @@ list of templates that memeplotlib keeps on your computer:
    memes.clear_cache()
 
 **See templates from a terminal.** ``memeplotlib gallery dog`` and ``memeplotlib
-preview db`` save the pictures as files.
+preview gru`` save the pictures as files.
 
 **Use more kinds of pictures.** Besides a file name, ``meme`` accepts a Pillow image,
 a NumPy array or another figure. Your own picture can hold any number of captions.

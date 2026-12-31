@@ -31,17 +31,16 @@ from PIL import Image  # noqa: E402
 
 # Ensure the local source tree is importable
 DOCS = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(DOCS.parent / "src"))
+sys.path[:0] = [str(DOCS.parent / "src"), str(DOCS / "tools")]
+
+from sample_photo import download_sample_photo  # noqa: E402
 
 import memeplotlib as memes  # noqa: E402
 from memeplotlib._rendering import render_meme  # noqa: E402
 from memeplotlib._template import Template, _resolve_template  # noqa: E402
 
 OUTPUT_DIR = DOCS / "_static" / "examples"
-# A free photo that the tutorial uses too (CC0, by Rachel Michetti)
-COFFEE = (
-    "https://raw.githubusercontent.com/scikit-image/scikit-image/v0.25.2/skimage/data/coffee.png"
-)
+DOG = "https://api.memegen.link/images/doge.jpg"  # the tutorial uses it too
 
 # --------------------------------------------------------------------------- #
 #  Template helpers
@@ -72,13 +71,16 @@ def _save(fig: plt.Figure, name: str, dpi: int = 150) -> None:
 def generate_first_meme_image() -> None:
     """Run the first example in docs/index.rst and the README.
 
-    The README also shows ``ug_own_picture`` and ``ug_chart_top``, by full web
-    address. Keep all three file names, or PyPI pages lose their pictures.
+    The README also shows ``ug_own_dog`` and ``ug_chart_room``, by full web address,
+    and PyPI keeps the README of every release. When an example in the README changes,
+    give its picture a new file name and keep the old file. That is why
+    ``first_meme``, ``ug_own_picture`` and ``ug_chart_top`` are still here: they are on
+    the pages of 1.1.1 and older versions, and this script no longer draws them.
     """
     print("Home page and README image")
 
-    fig, _ = memes.meme("buzz", "homework", "homework everywhere")
-    _save(fig, "first_meme")
+    fig, _ = memes.meme("buzz", "plots", "plots everywhere")
+    _save(fig, "plots_everywhere")
 
 
 # --------------------------------------------------------------------------- #
@@ -91,36 +93,33 @@ def generate_user_guide_images() -> None:
     print("User guide images")
 
     # Choose a template
-    fig, _ = memes.meme("db", "a new hobby", "me", "my homework")
+    fig, _ = memes.meme("db", "a new library", "me", "matplotlib")
     _save(fig, "ug_template")
 
-    fig, _ = memes.gallery("cat", savefig=OUTPUT_DIR / "ug_gallery.png")
+    fig, _ = memes.gallery("office", savefig=OUTPUT_DIR / "ug_gallery.png")
     plt.close(fig)
 
     # Write the captions
     memes.preview("gb", savefig=OUTPUT_DIR / "ug_preview.png")
 
-    fig, _ = memes.meme("fine", "", "exam week")
+    fig, _ = memes.meme("fine", "", "all my axis labels overlap")
     _save(fig, "ug_skip_caption")
 
-    fig, _ = memes.meme(
-        "fry", "Not sure if the class is easy", "Or if I missed something", style="none"
-    )
+    fig, _ = memes.meme("fry", "Not sure if fig", "Or ax", style="none")
     _save(fig, "ug_own_capitals")
 
-    my_photo = DOCS / "gallery" / "tutorial" / "my_photo.jpg"
     fig, _ = memes.meme(
-        str(my_photo),
-        "When the professor says the exam is easy and everyone else in the room laughs",
+        "harold",
+        "When you restart the kernel and the notebook no longer runs",
         layout="top",
     )
     _save(fig, "ug_bar")
 
-    fig, _ = memes.meme(str(my_photo), "exam week 😂", "удачи ♥")
+    fig, _ = memes.meme("leo", "my first plot 😎", "красота ♥")
     _save(fig, "ug_emoji")
 
     # Change the font, color, outline and size
-    captions = ["thought it was due today", "it is due next week"]
+    captions = ["all the labels fit", "on the first try"]
     fig, _ = memes.meme("success", *captions, color="yellow", font="comic")
     _save(fig, "ug_color_font")
 
@@ -134,34 +133,37 @@ def generate_user_guide_images() -> None:
     )
     _save(fig, "ug_outline_size")
 
-    # Use your own picture: the sample photo of the tutorial (CC0)
-    fig, _ = memes.meme(str(my_photo), "did you say", "exam tomorrow")
-    _save(fig, "ug_own_picture")
+    # Use your own picture: the sample photo of the tutorial
+    my_photo = download_sample_photo()
+    fig, _ = memes.meme(str(my_photo), "I have no idea", "what axis=1 does")
+    _save(fig, "ug_own_dog")
 
-    fig, _ = memes.meme(str(my_photo), "Monday", "Tuesday", "Wednesday", "Thursday")
+    fig, _ = memes.meme(
+        str(my_photo), "import numpy", "import pandas", "import matplotlib", "import everything"
+    )
     _save(fig, "ug_four_captions")
 
-    fig, _ = memes.meme(Image.open(my_photo).rotate(180), "my sleep schedule")
+    fig, _ = memes.meme(Image.open(my_photo).rotate(180), "I swapped x and y")
     _save(fig, "ug_pillow")
 
     # Change the picture of a template
-    fig, _ = memes.meme("pigeon", "me", "coffee", "is this sleep?", overlays=[{"style": COFFEE}])
+    fig, _ = memes.meme("pigeon", "my model", "a dog", "is this a cat?", overlays=[{"style": DOG}])
     _save(fig, "ug_overlay")
 
-    fig, _ = memes.meme("doge", "such study", "very tired", template_style="full")
+    fig, _ = memes.meme("doge", "such array", "very broadcast", template_style="full")
     _save(fig, "ug_template_style")
 
     # Choose the place of a caption
-    left = memes.TextPosition(anchor_x=0.02, anchor_y=0.75, scale_x=0.4, scale_y=0.2)
-    right = memes.TextPosition(anchor_x=0.65, anchor_y=0.75, scale_x=0.33, scale_y=0.2)
-    labels = memes.Meme(str(my_photo)).line(0, "my homework", position=left)
-    labels.line(1, "my phone", position=right, color="yellow")
+    fire = memes.TextPosition(anchor_x=0.05, anchor_y=0.05, scale_x=0.5, scale_y=0.2)
+    girl = memes.TextPosition(anchor_x=0.55, anchor_y=0.75, scale_x=0.43, scale_y=0.2)
+    labels = memes.Meme("disastergirl").line(0, "my figure", position=fire)
+    labels.line(1, "tight_layout()", position=girl, color="yellow")
     _save(labels.render()[0], "ug_place")
 
     # The moving picture at the top of the tutorial's last part
     memes.meme(
         "money",
-        "one more day for the essay",
+        "a chart with readable labels?",
         "take my money",
         extension="gif",
         width=360,
@@ -171,66 +173,69 @@ def generate_user_guide_images() -> None:
 
     # Caption a chart
     days = ["Mon", "Tue", "Wed", "Thu", "Fri"]
-    cups = [1, 2, 2, 4, 7]
+    errors = [1, 2, 2, 4, 7]
 
     fig, ax = plt.subplots()
-    ax.bar(days, cups)
-    ax.set_title("Cups of coffee this week")
-    memes.memify(fig, "exam week", make_room=True)
-    _save(fig, "ug_chart_top")
+    ax.bar(days, errors)
+    ax.set_title("Errors this week")
+    memes.memify(fig, "I only changed one line", make_room=True)
+    _save(fig, "ug_chart_room")
 
     fig, ax = plt.subplots()
-    ax.bar(days, cups)
-    ax.set_title("Cups of coffee this week")
-    memes.memify(fig, "exam week", position="bottom", make_room=True)
+    ax.bar(days, errors)
+    ax.set_title("Errors this week")
+    memes.memify(fig, "I only changed one line", position="bottom", make_room=True)
     _save(fig, "ug_chart_bottom")
 
     fig, ax = plt.subplots()
-    ax.bar(days, cups)
-    ax.set_title("Cups of coffee this week")
-    memes.memify(fig, "Nobody talk to me until I finish cup number seven", layout="top")
+    ax.bar(days, errors)
+    ax.set_title("Errors this week")
+    memes.memify(fig, "Nobody touch anything, it worked five minutes ago", layout="top")
     _save(fig, "ug_chart_bar")
 
     fig, (left, right) = plt.subplots(1, 2, figsize=(9, 4))
     left.plot(days, [8, 7, 6, 4, 2])
     left.set_title("Hours of sleep")
-    right.plot(days, cups)
-    right.set_title("Cups of coffee")
+    right.plot(days, errors)
+    right.set_title("Errors")
     memes.memify(right, "this is fine")
     _save(fig, "ug_one_chart")
 
     # Put several memes side by side
     memes.grid(
-        [("buzz", "homework", "homework everywhere"), ("doge", "such study", "very tired")],
+        [
+            ("yodawg", "yo dawg I heard you like plots", "so I put subplots in your plot"),
+            ("oprah", "you get a subplot", "everybody gets a subplot"),
+        ],
         savefig=OUTPUT_DIR / "ug_side_by_side.png",
     )
 
     fig, (left, right) = plt.subplots(1, 2, figsize=(12, 5))
-    left.bar(days, cups)
-    left.set_title("Cups of coffee this week")
-    memes.meme("doge", "such study", "very tired", ax=right)
+    left.bar(days, errors)
+    left.set_title("Errors this week")
+    memes.meme("stonks", "", "stonks", ax=right)
     right.set_aspect("equal")
     fig.tight_layout()
     _save(fig, "ug_meme_and_chart")
 
     # Use the same style for every meme
     with memes.rc_context({"color": "yellow"}):
-        fig, _ = memes.meme("morpheus", "what if I told you", "the answer is in the syllabus")
+        fig, _ = memes.meme("morpheus", "what if I told you", "plt and ax are not the same")
     _save(fig, "ug_same_style")
 
     # Build a meme one step at a time
-    my_meme = memes.Meme("buzz")
-    my_meme.top("homework")
-    my_meme.line(1, "homework everywhere", color="yellow")
+    my_meme = memes.Meme("officespace")
+    my_meme.top("if you could label your axes")
+    my_meme.line(1, "that would be great", color="yellow")
     fig, _ = my_meme.render()
     _save(fig, "ug_step_by_step")
 
     # Save and share
-    fig, _ = memes.meme("doge", "such study", "very tired")
+    fig, _ = memes.meme("philosoraptor", "if a figure has no axes", "is it still a plot")
     _save(fig, "ug_saved")
 
     # Write a good description
-    fig, _ = memes.meme("grumpycat", "surprise group project", "no")
+    fig, _ = memes.meme("grumpycat", "your bar chart is in 3D", "no")
     _save(fig, "ug_alt_text")
 
 
@@ -244,32 +249,32 @@ def generate_advanced_images() -> None:
 
     # meme_class.rst: doge chained
     tmpl = _get_template("doge")
-    fig, _ = render_meme(tmpl, ["such code", "very bug"])
+    fig, _ = render_meme(tmpl, ["such array", "very broadcast"])
     _save(fig, "ug_oo_doge")
 
-    # meme_class.rst: buzz step-by-step
-    tmpl = _get_template("buzz")
-    fig, _ = render_meme(tmpl, ["memes", "memes everywhere"])
-    _save(fig, "ug_oo_buzz")
+    # meme_class.rst: step by step
+    tmpl = _get_template("xy")
+    fig, _ = render_meme(tmpl, ["label", "all the axes"])
+    _save(fig, "ug_oo_steps")
 
     # meme_class.rst: galaxy brain
     tmpl = _get_template("gb")
     fig, _ = render_meme(
         tmpl,
-        ["using print()", "using logging", "using a debugger", "reading the source"],
+        ["plt.plot()", "ax.plot()", "plt.subplot_mosaic()", "memes.memify()"],
     )
     _save(fig, "ug_oo_expanding_brain")
 
-    # meme_class.rst: buzz constructor shorthand
-    tmpl = _get_template("buzz")
-    fig, _ = render_meme(tmpl, ["memes", "memes everywhere"])
-    _save(fig, "ug_oo_buzz_constructor")
+    # meme_class.rst: constructor shorthand
+    tmpl = _get_template("blb")
+    fig, _ = render_meme(tmpl, ["gets 100% accuracy", "on the training data"])
+    _save(fig, "ug_oo_constructor")
 
     # configuration.rst
-    tmpl = _get_template("buzz")
+    tmpl = _get_template("oprah")
     fig, _ = render_meme(
         tmpl,
-        ["custom defaults", "applied everywhere"],
+        ["you get a default", "everybody gets a default"],
         font="DejaVu Sans",
         color="yellow",
         outline_color="blue",
@@ -279,7 +284,7 @@ def generate_advanced_images() -> None:
     _save(fig, "ug_config")
 
     # mcp.rst
-    fig, _ = memes.meme("fine", "", "the group project is due at midnight")
+    fig, _ = memes.meme("fine", "", "the legend has 40 entries")
     _save(fig, "mcp_fine")
 
 

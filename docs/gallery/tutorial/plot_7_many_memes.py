@@ -2,11 +2,11 @@
 Make many memes with a loop
 ===========================
 
-In this part you will let Python make one meme for each item in a list, and save
-every meme in its own file.
+Brace yourself: many memes are coming. In this part you will let Python make one meme for
+each item in a list, and save every meme in its own file.
 
 .. image:: /tutorial/images/thumb/sphx_glr_plot_7_many_memes_thumb.png
-   :alt: Six memes in two rows with yellow captions, one for each step of writing an essay.
+   :alt: Six memes in two rows with yellow captions, all about drawing charts.
 """
 
 # %%
@@ -33,7 +33,7 @@ import memeplotlib as memes
 
 day = "Monday"
 
-fig, ax = memes.meme("fine", "", f"it is {day}")
+fig, ax = memes.meme("winter", "brace yourself", f"{day} is coming")
 
 # %%
 # Change ``day``, and the caption changes with it.
@@ -52,7 +52,7 @@ days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]
 
 for day in days:
     file_name = f"{day}.png"
-    fig, ax = memes.meme("fine", "", f"it is {day}", savefig=file_name)
+    fig, ax = memes.meme("winter", "brace yourself", f"{day} is coming", savefig=file_name)
     plt.close(fig)
     print("Saved", file_name)
 
@@ -75,7 +75,7 @@ for day in days:
 
 week = []
 for day in days:
-    week.append(("fine", "", f"it is {day}"))
+    week.append(("winter", "brace yourself", f"{day} is coming"))
 
 fig, axes = memes.grid(week, columns=5)
 
@@ -89,14 +89,14 @@ fig, axes = memes.grid(week, columns=5)
 # Each item in the list can hold more than one thing. Here every item has a
 # template and two captions, and the loop gives each of them a name.
 
-essay = [
-    ("success", "chose a topic", "on the first day"),
-    ("doge", "such sources", "many tabs"),
-    ("fry", "not sure if writing", "or only changing the font"),
+charts = [
+    ("yuno", "matplotlib", "y u no fit my labels"),
+    ("keanu", "what if the outliers", "are the real data"),
+    ("facepalm", "plt.show()", "before plt.savefig()"),
 ]
 
-for template, first, second in essay:
-    fig, ax = memes.meme(template, first, second, savefig=f"essay_{template}.png")
+for template, first, second in charts:
+    fig, ax = memes.meme(template, first, second, savefig=f"chart_{template}.png")
     plt.close(fig)
     print(template, "is done")
 
@@ -113,7 +113,7 @@ for template, first, second in essay:
 
 memes.config["color"] = "yellow"
 
-fig, axes = memes.grid(essay, columns=3)
+fig, axes = memes.grid(charts, columns=3)
 
 # %%
 # ``memes.config.reset()`` brings the normal look back.
@@ -133,20 +133,20 @@ import memeplotlib as memes
 
 memes.config["color"] = "yellow"
 
-essay = [
-    ("success", "chose a topic", "on the first day"),
-    ("doge", "such sources", "many tabs"),
-    ("fry", "not sure if writing", "or only changing the font"),
-    ("fine", "", "it is due tomorrow"),
-    ("buzz", "typos", "typos everywhere"),
-    ("success", "handed it in", "one minute early"),
+charts = [
+    ("yuno", "matplotlib", "y u no fit my labels"),
+    ("keanu", "what if the outliers", "are the real data"),
+    ("facepalm", "plt.show()", "before plt.savefig()"),
+    ("grumpycat", "a pie chart in 3D", "no"),
+    ("wonka", "so you use every color", "tell me more"),
+    ("ski", "if you forget the random seed", "you're gonna have a bad time"),
 ]
 
-for number, (template, first, second) in enumerate(essay, start=1):
-    fig, ax = memes.meme(template, first, second, savefig=f"essay_{number}.png")
+for number, (template, first, second) in enumerate(charts, start=1):
+    fig, ax = memes.meme(template, first, second, savefig=f"chart_{number}.png")
     plt.close(fig)
 
-fig, axes = memes.grid(essay, columns=3, savefig="essay_all.png")
+fig, axes = memes.grid(charts, columns=3, savefig="chart_all.png")
 
 memes.config.reset()
 

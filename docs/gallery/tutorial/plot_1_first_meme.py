@@ -2,11 +2,12 @@
 Make your first meme
 ====================
 
-In this part you will put your own words on a well-known picture, change how
-they look, and save the result as a picture file.
+There are memes, memes everywhere, and you are about to add one more. In this part you
+will put your own words on a well-known picture, change how they look, and save the
+result as a picture file.
 
 .. image:: /tutorial/images/thumb/sphx_glr_plot_1_first_meme_thumb.png
-   :alt: Buzz Lightyear shows a worried Woody the view. Yellow captions say 'Homework' and 'Homework everywhere'.
+   :alt: Buzz Lightyear shows a worried Woody the view. Yellow captions say 'Plots' and 'Plots everywhere'.
 """
 
 # %%
@@ -65,7 +66,7 @@ they look, and save the result as a picture file.
 
 import memeplotlib as memes
 
-fig, ax = memes.meme("buzz", "homework", "homework everywhere")
+fig, ax = memes.meme("buzz", "plots", "plots everywhere")
 
 # %%
 # The first line loads memeplotlib and gives it the shorter name ``memes``. You
@@ -76,8 +77,8 @@ fig, ax = memes.meme("buzz", "homework", "homework everywhere")
 # around each one:
 #
 # * ``"buzz"`` is the name of the template.
-# * ``"homework"`` is the first caption, at the top.
-# * ``"homework everywhere"`` is the second caption, at the bottom.
+# * ``"plots"`` is the first caption, at the top.
+# * ``"plots everywhere"`` is the second caption, at the bottom.
 #
 # The names ``fig`` and ``ax`` hold the finished picture. You will use ``fig`` at
 # the end of this part. Keep ``fig, ax =`` at the start of the line, because
@@ -95,8 +96,8 @@ fig, ax = memes.meme("buzz", "homework", "homework everywhere")
 #
 #       fig, ax = memes.meme(
 #           "buzz",
-#           "homework",
-#           "homework everywhere",
+#           "plots",
+#           "plots everywhere",
 #           show=True,
 #       )
 
@@ -106,19 +107,20 @@ fig, ax = memes.meme("buzz", "homework", "homework everywhere")
 #
 # To change the words, replace the text inside the quotation marks.
 
-fig, ax = memes.meme("buzz", "deadlines", "deadlines everywhere")
+fig, ax = memes.meme("buzz", "bugs", "bugs everywhere")
 
 # %%
 # To change the picture, replace the name of the template. The template
-# ``"doge"`` is a dog with a doubtful look.
+# ``"mordor"`` is Boromir from *The Lord of the Rings*, who explains that some things are
+# harder than they look.
 
-fig, ax = memes.meme("doge", "much homework", "very deadline")
+fig, ax = memes.meme("mordor", "one does not simply", "learn Python in a day")
 
 # %%
 # The template ``"drake"`` shows the singer Drake twice. The first caption is the
 # thing he turns down, and the second is the thing he likes.
 
-fig, ax = memes.meme("drake", "starting early", "starting at midnight")
+fig, ax = memes.meme("drake", "reading the error message", "running it again")
 
 # %%
 # Change the color and the capitals
@@ -130,8 +132,8 @@ fig, ax = memes.meme("drake", "starting early", "starting at midnight")
 
 fig, ax = memes.meme(
     "buzz",
-    "homework",
-    "homework everywhere",
+    "plots",
+    "plots everywhere",
     color="yellow",
 )
 
@@ -141,8 +143,8 @@ fig, ax = memes.meme(
 
 fig, ax = memes.meme(
     "buzz",
-    "Homework",
-    "Homework everywhere",
+    "Plots",
+    "Plots everywhere",
     style="none",
 )
 
@@ -158,8 +160,8 @@ fig, ax = memes.meme(
 
 fig, ax = memes.meme(
     "buzz",
-    "homework",
-    "homework everywhere",
+    "plots",
+    "plots everywhere",
     savefig="my_meme.png",
 )
 
@@ -192,10 +194,10 @@ print(memes.get_alt_text(fig))
 
 fig, ax = memes.meme(
     "buzz",
-    "homework",
-    "homework everywhere",
+    "plots",
+    "plots everywhere",
     savefig="my_meme.png",
-    alt_text="Buzz shows a worried Woody that homework is everywhere.",
+    alt_text="Buzz shows a worried Woody that plots are everywhere.",
 )
 
 # %%
@@ -215,12 +217,12 @@ import memeplotlib as memes
 
 fig, ax = memes.meme(
     "buzz",
-    "Homework",
-    "Homework everywhere",
+    "Plots",
+    "Plots everywhere",
     color="yellow",
     style="none",
     savefig="my_meme.png",
-    alt_text="Buzz shows a worried Woody that homework is everywhere.",
+    alt_text="Buzz shows a worried Woody that plots are everywhere.",
 )
 
 # %%
@@ -236,7 +238,7 @@ fig, ax = memes.meme(
 # * **Max retries exceeded**: memeplotlib could not reach the website that supplies
 #   the templates. Check your internet connection.
 # * **Template ... not found**: the name of the template is misspelled. Write it
-#   in small letters, as in ``"doge"``.
+#   in small letters, as in ``"drake"``.
 # * **meme() has no option ...**: the name before an equals sign is misspelled, such
 #   as ``colour=`` for ``color=``. The message often suggests the right name.
 # * **name 'memes' is not defined**: run the line ``import memeplotlib as memes``

@@ -1,6 +1,8 @@
 Questions and Answers
 =====================
 
+Not sure if these are asked often, or were only asked once. Here are the answers anyway.
+
 For an error message, see :doc:`common_errors`. To look up how to do something, see
 the :doc:`user_guide`.
 
@@ -22,7 +24,8 @@ downloads the empty template and writes the words itself:
 
    import memeplotlib as memes
 
-   fig, ax = memes.meme("buzz", "homework", "homework everywhere", backend="pillow")
+   fig, ax = memes.meme("kermit", "I read your captions", "but that's none of my business",
+                        backend="pillow")
 
 Your own photos and charts never leave your computer.
 
@@ -57,7 +60,7 @@ Save it as a file, and then insert the file like any other picture:
 
    import memeplotlib as memes
 
-   fig, ax = memes.meme("buzz", "homework", "homework everywhere",
+   fig, ax = memes.meme("remembers", "remember overhead projectors", "this meme does",
                         savefig="my_meme.png")
 
 For LaTeX, use ``savefig="my_meme.pdf"``. In a notebook or a Quarto document, a

@@ -9,7 +9,7 @@ Examples
 >>> import memeplotlib as memes
 >>> memes.config["font"] = "comic"
 >>> with memes.rc_context({"color": "yellow"}):
-...     fig, ax = memes.meme("buzz", "hello", "world")
+...     fig, ax = memes.meme("gandalf", "I have no memory", "of these settings")
 """
 
 from __future__ import annotations

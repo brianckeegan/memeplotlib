@@ -1,9 +1,9 @@
 Rendering Backends
 ==================
 
-:func:`~memeplotlib.meme` and :class:`~memeplotlib.Meme` can draw captions
-three ways. You rarely need to choose; the default ``backend="auto"``
-picks for you:
+Three Spider-Men point at each other, and each one says that it is the real backend. All
+of them are: :func:`~memeplotlib.meme` and :class:`~memeplotlib.Meme` can draw captions
+three ways. You rarely need to choose; the default ``backend="auto"`` picks for you:
 
 ``"memegen"``
     The memegen service renders the finished image server-side, matching
@@ -36,17 +36,20 @@ For example, with the default ``"auto"``:
    import memeplotlib as memes
 
    # memegen draws this one.
-   memes.meme("buzz", "memes", "memes everywhere", font="impact", width=600)
+   memes.meme("handshake", "memegen", "Pillow", "drawing captions",
+              font="impact", width=600)
 
    # Your own image, and options memegen doesn't have, select Pillow.
-   memes.meme("my_photo.jpg", "top", "bottom", fontsize=48,
+   memes.meme("my_photo.jpg", "I have no idea", "which backend this is", fontsize=48,
               outline_color="red", outline_width=4)
 
    # So does styling a single line.
-   memes.Meme("buzz").top("hi").line(1, "world", fontsize=72, color="yellow").render()
+   my_meme = memes.Meme("handshake", "memegen", "Pillow")
+   my_meme.line(2, "drawing captions", fontsize=72, color="yellow").render()
 
    # A keyword argument of Axes.text selects matplotlib.
-   memes.meme("buzz", "rotated", rotation=15, alpha=0.8)
+   memes.meme("handshake", "memegen", "Pillow", "drawing captions",
+              rotation=15, alpha=0.8)
 
 Pass ``backend=...`` to force one, or set ``config["backend"]`` to change
 the default. ``"memegen"`` can only draw memegen templates; with your own

@@ -1,8 +1,9 @@
 Captions on Charts in Depth
 ===========================
 
-:func:`~memeplotlib.memify` writes on figures that you made with matplotlib. If you are
-new to it, start with :ref:`memifying-existing-figures` in the user guide.
+A chart or a meme? Why not both? :func:`~memeplotlib.memify` writes on figures that you
+made with matplotlib. If you are new to it, start with :ref:`memifying-existing-figures`
+in the user guide.
 
 The examples on this page need these lines first:
 
@@ -102,9 +103,9 @@ the chart, because memeplotlib knows only the captions:
        fig,
        "send help",
        make_room=True,
-       savefig="coffee.png",
+       savefig="errors.png",
        dpi=200,
-       alt_text="Bar chart of cups of coffee, rising from 1 to 5. The caption says 'send help'.",
+       alt_text="Bar chart of errors, rising from 1 to 5. The caption says 'send help'.",
    )
 
 If the figure already has a description, a generated one is added to it, and your own

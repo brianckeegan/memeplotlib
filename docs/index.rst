@@ -11,13 +11,13 @@ it. Such plot. Very caption. Wow.
 
    fig, ax = memes.meme(
        "buzz",
-       "homework",
-       "homework everywhere",
+       "plots",
+       "plots everywhere",
        savefig="my_meme.png",
    )
 
-.. image:: _static/examples/first_meme.png
-   :alt: Buzz Lightyear stands beside a worried Woody and points into the distance. The captions say "homework" and "homework everywhere"
+.. image:: _static/examples/plots_everywhere.png
+   :alt: Buzz Lightyear stands beside a worried Woody and points into the distance. The captions say "plots" and "plots everywhere"
    :width: 400px
 
 New here?

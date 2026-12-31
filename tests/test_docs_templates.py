@@ -98,7 +98,39 @@ def test_documented_template_ids_exist():
 
     assert not unknown, "Not in the memegen catalog:\n" + "\n".join(unknown)
     # Guard against a search that silently stops finding anything.
-    assert {"buzz", "db", "doge", "drake", "ds", "gb"} <= used
+    assert {"buzz", "db", "doge", "drake", "gb", "mordor"} <= used
+
+
+# A meme in a call, in a list for grid() or in a command. Prose doesn't count.
+MEME_IN_A_LIST = re.compile(r"""[(\[]"(?P<id>[\w-]+)",\s+["f]""")
+
+
+def templates_by_page() -> dict[str, set[str]]:
+    """Map each template to the pages that make a meme with it."""
+    pages: dict[str, set[str]] = {}
+    for path in documentation_files():
+        if path.name == "generate_examples.py":  # draws the pictures of the other pages
+            continue
+        text = path.read_text(encoding="utf-8")
+        found = {template for _, _, template in find_template_ids(text)}
+        found |= {match["id"] for match in MEME_IN_A_LIST.finditer(text)} & KNOWN_IDS
+        for template in found:
+            pages.setdefault(template, set()).add(path.relative_to(ROOT).as_posix())
+    return pages
+
+
+def test_the_docs_use_many_different_memes():
+    """See "Choosing memes for the docs" in docs/conventions.rst."""
+    pages = templates_by_page()
+    assert pages.pop("buzz") == {
+        "README.md",
+        "docs/index.rst",
+        "docs/gallery/tutorial/plot_1_first_meme.py",
+        "docs/common_errors.rst",  # quotes an error message that mentions it
+    }
+    assert "yodawg" in pages  # found in lists only
+    overused = {template: sorted(found) for template, found in pages.items() if len(found) > 4}
+    assert not overused
 
 
 @pytest.mark.parametrize(

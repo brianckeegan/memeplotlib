@@ -3,8 +3,9 @@ API Reference
 
 .. currentmodule:: memeplotlib
 
-All functions and classes of memeplotlib, with their options. For a list of names in
-alphabetical order, see the :ref:`genindex`.
+All your functions are belong to us. This page lists every function and class of
+memeplotlib, with its options. For a list of names in alphabetical order, see the
+:ref:`genindex`.
 
 Top-level functions
 --------------------

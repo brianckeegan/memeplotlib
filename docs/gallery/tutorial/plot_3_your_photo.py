@@ -2,12 +2,12 @@
 Caption your own photo
 ======================
 
-In this part you will put captions on a photo from your own computer. You will
-learn how Python finds a file, which is the part that most often goes wrong, and
-see what else you can write on a photo.
+The dog in this part has no idea what it is doing, but you will. You will put captions
+on a photo from your own computer, learn how Python finds a file, which is the part
+that most often goes wrong, and see what else you can write on a photo.
 
 .. image:: /tutorial/images/thumb/sphx_glr_plot_3_your_photo_thumb.png
-   :alt: A tabby cat stares to one side with wide eyes. The captions say 'when the group chat' and 'goes quiet before the deadline'.
+   :alt: A golden retriever sits at a computer with its paws on the keyboard. The captions say 'I have no idea' and 'why it works now'.
 """
 
 # %%
@@ -26,12 +26,13 @@ see what else you can write on a photo.
 # Put a photo next to your code
 # -----------------------------
 #
-# The code in this part uses this sample photo of a cat named Chelsea.
+# The code in this part uses the empty picture of a well-known meme as its sample
+# photo. People use this dog to say that they have no idea what they are doing.
 #
 # .. image:: /gallery/tutorial/my_photo.jpg
-#    :alt: Close-up of a tabby cat with green eyes, looking to one side.
+#    :alt: A golden retriever sits at a computer with its paws on the keyboard.
 #
-# Open the `sample photo <https://brianckeegan.github.io/memeplotlib/_images/my_photo.jpg>`_
+# Open the `sample photo <https://api.memegen.link/images/noidea.jpg>`_
 # in your browser, right-click on it, and choose the option to save the image.
 # Name the file ``my_photo.jpg``, and save it in the same folder as your notebook
 # or script.
@@ -48,12 +49,14 @@ see what else you can write on a photo.
 # Give ``meme()`` the name of the photo, followed by the text for the top and the
 # text for the bottom.
 
-# sphinx_gallery_alt_text = "A tabby cat stares to one side with wide eyes. The captions say 'did you say' and 'exam tomorrow'."
+# sphinx_gallery_alt_text = "A golden retriever sits at a computer with its paws on the keyboard. The captions say 'I have no idea' and 'what axis=1 does'."
 import memeplotlib as memes
 
-fig, ax = memes.meme("my_photo.jpg", "did you say", "exam tomorrow")
+fig, ax = memes.meme("my_photo.jpg", "I have no idea", "what axis=1 does")
 
 # %%
+# With tables of numbers, ``axis=1`` is the setting that everyone has to look up.
+#
 # The ending ``.jpg`` matters. It tells memeplotlib that this is a file, and not
 # the name of a template.
 #
@@ -68,7 +71,7 @@ fig, ax = memes.meme("my_photo.jpg", "did you say", "exam tomorrow")
 #    .. code-block:: python
 #
 #       fig, ax = memes.meme(
-#           "my_photo.jpg", "did you say", "exam tomorrow", show=True
+#           "my_photo.jpg", "I have no idea", "what axis=1 does", show=True
 #       )
 
 # %%
@@ -119,7 +122,7 @@ print(Path("my_photo.jpg").exists())
 # .. code-block:: python
 #
 #    photo = r"C:\Users\Sam\Pictures\my_photo.jpg"
-#    fig, ax = memes.meme(photo, "did you say", "exam tomorrow")
+#    fig, ax = memes.meme(photo, "I have no idea", "what axis=1 does")
 #
 # Python normally gives the backslash, ``\``, a special meaning. The ``r`` turns
 # that off. You can also leave out the ``r`` and write forward slashes:
@@ -132,19 +135,19 @@ print(Path("my_photo.jpg").exists())
 # .. code-block:: python
 #
 #    photo = "/Users/sam/Pictures/my_photo.jpg"
-#    fig, ax = memes.meme(photo, "did you say", "exam tomorrow")
+#    fig, ax = memes.meme(photo, "I have no idea", "what axis=1 does")
 
 # %%
 # Use a picture from the web
 # --------------------------
 #
 # ``meme()`` can take the web address of a picture, also called its *URL*. The
-# one below leads to a photo of a cup of coffee.
+# one below leads to the picture of another meme, "Hide the Pain Harold".
 
-# sphinx_gallery_alt_text = "A small cup of coffee on a red saucer. The captions say 'one coffee' and 'five chapters to read'."
-url = "https://raw.githubusercontent.com/scikit-image/scikit-image/v0.25.2/skimage/data/coffee.png"
+# sphinx_gallery_alt_text = "An older man at a laptop holds a mug and smiles, but looks unhappy. The captions say 'the code works' and 'nobody knows why'."
+url = "https://api.memegen.link/images/harold.jpg"
 
-fig, ax = memes.meme(url, "one coffee", "five chapters to read")
+fig, ax = memes.meme(url, "the code works", "nobody knows why")
 
 # %%
 # Use the address of the picture itself, not of the page it appears on. In most
@@ -159,8 +162,14 @@ fig, ax = memes.meme(url, "one coffee", "five chapters to read")
 # A template has a fixed number of captions, but your own photo takes as many as
 # you like. Three or more are spread evenly from top to bottom.
 
-# sphinx_gallery_alt_text = "A tabby cat stares to one side with wide eyes. The captions say 'Monday', 'Tuesday', 'Wednesday' and 'still Wednesday', spread from top to bottom."
-fig, ax = memes.meme("my_photo.jpg", "Monday", "Tuesday", "Wednesday", "still Wednesday")
+# sphinx_gallery_alt_text = "A golden retriever sits at a computer with its paws on the keyboard. The captions say 'import numpy', 'import pandas', 'import matplotlib' and 'import everything', spread from top to bottom."
+fig, ax = memes.meme(
+    "my_photo.jpg",
+    "import numpy",
+    "import pandas",
+    "import matplotlib",
+    "import everything",
+)
 
 # %%
 # The captions cover more of the photo now. Long captions also become smaller,
@@ -173,8 +182,8 @@ fig, ax = memes.meme("my_photo.jpg", "Monday", "Tuesday", "Wednesday", "still We
 # A caption can hold emoji. Type or paste them inside the quotation marks, like any
 # other letter.
 
-# sphinx_gallery_alt_text = "A tabby cat stares to one side with wide eyes. The captions say 'two days left', with a laughing emoji, and 'zero pages read'."
-fig, ax = memes.meme("my_photo.jpg", "two days left 😂", "zero pages read")
+# sphinx_gallery_alt_text = "A golden retriever sits at a computer with its paws on the keyboard. The captions say 'it finally runs', with a party emoji, and 'please touch nothing'."
+fig, ax = memes.meme("my_photo.jpg", "it finally runs 🎉", "please touch nothing")
 
 # %%
 # The emoji come from a font on the computer that runs your code, so yours can look
@@ -191,10 +200,10 @@ fig, ax = memes.meme("my_photo.jpg", "two days left 😂", "zero pages read")
 # A whole sentence is hard to read on top of a photo. Add ``layout="top"`` to write
 # it in a white bar above the photo instead. The bar grows to fit your text.
 
-# sphinx_gallery_alt_text = "A tabby cat stares to one side with wide eyes. In a white bar above it, black text says 'When the professor says the exam is easy and everyone else in the room laughs'."
+# sphinx_gallery_alt_text = "A golden retriever sits at a computer with its paws on the keyboard. In a white bar above it, black text says 'When you fix one error and three new ones take its place'."
 fig, ax = memes.meme(
     "my_photo.jpg",
-    "When the professor says the exam is easy and everyone else in the room laughs",
+    "When you fix one error and three new ones take its place",
     layout="top",
 )
 
@@ -208,9 +217,9 @@ fig, ax = memes.meme(
 #
 # If your photo shows other people, ask for their permission before you share the
 # meme. Most pictures on the web are protected by copyright, even when the page
-# doesn't say so, and adding captions doesn't change that. The two photos in this
-# part, by Stefan van der Walt and Rachel Michetti, are free for anyone to use
-# because the photographers released them under a license called CC0.
+# doesn't say so, and adding captions doesn't change that. This is true of famous memes
+# as well, including the two in this part. A photo that you took yourself is the
+# safest choice.
 
 # %%
 # The complete code
@@ -220,13 +229,13 @@ fig, ax = memes.meme(
 # photo itself doesn't change.
 
 # sphinx_gallery_thumbnail_number = -1
-# sphinx_gallery_alt_text = "A tabby cat stares to one side with wide eyes. The captions say 'when the group chat' and 'goes quiet before the deadline'."
+# sphinx_gallery_alt_text = "A golden retriever sits at a computer with its paws on the keyboard. The captions say 'I have no idea' and 'why it works now'."
 import memeplotlib as memes
 
 fig, ax = memes.meme(
     "my_photo.jpg",
-    "when the group chat",
-    "goes quiet before the deadline",
+    "I have no idea",
+    "why it works now",
     savefig="my_photo_meme.png",
 )
 
