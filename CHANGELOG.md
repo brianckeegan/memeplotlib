@@ -6,6 +6,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.1.1] — 2026-12-31
+
+Clear errors for mistakes in `overlays` and `background`, and more documentation: a
+flow chart, four new parts of the tutorial and new guides. There are no new functions.
+
 ### Changed
 
 - Four new parts of the tutorial: place each caption, make many memes with a loop, put a

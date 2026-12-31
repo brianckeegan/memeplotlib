@@ -31,7 +31,7 @@ from memeplotlib._template import (
 )
 from memeplotlib._url import OverlaySpec, build_memegen_url
 
-__version__ = "1.1.0"
+__version__ = "1.1.1"
 
 __all__ = [
     "Meme",
