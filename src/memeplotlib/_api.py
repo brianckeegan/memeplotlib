@@ -19,6 +19,7 @@ from memeplotlib._config import config
 from memeplotlib._rendering import render_meme, render_memify
 from memeplotlib._save import save_figure
 from memeplotlib._template import _resolve_template
+from memeplotlib._text import check_options
 from memeplotlib._url import OverlaySpec
 
 if TYPE_CHECKING:
@@ -173,7 +174,7 @@ def meme(
     FileNotFoundError
         If *template* looks like a file path but the file doesn't exist.
     TypeError
-        If a caption is not text.
+        If a caption is not text, or an option doesn't exist.
     ValueError
         If ``backend``, ``style``, or ``extension`` is not a valid choice.
     requests.HTTPError
@@ -194,6 +195,7 @@ def meme(
     ...     fontsize=48,  # forces pillow backend under auto
     ... )
     """
+    check_options(meme, text_kwargs)
     tmpl = _resolve_template(template)
 
     # Resolve sentinels: detect whether the caller passed each knob, then
@@ -337,7 +339,7 @@ def memify(
     Raises
     ------
     TypeError
-        If a caption is not text.
+        If a caption is not text, or an option doesn't exist.
     ValueError
         If ``position``, ``layout``, ``style``, or a color is not a valid
         choice, or if ``layout`` or ``make_room`` is used on an Axes or on a
@@ -351,6 +353,7 @@ def memify(
     >>> ax.plot([1, 2, 3], [1, 4, 9])  # doctest: +SKIP
     >>> memes.memify(fig, "stonks", make_room=True)  # doctest: +SKIP
     """
+    check_options(memify, text_kwargs)
     render_memify(
         fig,
         list(lines),

@@ -138,3 +138,19 @@ def test_pillow_warns_about_characters_that_no_font_has(sample_image_file, monke
     with pytest.warns(UserWarning, match="your fonts has '你', '好'; a box") as record:
         meme(sample_image_file, "hi 你好 你")
     assert len(record) == 1
+
+
+@pytest.mark.parametrize("captions", [(), ("hello",)])
+@pytest.mark.parametrize(
+    ("options", "hint"),
+    [
+        ({"colour": "red"}, "Did you mean 'color'"),
+        ({"top": "a", "bottom": "b"}, "'top'. Write each caption after"),
+        ({"xyzzy": 1}, r"See help\(memeplotlib"),
+    ],
+)
+def test_unknown_options_are_errors(buzz, captions, options, hint):
+    with pytest.raises(TypeError, match=hint):
+        meme(buzz, *captions, **options)
+    with pytest.raises(TypeError, match=r"memify\(\) has no option"):
+        memify(plt.figure(), *captions, **options)

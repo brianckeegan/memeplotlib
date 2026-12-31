@@ -404,22 +404,23 @@ from.
 
 .. _err-unknown-option:
 
-'Text' object has no property 'colour'
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+meme() has no option 'colour'
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 .. code-block:: text
 
-   AttributeError: 'Text' object has no property 'colour'
+   TypeError: meme() has no option 'colour'. Did you mean 'color'?
 
-The word at the end of the message is an option that does not exist. Here the
-option is spelled ``color``, without a *u*:
+The option in the message does not exist. Here the option is spelled ``color``,
+without a *u*:
 
 .. code-block:: python
 
    memes.meme("buzz", "memes", "memes everywhere", color="red")
 
-Any misspelled option gives this message, with your spelling at the end. The
-description of :func:`~memeplotlib.meme` lists the options it accepts.
+The description of :func:`~memeplotlib.meme` lists the options it accepts.
+
+Version 1.0.0 says ``'Text' object has no property 'colour'`` instead.
 
 .. _err-unknown-style:
 
