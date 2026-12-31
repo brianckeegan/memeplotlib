@@ -28,13 +28,14 @@ import numpy as np
 from matplotlib.axes import Axes
 from matplotlib.colors import to_rgba
 from matplotlib.figure import Figure
-from PIL import Image, ImageColor, ImageDraw, ImageFont
+from PIL import Image, ImageColor, ImageDraw, ImageFont, features
 
 from memeplotlib._cache import TemplateCache
 from memeplotlib._fallback import (
     box_font,
     emoji_font,
     is_emoji,
+    is_right_to_left,
     is_wide,
     missing_characters,
     split_symbols,
@@ -237,6 +238,17 @@ def caption_font(font_path: Path, size: int, text: str) -> Font:
     if letters == text and not missing_characters(text, font_path):
         return load_font(font_path, size)
     return MixedFont(font_path, size, [Path(e.fname) for e in stand_in_fonts(letters, font_path)])
+
+
+def _warn_backward(text: str) -> None:
+    """Warn if Pillow draws *text* in the wrong direction on this computer."""
+    # Pillow needs two libraries to put such text in order: raqm and FriBiDi. This
+    # is False if either is missing, which is usual on Windows.
+    if is_right_to_left(text) and not features.check("raqm"):
+        warn_user(
+            "Pillow draws right-to-left text, such as Hebrew and Arabic, backward on this "
+            "computer. Install matplotlib 3.11 or later, and add backend='matplotlib'."
+        )
 
 
 def _warn_missing_characters(text: str, font_path: Path) -> None:
@@ -508,6 +520,7 @@ def _draw_caption(
 
     _, font_path = resolve_font(font)
     _warn_missing_characters(display_text, font_path)
+    _warn_backward(display_text)
     pil_font, wrapped = _fit_font_to_box(
         display_text, font_path, (box_w, box_h), initial=initial_size, outline_width=outline_width
     )
@@ -663,6 +676,7 @@ def render_caption_bar(
         _, font_path = resolve_font(options["font"])
         text = apply_style(line, options["style"])
         _warn_missing_characters(text, font_path)
+        _warn_backward(text)
         size = max(1, round(min(options["fontsize"], _MAX_FONTSIZE)))
         pil_font = caption_font(font_path, size, text)
         stroke = _stroke_width(pil_font.size, options["outline_width"])

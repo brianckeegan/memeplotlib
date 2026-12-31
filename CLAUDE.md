@@ -32,7 +32,7 @@ re-exported from `memeplotlib/__init__.py`. The source lives under
 | `_text.py` | Text styling helpers (`upper`/`lower`/`none`) and memegen URL encoding (`encode_text_for_url`). |
 | `_config.py` | RcParams-style `MemeplotlibConfig` mapping + `rc_context` context manager. |
 | `_cache.py` | `decode_image` (EXIF-aware, read-only RGBA). Two-level cache: in-memory LRU + disk cache via `platformdirs`. Caches both blanks and memegen-rendered URLs (keyed by URL hash). |
-| `__main__.py` | Argparse CLI: `memeplotlib {list,search,info,meme}`. |
+| `__main__.py` | Argparse CLI: `memeplotlib {list,search,info,gallery,preview,meme}`. |
 | `_mcp.py` | MCP server using the official `mcp` SDK. |
 | `fonts/` | Bundled SIL OFL display fonts: Mona Sans Condensed Black (stands in for Impact) and Anton (by name only). Ship the files unmodified: "Mona Sans" is a reserved font name. |
 
@@ -190,6 +190,8 @@ memeplotlib-mcp   # reads JSON-RPC on stdin
 - **memegen silently leaves out characters its fonts lack**: Greek, Cyrillic, CJK,
   and even "♥" and the en dash. `_url.memegen_drops` lists them, and `auto` then
   uses Pillow. The rule comes from trying characters on the live service.
+- **Right-to-left text comes out backward** in matplotlib < 3.11, and in Pillow
+  without raqm and FriBiDi (usual on Windows). Tests that draw it must expect a warning.
 - **matplotlib < 3.11 can't open color emoji fonts** (`FT2Font` raises). Only
   Pillow may touch `_fallback.emoji_font()`. Test font changes on both versions.
 

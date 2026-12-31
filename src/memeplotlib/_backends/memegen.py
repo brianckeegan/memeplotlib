@@ -42,15 +42,15 @@ def _still_frame(image_bytes: bytes) -> bytes:
     return buf.getvalue()
 
 
-def fetch_animation(fig: Figure, suffix: str) -> bytes | None:
+def fetch_animation(fig: Figure, suffix: str | None) -> bytes | None:
     """Return memegen's own file if *fig* holds just one animated meme.
 
     Parameters
     ----------
     fig : Figure
         The figure to save.
-    suffix : str
-        The file name's ending, such as ``".gif"``.
+    suffix : str or None
+        The file name's ending, such as ``".gif"``, or ``None`` for any format.
 
     Returns
     -------
@@ -61,7 +61,7 @@ def fetch_animation(fig: Figure, suffix: str) -> bytes | None:
     if source is None:
         return None
     url, api_base = source
-    if PurePosixPath(urlsplit(url).path).suffix != suffix.lower():
+    if suffix is not None and PurePosixPath(urlsplit(url).path).suffix != suffix.lower():
         return None
     content = _download(url, api_base)
     with Image.open(io.BytesIO(content)) as img:

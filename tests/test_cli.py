@@ -135,7 +135,6 @@ class TestMemeRender:
         assert received == {
             "template": "buzz",
             "lines": ("a", "b"),
-            "show": False,
             "savefig": out,
             **expected,
         }
@@ -198,3 +197,34 @@ class TestOutputAndErrors:
         (tmp_path / "dir.png").mkdir()
         assert main(["meme", sample_image_file, "hi", "-o", str(tmp_path / "dir.png")]) == 1
         assert "memeplotlib: error: " in capsys.readouterr().err
+
+
+class TestPictures:
+    """``gallery`` and ``preview``."""
+
+    @pytest.fixture(autouse=True)
+    def service(self, memegen, fake_catalog, png_bytes, tmp_path, monkeypatch):
+        memegen.upsert("GET", f"{API_BASE}/templates/", json=fake_catalog)
+        memegen.get(f"{API_BASE}/images/drake.png", body=png_bytes)
+        monkeypatch.chdir(tmp_path)
+
+    def test_gallery(self, tmp_path, capsys):
+        assert main(["gallery"]) == 0
+        out = capsys.readouterr().out
+        assert "Saved to gallery.png" in out and "buzz" in out and "drake" in out
+        assert (tmp_path / "gallery.png").is_file()
+
+    def test_gallery_options(self, monkeypatch, capsys):
+        assert main(["gallery", "drake", "--limit", "1", "--columns", "1", "-o", "d.pdf"]) == 0
+        out = capsys.readouterr().out
+        assert "Saved to d.pdf" in out and "drake" in out and "buzz" not in out
+
+    def test_preview(self, tmp_path, capsys):
+        assert main(["preview", "buzz"]) == 0
+        assert "2 captions, in this order" in capsys.readouterr().out
+        assert (tmp_path / "preview.png").is_file()
+
+    @pytest.mark.parametrize("args", [["gallery", "nothing"], ["gallery", "--limit", "0"]])
+    def test_errors_are_one_line(self, args, capsys):
+        assert main(args) == 1
+        assert capsys.readouterr().err.startswith("memeplotlib: error: ")

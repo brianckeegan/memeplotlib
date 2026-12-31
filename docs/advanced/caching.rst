@@ -36,19 +36,10 @@ To clear the cache, in memory and on disk:
 
 .. code-block:: python
 
-   from memeplotlib._cache import default_cache
-   default_cache().clear()
+   memes.clear_cache()
 
-.. warning::
-
-   ``memeplotlib._cache`` is a private module, as the leading underscore
-   shows. It may change or disappear in any release. There is no public
-   function for clearing the cache yet; code that must keep working should
-   set ``config["cache_dir"]`` to a folder of its own and delete that
-   folder.
-
-Only files memeplotlib wrote are deleted. A catalog that is already loaded
-stays in use until Python restarts. Cached images are shared between
+Only files memeplotlib wrote are deleted. Templates and registries that you made
+earlier keep what they have loaded. Cached images are shared between
 templates, so ``Template.get_image()`` returns a read-only array; call
 ``.copy()`` on it before editing.
 

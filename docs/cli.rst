@@ -8,7 +8,7 @@ tool for scripts and shells, and a `Model Context Protocol
 Command line
 ------------
 
-The ``memeplotlib`` command (also ``python -m memeplotlib``) has four
+The ``memeplotlib`` command (also ``python -m memeplotlib``) has these
 subcommands:
 
 .. code-block:: bash
@@ -16,6 +16,8 @@ subcommands:
    memeplotlib list                   # every memegen template ID and name
    memeplotlib search dog             # templates matching a keyword
    memeplotlib info buzz              # caption slots, styles, keywords
+   memeplotlib gallery dog            # templates as pictures, in gallery.png
+   memeplotlib preview db             # where each caption goes, in preview.png
    memeplotlib meme buzz "hello" "world" -o hello.png
 
 ``meme`` accepts the template (a memegen ID, an image path, or a URL)
@@ -41,6 +43,10 @@ empty. Useful options:
 ``--alt-text``
     Description for screen-reader users. The command prints the description after it
     saves the file.
+
+``gallery`` takes ``--limit`` (12 templates unless you say otherwise) and
+``--columns``. Without a search term, it shows the first templates of the full
+list. Both ``gallery`` and ``preview`` accept ``-o``.
 
 Run ``memeplotlib meme --help`` for the full list. Listings print as plain
 aligned text columns, which read cleanly in screen readers and pipe well

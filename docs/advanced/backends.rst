@@ -93,3 +93,8 @@ Emoji depend on the backend:
 Borrowed characters go from left to right, one piece after another. In a caption
 that mixes right-to-left text with emoji or Latin letters, the pieces can end up
 in the wrong order.
+
+Hebrew, Arabic and other right-to-left text needs matplotlib 3.11 or later on charts
+and with ``backend="matplotlib"``. The Pillow backend needs the raqm and FriBiDi
+libraries, which Pillow often can't find on Windows. Without them, the text is
+backward and there is a ``UserWarning``.

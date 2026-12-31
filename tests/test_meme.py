@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import copy
 import io
+import pickle
 
 import matplotlib.pyplot as plt
 import pytest
@@ -213,3 +215,27 @@ class TestNotebookDisplay:
 
     def test_repr_needs_no_network(self):
         assert repr(Meme("buzz").bottom("b")) == "Meme('buzz', '', 'b')"
+
+
+class TestCopies:
+    @pytest.fixture(params=["copy", "deepcopy", "pickle"])
+    def duplicate(self, request):
+        return {
+            "copy": copy.copy,
+            "deepcopy": copy.deepcopy,
+            "pickle": lambda meme: pickle.loads(pickle.dumps(meme)),
+        }[request.param]
+
+    def test_looks_the_same(self, duplicate, sample_image_file):
+        original = Meme(sample_image_file, color="yellow").line(0, "a", fontsize=20)
+        original.render()
+        twin = duplicate(original)
+        assert (twin._picture() == original._picture()).all()
+
+    def test_can_be_changed_by_itself(self, duplicate, sample_image_file):
+        original = Meme(sample_image_file, "a").line(1, "b", color="red")
+        fig, _ = original.render()
+        twin = duplicate(original).line(1, "c", color="blue")
+        assert original._lines == ["a", "b"] and twin._lines == ["a", "c"]
+        assert original._per_line_overrides == {1: {"color": "red"}}
+        assert original._fig is fig and twin.render()[0] is not fig

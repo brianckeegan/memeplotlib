@@ -322,17 +322,18 @@ shown in the entry above, prints them in full.
 
 .. _err-photo-heic:
 
-Cannot identify image file
-~~~~~~~~~~~~~~~~~~~~~~~~~~
+Not a picture that memeplotlib can read
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 .. code-block:: text
 
-   UnidentifiedImageError: cannot identify image file ...
+   UnidentifiedImageError: 'my_photo.HEIC' is not a picture that memeplotlib can read. Save it as a PNG or JPEG file, and use that file.
+   UnidentifiedImageError: 'my_photo.jpg' is not a picture that memeplotlib can read. Save it as a PNG or JPEG file, and use that file.
 
-memeplotlib 1.0.0 may say ``Template 'my_photo.HEIC' not found`` instead.
+memeplotlib 1.0.0 says ``cannot identify image file`` or ``Template 'my_photo.HEIC'
+not found`` instead.
 
-The file is not a picture that memeplotlib can read. Most often it is a HEIC
-photo, a format that many phones use.
+Most often the file is a HEIC photo, a format that many phones use.
 Changing the ending of the file name to ``.jpg`` does not help, because the
 photo inside the file is still HEIC.
 

@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import IO, TYPE_CHECKING, Any, TypeAlias
 
 import matplotlib as mpl
 
@@ -14,6 +15,10 @@ if TYPE_CHECKING:
     from matplotlib.figure import Figure
 
     from memeplotlib._template import Template
+
+
+# What savefig= accepts: the name of a file, or an open file such as io.BytesIO().
+SaveTarget: TypeAlias = "str | Path | IO[bytes]"
 
 
 def output_path(path: str | Path) -> Path:
@@ -28,8 +33,10 @@ def output_path(path: str | Path) -> Path:
     return out.with_name(f"{out.name.rstrip('.')}.{mpl.rcParams['savefig.format']}")
 
 
-def check_not_a_source(path: str | Path, *templates: Template) -> None:
+def check_not_a_source(path: SaveTarget, *templates: Template) -> None:
     """Raise ``ValueError`` if saving to *path* would replace a picture used in the meme."""
+    if not isinstance(path, str | os.PathLike):
+        return
     out = output_path(path)
     for template in templates:
         # Web addresses and pictures from memory never exist as files.
@@ -48,21 +55,32 @@ def _same_file(first: Path, second: Path) -> bool:
         return False
 
 
-def save_figure(fig: Figure, path: str | Path, alt_text: str | None, **kwargs: Any) -> Path:
-    """Save *fig* without borders, embedding *alt_text*; return the file written.
+def save_figure(fig: Figure, path: SaveTarget, alt_text: str | None, **kwargs: Any) -> None:
+    """Save *fig* without borders, embedding *alt_text*.
 
     Entries in *kwargs* (including those inside ``metadata``) take
     precedence over the defaults. An animated meme saved in its own format is
-    written as memegen made it, because a figure holds only one frame.
+    written as memegen made it, because a figure holds only one frame. An open file
+    has no name to tell its format, so it gets the animation unless *kwargs* names
+    another format.
     """
     fmt = kwargs.get("format")
-    out = output_path(path) if fmt is None else Path(path).expanduser()
-    animation = fetch_animation(fig, out.suffix) if fmt is None else None
-    if animation is not None:
-        out.write_bytes(animation)
-        return out
-    metadata = {**savefig_metadata(out, alt_text, fmt), **(kwargs.pop("metadata", None) or {})}
+    metadata = kwargs.pop("metadata", None) or {}
+    if isinstance(path, str | os.PathLike):
+        out = output_path(path) if fmt is None else Path(path).expanduser()
+        animation = fetch_animation(fig, out.suffix) if fmt is None else None
+        if animation is not None:
+            out.write_bytes(animation)
+            return
+        metadata = {**savefig_metadata(out, alt_text, fmt), **metadata}
+    else:
+        animation = fetch_animation(fig, None if fmt is None else f".{fmt}")
+        if animation is not None:
+            path.write(animation)
+            return
+        fmt = fmt or mpl.rcParams["savefig.format"]
+        metadata = {**savefig_metadata("", alt_text, fmt), **metadata}
     if metadata:
         kwargs["metadata"] = metadata
-    fig.savefig(str(out), **{"bbox_inches": "tight", "pad_inches": 0, **kwargs})
-    return out
+    target = str(out) if isinstance(path, str | os.PathLike) else path
+    fig.savefig(target, **{"bbox_inches": "tight", "pad_inches": 0, **kwargs})

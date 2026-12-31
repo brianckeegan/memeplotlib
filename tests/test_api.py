@@ -62,3 +62,17 @@ def test_saved_files_have_the_dpi_you_ask_for(sample_template, tmp_path, dpi):
         save()
         with Image.open(out) as img:
             assert img.width == 8 * (dpi or 150)
+
+
+def test_memify_dpi(tmp_path):
+    fig = plt.figure(figsize=(2, 1))
+    memify(fig, "a", savefig=tmp_path / "a.png", dpi=50)
+    with Image.open(tmp_path / "a.png") as image:
+        assert image.size == (100, 50)
+
+
+def test_memify_dpi_needs_a_file():
+    with pytest.warns(UserWarning, match="dpi has no effect without savefig"):
+        memify(plt.figure(), "a", dpi=50)
+    with pytest.raises(ValueError, match="dpi must be more than 0"):
+        memify(plt.figure(), "a", dpi=0)

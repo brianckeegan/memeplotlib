@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import io
 import math
+import mimetypes
 import re
 import threading
 from collections.abc import Mapping, Sequence
@@ -15,7 +16,7 @@ from urllib.parse import quote, unquote, urlsplit
 
 import numpy as np
 from matplotlib.figure import Figure
-from PIL import Image
+from PIL import Image, UnidentifiedImageError
 
 from memeplotlib._cache import TemplateCache, decode_image, default_cache
 from memeplotlib._client import auth_headers, get_session, normalize_base
@@ -397,7 +398,13 @@ class Template:
                 decoded = decode_image(image_bytes)
             self._image_array = decoded
         else:
-            self._image_array = decode_image(self.image_url)
+            try:
+                self._image_array = decode_image(self.image_url)
+            except UnidentifiedImageError:
+                raise UnidentifiedImageError(
+                    f"{Path(self.image_url).name!r} is not a picture that memeplotlib can "
+                    f"read. Save it as a PNG or JPEG file, and use that file."
+                ) from None
 
         return self._image_array
 
@@ -628,7 +635,7 @@ def _resolve_template(
 
     1. URL (starts with ``http://`` or ``https://``)
     2. Local file path (a :class:`~pathlib.Path`, or a string that contains
-       ``/`` or ``\\`` or ends with an image extension)
+       ``/`` or ``\\`` or ends like a file name)
     3. memegen template ID
 
     Parameters
@@ -659,8 +666,16 @@ def _resolve_template(
 
     # Check if it's a file path
     p = Path(template)
-    if is_path or "/" in template or "\\" in template or p.suffix.lower() in IMAGE_EXTENSIONS:
-        if p.expanduser().exists():
+    exists = p.expanduser().is_file()
+    if (
+        is_path
+        or "/" in template
+        or "\\" in template
+        or p.suffix.lower() in IMAGE_EXTENSIONS
+        # Any other file: a template ID has no dot in it.
+        or (p.suffix and (exists or mimetypes.guess_type(template)[0]))
+    ):
+        if exists:
             return Template.from_image(template)
         raise FileNotFoundError(f"Template image file not found: {template}")
 
@@ -681,3 +696,28 @@ def _default_registry() -> TemplateRegistry:
         if _registry is None or _registry._api_base != normalize_base(None):
             _registry = TemplateRegistry()
         return _registry
+
+
+def clear_cache() -> None:
+    """Delete the pictures and the list of templates that memeplotlib downloaded.
+
+    They are kept in memory and in a folder on your computer, so that the same
+    meme is faster the second time. Afterward, memeplotlib downloads them again
+    when it needs them.
+
+    Notes
+    -----
+    Only files that memeplotlib wrote are deleted. The folder is
+    ``config["cache_dir"]`` or, if that isn't set, one that your system has for this.
+    A :class:`Meme`, :class:`Template` or :class:`TemplateRegistry` that you made
+    earlier keeps what it has loaded.
+
+    Examples
+    --------
+    >>> import memeplotlib as memes
+    >>> memes.clear_cache()
+    """
+    global _registry
+    with _registry_lock:
+        _registry = None
+    default_cache().clear()

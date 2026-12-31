@@ -13,7 +13,12 @@ from matplotlib.patches import Rectangle
 from matplotlib.text import Text
 from matplotlib.transforms import Bbox
 
-from memeplotlib._backends.matplotlib import draw_caption, get_renderer, quiet_font_search
+from memeplotlib._backends.matplotlib import (
+    draw_caption,
+    get_renderer,
+    quiet_font_search,
+    warn_backward,
+)
 from memeplotlib._backends.pillow import (
     BAR_PADDING,
     BAR_WIDTH_PER_FONTSIZE,
@@ -251,6 +256,7 @@ def _add_caption_bar(
             patheffects.Normal(),
         ]
 
+    warn_backward(text)
     stand_ins = [entry.name for entry in stand_in_fonts(text, font_path)]
     bar_ax = _overlay_axes(fig)
     try:

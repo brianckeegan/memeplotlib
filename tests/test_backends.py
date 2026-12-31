@@ -219,6 +219,14 @@ class TestAnimatedFiles:
         Meme("buzz", "a", extension="gif").save(tmp_path / "b.gif")
         assert (tmp_path / "b.gif").read_bytes() == animation
 
+    def test_open_file_is_animated_unless_it_has_another_format(self, animation):
+        file, still = io.BytesIO(), io.BytesIO()
+        meme("buzz", "a", extension="gif", savefig=file)
+        Meme("buzz", "a", extension="gif").save(still, format="png")
+        assert file.getvalue() == animation
+        with Image.open(still) as image:
+            assert image.format == "PNG"
+
     def test_other_files_hold_one_frame(self, animation, tmp_path):
         meme("buzz", "a", extension="webp", savefig=tmp_path / "a.png")
         _, axes = plt.subplots(1, 2)

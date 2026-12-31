@@ -27,6 +27,7 @@ from memeplotlib._template import (
     TemplateNotFoundError,
     TemplateRegistry,
     TextPosition,
+    clear_cache,
 )
 from memeplotlib._url import OverlaySpec, build_memegen_url
 
@@ -42,6 +43,7 @@ __all__ = [
     "TextPosition",
     "__version__",
     "build_memegen_url",
+    "clear_cache",
     "config",
     "gallery",
     "get_alt_text",
