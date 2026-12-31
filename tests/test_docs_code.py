@@ -19,7 +19,7 @@ import memeplotlib
 from tests.conftest import API_BASE, RENDERED_BUZZ, memegen_rendered_pattern, template_json
 
 DOCS = Path(__file__).resolve().parents[1] / "docs"
-THREE_CAPTIONS = {"db", "pigeon"}
+CAPTIONS = {"db": 3, "pigeon": 3}  # the other templates here have two
 PAGES = ["install", "user_guide", "faq", "whats_new", "advanced/charts", "advanced/apps"]
 CODE = re.compile(r"^\.\. code-block:: python\n\n((?:   .*\n|\n)+)", re.MULTILINE)
 
@@ -35,9 +35,7 @@ def sandbox(memegen, png_bytes, tmp_path, monkeypatch):
         return 200, {}, file.getvalue() if ".gif" in request.url else png_bytes
 
     known = (DOCS.parent / "tests" / "memegen_template_ids.txt").read_text(encoding="utf-8")
-    catalog = [
-        template_json(name, lines=3 if name in THREE_CAPTIONS else 2) for name in known.split()
-    ]
+    catalog = [template_json(name, lines=CAPTIONS.get(name, 2)) for name in known.split()]
     memegen.upsert("GET", f"{API_BASE}/templates/", json=catalog)
     memegen.get(re.compile(rf"{API_BASE}/templates/[\w-]+"), json=template_json())
     memegen.get(re.compile(rf"{API_BASE}/images/[\w-]+\.png"), body=png_bytes)
@@ -45,7 +43,7 @@ def sandbox(memegen, png_bytes, tmp_path, monkeypatch):
     memegen.add_callback("GET", memegen_rendered_pattern(), callback=finished_meme)
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(plt, "show", lambda *args, **kwargs: None)
-    shutil.copy(DOCS / "gallery" / "tutorial" / "my_photo.jpg", tmp_path)
+    Image.new("RGB", (160, 100), "navy").save("my_photo.jpg")
     (tmp_path / "captions.csv").write_text("template,top,bottom\nbuzz,a,b\n", encoding="utf-8")
     monkeypatch.setitem(plt.rcParams, "figure.max_open_warning", 0)
 
@@ -66,7 +64,7 @@ def test_code_in_the_flow_chart_runs():
     text = (DOCS / "choosing.rst").read_text(encoding="utf-8").split("Everything has this line")[0]
     snippets = re.findall(r"^ +``(.+)``$", text, re.MULTILINE)
     assert len(snippets) == 16
-    shutil.copy("my_photo.jpg", "cat.jpg")
+    shutil.copy("my_photo.jpg", "dog.jpg")
     names: dict[str, object] = {
         "memes": memeplotlib,
         "my_meme": memeplotlib.Meme("doge"),

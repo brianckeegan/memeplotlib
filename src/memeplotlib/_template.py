@@ -134,7 +134,7 @@ class Template:
     Parameters
     ----------
     id : str
-        Template identifier (e.g., ``"buzz"``, ``"drake"``).
+        Template identifier (e.g., ``"drake"``, ``"doge"``).
     name : str
         Human-readable display name.
     image_url : str
@@ -194,7 +194,7 @@ class Template:
         Parameters
         ----------
         template_id : str
-            The memegen template ID (e.g., ``"buzz"``, ``"drake"``).
+            The memegen template ID (e.g., ``"drake"``, ``"doge"``).
         api_base : str or None, optional
             Override the API base URL.
 
@@ -210,9 +210,9 @@ class Template:
 
         Examples
         --------
-        >>> t = Template.from_memegen("buzz")
+        >>> t = Template.from_memegen("gru")
         >>> t.name
-        'X, X Everywhere'
+        "Gru's Plan"
         """
         if not template_id.strip("."):
             raise _not_found(template_id)  # "/templates/.." is another page

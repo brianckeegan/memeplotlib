@@ -180,8 +180,8 @@ def grid(
     --------
     >>> import memeplotlib as memes
     >>> fig, axes = memes.grid([
-    ...     ("buzz", "homework", "homework everywhere"),
-    ...     memes.Meme("doge", "such study", color="yellow"),
+    ...     ("yodawg", "yo dawg I heard you like plots", "so I put subplots in your plot"),
+    ...     memes.Meme("oprah", "you get a subplot", color="yellow"),
     ... ])
     """
     columns = index(columns)

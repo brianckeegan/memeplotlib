@@ -97,7 +97,7 @@ def _explain_errors() -> Iterator[None]:
         "Render a meme image. Returns the image, plus the saved file path "
         "and alt_text describing the image (use it as the image's alt text "
         "when posting it). The template can be a memegen ID "
-        "(e.g. 'buzz', 'drake', 'doge'), a local file path, or an "
+        "(e.g. 'drake', 'doge', 'gru'), a local file path, or an "
         "HTTP(S) URL. Use 'top'/'bottom' for two-slot templates, or "
         "'lines' for templates with three or more caption slots. An existing "
         "file at 'out_path' is left alone unless 'overwrite' is true."
@@ -157,7 +157,7 @@ def render_meme_tool(
     background : str, optional
         Custom background image URL forwarded to memegen.
     template_style : str, optional
-        Memegen template-specific style (e.g. ``"maga"``).
+        Memegen template-specific style (e.g. ``"padding"`` for ``"drake"``).
     font, color : str, optional
         Caption styling.
     outline_color : str, optional

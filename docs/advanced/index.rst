@@ -1,9 +1,9 @@
 Advanced Guides
 ===============
 
-You are comfortable with matplotlib and want to know how memeplotlib works,
-change its defaults, or use it from other software. These guides cover each
-topic in full. If you are new to memeplotlib, start with the
+Welcome to the galaxy brain section. You are comfortable with matplotlib and want to
+know how memeplotlib works, change its defaults, or use it from other software. These
+guides cover each topic in full. If you are new to memeplotlib, start with the
 :doc:`/user_guide` instead.
 
 .. toctree::

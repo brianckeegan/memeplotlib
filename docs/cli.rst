@@ -1,7 +1,8 @@
 Command Line
 ============
 
-The ``memeplotlib`` command makes memes and looks up templates from a terminal or a shell
+"I'm in," says every movie hacker who opens a terminal. Now it is your turn: the
+``memeplotlib`` command makes memes and looks up templates from a terminal or a shell
 script, without writing Python.
 
 Commands
@@ -13,10 +14,10 @@ It has these subcommands. ``python -m memeplotlib`` does the same:
 
    memeplotlib list                   # every memegen template ID and name
    memeplotlib search dog             # templates matching a keyword
-   memeplotlib info buzz              # caption slots, styles, keywords
+   memeplotlib info drake             # caption slots, styles, keywords
    memeplotlib gallery dog            # templates as pictures, in gallery.png
-   memeplotlib preview db             # where each caption goes, in preview.png
-   memeplotlib meme buzz "hello" "world" -o hello.png
+   memeplotlib preview gru            # where each caption goes, in preview.png
+   memeplotlib meme ackbar "rm -rf" "it's a trap" -o trap.png
 
 ``meme`` accepts the template (a memegen ID, an image path, or a URL)
 followed by one argument per caption slot. Your own image takes any number of

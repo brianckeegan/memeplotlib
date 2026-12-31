@@ -2,11 +2,11 @@
 Find a template and fill in every caption
 =========================================
 
-In this part you will search for a template, find out where each of its
-captions goes, and fill them all in.
+What if I told you that every famous meme has a short code name? In this part you will
+search for a template, find out where each of its captions goes, and fill them all in.
 
 .. image:: /tutorial/images/thumb/sphx_glr_plot_2_templates_thumb.png
-   :alt: Four brains, each glowing more than the last. The captions beside them say 'read the book', 'take notes', 'teach a friend' and 'make a meme'.
+   :alt: Four brains, each glowing more than the last. The captions beside them say 'print the data', 'plot the data', 'label the axes' and 'make it a meme'.
 """
 
 # %%
@@ -92,7 +92,7 @@ fig, ax = memes.meme("db", "1", "2", "3")
 # the temptation, and the girlfriend is what the boyfriend should be paying
 # attention to.
 
-fig, ax = memes.meme("db", "a nap", "me", "my essay")
+fig, ax = memes.meme("db", "a new library", "me", "matplotlib")
 
 # %%
 # Each caption is on the right person. Short captions work best here, because
@@ -130,9 +130,10 @@ fig, axes = memes.preview("gb")
 # ----------------------------------
 #
 # When you do not have a template in mind, the ``gallery()`` function shows you
-# pictures. Give it a word, and it draws every template that matches, up to 12.
+# pictures. Give it a word, and it draws every template that matches, up to 12. This
+# finds scenes from *Office Space* and *The Office*.
 
-fig, axes = memes.gallery("cat")
+fig, axes = memes.gallery("office")
 
 # %%
 # The ID is above each picture, in quotation marks. Without a word,
@@ -172,10 +173,10 @@ print(template.lines_count)
 
 fig, ax = memes.meme(
     "gb",
-    "read the book",
-    "take notes",
-    "teach a friend",
-    "make a meme",
+    "print the data",
+    "plot the data",
+    "label the axes",
+    "make it a meme",
     savefig="my_brain_meme.png",
 )
 

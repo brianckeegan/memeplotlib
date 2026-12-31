@@ -1,13 +1,13 @@
 Constructing memegen URLs
 ==========================
 
-When ``memeplotlib`` renders a memegen-catalog meme it does so by
-asking the upstream API to compose the image — same path-and-query
-grammar documented for ``api.memegen.link``. This page is the
+One does not simply type a memegen URL by hand. When ``memeplotlib`` renders a
+memegen-catalog meme it does so by asking the upstream API to compose the image — same
+path-and-query grammar documented for ``api.memegen.link``. This page is the
 ``memeplotlib``-flavored version of the unified guide proposed in
 `jacebrowning/memegen#993 <https://github.com/jacebrowning/memegen/issues/993>`_.
 
-You normally don't need to write a URL by hand — :func:`memeplotlib.meme`
+You normally don't need to — :func:`memeplotlib.meme`
 forwards every relevant knob — but the builder is a public API
 (:func:`memeplotlib.build_memegen_url`) for agents and scripts that need
 deterministic URLs.
@@ -72,7 +72,7 @@ Every parameter below is optional. ``memeplotlib`` only emits a query
 string when at least one parameter is supplied.
 
 ================  ================================================================
-``style=``        Template-specific style name (e.g. ``maga`` for ``ds``) **or**
+``style=``        Template-specific style name (e.g. ``padding`` for ``drake``) **or**
                   one or more overlay image URLs joined with commas. Sent
                   once: memegen reads only the first ``style=`` value, and
                   it cannot mix a style name with overlay URLs.
@@ -135,28 +135,28 @@ A plain caption pair:
    from memeplotlib import build_memegen_url
 
    build_memegen_url(
-       "buzz",
-       ["memes", "memes everywhere"],
+       "mordor",
+       ["one does not simply", "type this URL by hand"],
        api_base="https://api.memegen.link",
    )
-   # → https://api.memegen.link/images/buzz/memes/memes_everywhere.png
+   # → https://api.memegen.link/images/mordor/one_does_not_simply/type_this_URL_by_hand.png
 
 A template style plus dimensions plus a two-color caption:
 
 .. code-block:: python
 
    build_memegen_url(
-       "ds",
-       ["the dress is black and blue.", "the dress is gold and white."],
+       "drake",
+       ["two y-axes", "two charts"],
        api_base="https://api.memegen.link",
-       template_style="maga",
+       template_style="padding",
        font="comic",
-       color="white,black",
+       color="white,yellow",
        width=600,
        extension="jpg",
    )
-   # → /images/ds/the_dress_is_black_and_blue./the_dress_is_gold_and_white..jpg
-   #   ?style=maga&font=comic&color=white,black&width=600
+   # → /images/drake/two_y--axes/two_charts.jpg
+   #   ?style=padding&font=comic&color=white,yellow&width=600
 
 A custom-background ad-hoc overlay:
 

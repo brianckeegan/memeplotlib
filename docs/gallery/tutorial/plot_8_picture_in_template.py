@@ -2,11 +2,11 @@
 Put your own picture into a template
 ====================================
 
-In this part you will replace the butterfly of a well-known meme with a cup of
-coffee, move a picture around, and use other versions of a template.
+Is this a butterfly? Not for long. In this part you will put another picture in its
+place, move a picture around, and use other versions of a template.
 
 .. image:: /tutorial/images/thumb/sphx_glr_plot_8_picture_in_template_thumb.png
-   :alt: The Is This a Pigeon meme with a cup of coffee in place of the butterfly.
+   :alt: The Is This a Pigeon meme with Doge, a dog, in place of the butterfly.
 """
 
 # %%
@@ -30,10 +30,11 @@ coffee, move a picture around, and use other versions of a template.
 
 import memeplotlib as memes
 
-fig, ax = memes.meme("pigeon", "me", "coffee", "is this sleep?")
+fig, ax = memes.meme("pigeon", "my model", "a dog", "is this a cat?")
 
 # %%
-# The caption says coffee, but the picture still shows a butterfly.
+# A *model* is a program that learns from examples, and this one needs more of them. The
+# caption says dog, but the picture still shows a butterfly.
 
 # %%
 # Add a picture
@@ -41,19 +42,18 @@ fig, ax = memes.meme("pigeon", "me", "coffee", "is this sleep?")
 #
 # A picture on top of another picture is called an *overlay*. It has to be on the
 # web, because the memegen website draws this meme, and it can't see the files on
-# your computer. Write the address of the picture as the ``"style"`` of the overlay.
+# your computer. Write the address of the picture as the ``"style"`` of the overlay. This
+# is the address of *Doge*, a dog that is a meme of its own.
 
-coffee = (
-    "https://raw.githubusercontent.com/scikit-image/scikit-image/v0.25.2/skimage/data/coffee.png"
-)
+dog = "https://api.memegen.link/images/doge.jpg"
 
-# sphinx_gallery_alt_text = "Is This a Pigeon meme: a man labeled 'me' points at a cup of coffee, which has taken the place of the butterfly, and asks 'is this sleep?'"
+# sphinx_gallery_alt_text = "Is This a Pigeon meme: a man labeled 'my model' points at Doge, a dog, which has taken the place of the butterfly, and asks 'is this a cat?'"
 fig, ax = memes.meme(
     "pigeon",
-    "me",
-    "coffee",
-    "is this sleep?",
-    overlays=[{"style": coffee}],
+    "my model",
+    "a dog",
+    "is this a cat?",
+    overlays=[{"style": dog}],
 )
 
 # %%
@@ -75,14 +75,14 @@ fig, ax = memes.meme(
 # numbers of ``"center"`` say how far the middle of the picture is from the left side
 # and from the top, from 0 to 1.
 #
-# In this template, a dog drinks coffee in a burning room. This gives it a new cup.
+# In this template, a dog drinks coffee in a burning room. This gives it some company.
 
-# sphinx_gallery_alt_text = "This Is Fine meme: a dog sits in a burning room. A photo of a cup of coffee covers the cup on the table. The caption says 'exam week'."
+# sphinx_gallery_alt_text = "This Is Fine meme: a dog sits in a burning room. Doge sits across the table. The caption says 'our model is fine'."
 fig, ax = memes.meme(
     "fine",
     "",
-    "exam week",
-    overlays=[{"style": coffee, "center": (0.8, 0.58), "scale": 0.25}],
+    "our model is fine",
+    overlays=[{"style": dog, "center": (0.8, 0.5), "scale": 0.25}],
 )
 
 # %%
@@ -102,34 +102,34 @@ print(template.styles)
 # %%
 # Choose one with ``template_style=``.
 
-# sphinx_gallery_alt_text = "Doge, seen from farther away: the dog lies on a sofa. The captions say 'such study' and 'very tired'."
-fig, ax = memes.meme("doge", "such study", "very tired", template_style="full")
+# sphinx_gallery_alt_text = "Doge, seen from farther away: the dog lies on a sofa. The captions say 'such array' and 'very broadcast'."
+fig, ax = memes.meme("doge", "such array", "very broadcast", template_style="full")
 
 # %%
-# This version shows the whole dog. Use either an overlay or another style: a meme
-# can't have both.
+# This version shows the whole dog. In NumPy, *broadcasting* is how arrays of different
+# shapes work together.
+#
+# Use either an overlay or another style: a meme can't have both.
 
 # %%
 # The complete code
 # -----------------
 #
-# This block makes the meme with the coffee and saves it with a description.
+# This block makes the meme with the dog and saves it with a description.
 
 # sphinx_gallery_thumbnail_number = -1
 import memeplotlib as memes
 
-coffee = (
-    "https://raw.githubusercontent.com/scikit-image/scikit-image/v0.25.2/skimage/data/coffee.png"
-)
+dog = "https://api.memegen.link/images/doge.jpg"
 
 fig, ax = memes.meme(
     "pigeon",
-    "me",
-    "coffee",
-    "is this sleep?",
-    overlays=[{"style": coffee}],
-    savefig="my_coffee.png",
-    alt_text="A man labeled 'me' points at a cup of coffee and asks 'is this sleep?'",
+    "my model",
+    "a dog",
+    "is this a cat?",
+    overlays=[{"style": dog}],
+    savefig="my_model.png",
+    alt_text="A man labeled 'my model' points at a dog and asks 'is this a cat?'",
 )
 
 # %%

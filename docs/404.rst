@@ -5,8 +5,8 @@
 Page not found
 ==============
 
-There is no page at this address. It may have moved, or the address may have a
-typo.
+These are not the docs you are looking for. There is no page at this address. It may
+have moved, or the address may have a typo.
 
 - To make a meme step by step, start with the `tutorial
   <https://brianckeegan.github.io/memeplotlib/tutorial/index.html>`_.

@@ -130,6 +130,10 @@ pages and notebooks under `docs/tutorial/` (generated, not committed). Follow
 "Writing for beginners" and "Writing a part of the tutorial" in
 [docs/conventions.rst](docs/conventions.rst).
 
+**Adding an example to any page or docstring** — follow "Choosing memes for the docs" in
+`docs/conventions.rst`: a new meme each time, at most four pages per template, one joke per
+page. `docs/tools/sample_photo.py` downloads the sample photo `my_photo.jpg`.
+
 **Changing the rendering pipeline** — regenerate `tests/baseline/` with
 `pytest --mpl-generate-path=tests/baseline` and visually inspect the diffs
 before committing. If a baseline change is intentional, mention it in the
@@ -223,7 +227,7 @@ memeplotlib-mcp   # reads JSON-RPC on stdin
   socket block with `@pytest.mark.allow_network`.
 - **`config["cache_dir"]` is resolved lazily** by `TemplateCache` when
   no explicit `cache_dir` is passed. The autouse `_isolated_cache_dir`
-  fixture in `tests/conftest.py` points it at `tmp_path`, so tests never
+  fixture in `tests/conftest.py` points it and the platform default at `tmp_path`, so tests never
   touch the user's real cache. Tests touching the registry should still
   `monkeypatch.setitem(config, "cache_enabled", False)` when they need
   a guaranteed cache miss. `Template.get_image()` honors

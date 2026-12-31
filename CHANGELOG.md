@@ -6,6 +6,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- The examples in the documentation use about 40 well-known memes, with jokes about
+  Python, matplotlib and data. Most of them showed Buzz Lightyear or a photo of a cat.
+
 ## [1.1.1] — 2026-12-31
 
 Clear errors for mistakes in `overlays` and `background`, and more documentation: a

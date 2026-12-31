@@ -1,30 +1,31 @@
 The ``Meme`` Class in Depth
 ===========================
 
-The :class:`~memeplotlib.Meme` class provides a fluent, chainable interface:
+With great power comes great chainability. The :class:`~memeplotlib.Meme` class provides
+a fluent, chainable interface:
 
 .. code-block:: python
 
    from memeplotlib import Meme
 
-   Meme("doge").top("such code").bottom("very bug").show()
+   Meme("doge").top("such array").bottom("very broadcast").show()
 
 .. image:: ../_static/examples/ug_oo_doge.png
-   :alt: Doge meme: "such code" / "very bug"
+   :alt: Doge, a dog with a doubtful look: "such array" and "very broadcast"
    :width: 400px
 
 You can also build a meme step-by-step:
 
 .. code-block:: python
 
-   m = Meme("buzz")
-   m.top("memes")
-   m.bottom("memes everywhere")
+   m = Meme("xy")
+   m.top("label")
+   m.bottom("all the axes")
    fig, ax = m.render()
    m.save("output.png")
 
-.. image:: ../_static/examples/ug_oo_buzz.png
-   :alt: Buzz Lightyear meme: "memes" / "memes everywhere"
+.. image:: ../_static/examples/ug_oo_steps.png
+   :alt: A drawing of someone who shouts with a raised fist: "label" and "all the axes"
    :width: 400px
 
 The :meth:`~memeplotlib.Meme.text` method sets text at an arbitrary index,
@@ -33,14 +34,14 @@ which is useful for templates with more than two text positions:
 .. code-block:: python
 
    m = Meme("gb")
-   m.text(0, "using print()")
-   m.text(1, "using logging")
-   m.text(2, "using a debugger")
-   m.text(3, "reading the source")
+   m.text(0, "plt.plot()")
+   m.text(1, "ax.plot()")
+   m.text(2, "plt.subplot_mosaic()")
+   m.text(3, "memes.memify()")
    m.show()
 
 .. image:: ../_static/examples/ug_oo_expanding_brain.png
-   :alt: Galaxy Brain meme, four panels with an ever brighter brain: "using print()", "using logging", "using a debugger", "reading the source"
+   :alt: Galaxy Brain meme, four panels with an ever brighter brain: "plt.plot()", "ax.plot()", "plt.subplot_mosaic()", "memes.memify()"
    :width: 400px
 
 In a notebook, a ``Meme`` on the last line of a cell shows the picture, so you can
@@ -50,11 +51,11 @@ You can also pass initial text lines directly to the constructor:
 
 .. code-block:: python
 
-   m = Meme("buzz", "memes", "memes everywhere")
+   m = Meme("blb", "gets 100% accuracy", "on the training data")
    m.show()
 
-.. image:: ../_static/examples/ug_oo_buzz_constructor.png
-   :alt: Buzz Lightyear meme: "memes" / "memes everywhere"
+.. image:: ../_static/examples/ug_oo_constructor.png
+   :alt: Bad Luck Brian, a boy with braces in a school photo: "gets 100% accuracy" and "on the training data"
    :width: 400px
 
 Rendering onto existing axes
@@ -68,7 +69,7 @@ does:
    import matplotlib.pyplot as plt
 
    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(16, 6))
-   Meme("buzz", "memes", "memes everywhere").render(ax=ax1)
+   Meme("kermit", "your y-axis starts at 90", "but that's none of my business").render(ax=ax1)
 
 memeplotlib leaves the figure's margins and layout alone when you pass
 ``ax=``, so other plots in the figure are unaffected. The image is stretched to
@@ -88,8 +89,10 @@ own:
 
    fig, axes = memes.grid(
        [
-           ("buzz", "homework", "homework everywhere"),
-           Meme("doge", "such study", color="yellow").line(1, "very tired", fontsize=60),
+           ("spiderman", "plt", "ax"),
+           Meme("yoda", "loop you must not", color="yellow").line(
+               1, "vectorize you will", fontsize=60
+           ),
            Meme("my_photo.jpg", "A caption in a bar above the photo", layout="top"),
        ],
        columns=3,
@@ -107,9 +110,9 @@ also style that caption alone:
 
 .. code-block:: python
 
-   m = Meme("buzz")
-   m.top("memes")
-   m.line(1, "memes everywhere", color="yellow", fontsize=72)
+   m = Meme("keanu")
+   m.top("what if the bug")
+   m.line(1, "is in the test", color="yellow", fontsize=72)
    m.save("output.png")
 
 It accepts ``font``, ``color``, ``outline_color``, ``outline_width``,
@@ -130,8 +133,9 @@ measured from the top-left corner:
 
    left_middle = TextPosition(anchor_x=0.0, anchor_y=0.4,
                               scale_x=0.5, scale_y=0.2, align="left")
-   Meme("buzz", "memes").line(1, "memes everywhere",
-                              position=left_middle).show()
+   Meme("philosoraptor", "if a legend has no labels").line(
+       1, "who is it for", position=left_middle
+   ).show()
 
 This works on templates and on your own pictures. To set all the boxes of a picture
 at once, see :doc:`templates`.

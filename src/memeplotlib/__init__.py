@@ -8,11 +8,11 @@ Quick start::
 
     import memeplotlib as memes
 
-    fig, ax = memes.meme("buzz", "memes", "memes everywhere")
+    fig, ax = memes.meme("mordor", "one does not simply", "label the axes")
 
     # Force the local Pillow renderer for fine-grained control:
     fig, ax = memes.meme(
-        "buzz", "memes", "memes everywhere",
+        "mordor", "one does not simply", "label the axes",
         fontsize=48, outline_width=4,
     )
 """

@@ -23,5 +23,7 @@ docs/sg_execution_times.rst
 # Sphinx-gallery sometimes writes example outputs into the source dir
 docs/gallery/*/*.png
 docs/gallery/*/*.gif
+# The docs build downloads the sample photo
+docs/gallery/tutorial/my_photo.jpg
 
 .claude/

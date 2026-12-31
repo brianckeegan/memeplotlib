@@ -2,11 +2,12 @@
 Put several memes in one picture
 ================================
 
-In this part you will tell a short story with four memes, arrange them in rows,
-and save them all as one picture.
+Yo dawg, I heard you like memes, so here is a picture with memes in it. In this part you
+will tell a short story with four memes, arrange them in rows, and save them all as one
+picture.
 
 .. image:: /tutorial/images/thumb/sphx_glr_plot_5_several_memes_thumb.png
-   :alt: Four memes about exam week in two rows: a proud toddler, Buzz and Woody, a dog in a burning room, and Doge with yellow captions.
+   :alt: Four memes about making a chart in two rows: a proud toddler, a drawing of someone shouting, an older man who smiles although he looks unhappy, and Leonardo DiCaprio strutting, with yellow captions.
 """
 
 # %%
@@ -32,8 +33,8 @@ and save them all as one picture.
 import memeplotlib as memes
 
 story = [
-    ("success", "made a study plan", "in three colors"),
-    ("buzz", "flash cards", "flash cards everywhere"),
+    ("success", "drew a chart", "in one line of code"),
+    ("xy", "label", "all the axes"),
 ]
 
 fig, axes = memes.grid(story)
@@ -62,10 +63,10 @@ fig, axes = memes.grid(story)
 # starts a new row when it needs one.
 
 story = [
-    ("success", "made a study plan", "in three colors"),
-    ("buzz", "flash cards", "flash cards everywhere"),
-    ("fine", "", "nine chapters to go"),
-    ("doge", "such exam", "very over"),
+    ("success", "drew a chart", "in one line of code"),
+    ("xy", "label", "all the axes"),
+    ("harold", "", "the labels cover the chart"),
+    ("leo", "the figure is done", "and it is readable"),
 ]
 
 fig, axes = memes.grid(story)
@@ -98,8 +99,8 @@ fig, axes = memes.grid(story, columns=4)
 # put in the list.
 
 story = [
-    ("fine", "", "nine chapters to go"),
-    memes.Meme("doge", "such exam", "very over", color="yellow"),
+    ("harold", "", "the labels cover the chart"),
+    memes.Meme("leo", "the figure is done", "and it is readable", color="yellow"),
 ]
 
 fig, axes = memes.grid(story)
@@ -133,17 +134,17 @@ print(memes.get_alt_text(fig))
 import memeplotlib as memes
 
 story = [
-    ("success", "made a study plan", "in three colors"),
-    ("buzz", "flash cards", "flash cards everywhere"),
-    ("fine", "", "nine chapters to go"),
-    memes.Meme("doge", "such exam", "very over", color="yellow"),
+    ("success", "drew a chart", "in one line of code"),
+    ("xy", "label", "all the axes"),
+    ("harold", "", "the labels cover the chart"),
+    memes.Meme("leo", "the figure is done", "and it is readable", color="yellow"),
 ]
 
-fig, axes = memes.grid(story, savefig="my_exam_week.png")
+fig, axes = memes.grid(story, savefig="my_chart_story.png")
 
 # %%
 # You can use your own photo as well. Write its file name where the ID goes, as in
-# ``("my_photo.jpg", "did you say", "exam tomorrow")``.
+# ``("my_photo.jpg", "I have no idea", "what axis=1 does")``.
 
 # %%
 # If something went wrong

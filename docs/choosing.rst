@@ -3,8 +3,9 @@
 Choosing the Right Function
 ===========================
 
-Start at the top and answer the questions. Every green box is a link that shows you
-how. The code in the boxes is short, so write your own captions and file names.
+Two red buttons, one sweaty finger: which function is the right one? Start at the top
+and answer the questions. Every green box is a link that shows you how. The code in the
+boxes is short, so write your own captions and file names.
 
 .. container:: flow
 
@@ -64,7 +65,7 @@ how. The code in the boxes is short, so write your own captions and file names.
 
             :doc:`Make a meme <tutorial/plot_1_first_meme>`
 
-            ``memes.meme("doge", "wow")``
+            ``memes.meme("yoda", "plot you must")``
 
       .. container:: flow-lane
 
@@ -86,7 +87,7 @@ how. The code in the boxes is short, so write your own captions and file names.
 
                :ref:`Write above it <guide-above>`
 
-               ``memes.meme("cat.jpg", "wow", layout="top")``
+               ``memes.meme("dog.jpg", "wow", layout="top")``
 
          .. container:: flow-down
 
@@ -116,7 +117,7 @@ how. The code in the boxes is short, so write your own captions and file names.
 
             :doc:`Write on the photo <tutorial/plot_3_your_photo>`
 
-            ``memes.meme("cat.jpg", "wow")``
+            ``memes.meme("dog.jpg", "wow")``
 
       .. container:: flow-lane
 
@@ -190,7 +191,7 @@ how. The code in the boxes is short, so write your own captions and file names.
 
                :ref:`Put it into the figure <guide-next-to-chart>`
 
-               ``memes.meme("doge", "wow", ax=ax)``
+               ``memes.meme("stonks", "", "up", ax=ax)``
 
          .. container:: flow-down
 
@@ -220,7 +221,7 @@ how. The code in the boxes is short, so write your own captions and file names.
 
             :doc:`Put them in one picture <tutorial/plot_5_several_memes>`
 
-            ``memes.grid([("doge", "wow"), ("fine", "ok")])``
+            ``memes.grid([("success", "yes"), ("grumpycat", "no")])``
 
    .. container:: flow-start
 
@@ -238,7 +239,7 @@ how. The code in the boxes is short, so write your own captions and file names.
 
          :ref:`Change one caption <object-oriented-api>`
 
-         ``memes.Meme("doge").line(0, "wow", color="yellow")``
+         ``memes.Meme("ackbar").line(1, "a trap", color="yellow")``
 
       .. container:: flow-answer
 

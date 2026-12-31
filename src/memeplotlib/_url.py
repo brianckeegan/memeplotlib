@@ -13,7 +13,7 @@ with the special case that an empty line is rendered as a single underscore
 
 Query parameters cover:
 
-- ``style`` — template style name (e.g. ``"maga"`` for ``ds``), or one or
+- ``style`` — template style name (e.g. ``"padding"`` for ``drake``), or one or
   more overlay image URLs joined with commas (memegen reads only the first
   ``style=`` value, so repeated parameters are ignored upstream)
 - ``font`` — memegen-side font alias (e.g. ``"impact"``, ``"thick"``,
@@ -245,7 +245,7 @@ def build_memegen_url(
     Parameters
     ----------
     template_id : str
-        Template identifier (e.g. ``"buzz"``, ``"drake"``).
+        Template identifier (e.g. ``"drake"``, ``"doge"``).
     lines : sequence of str
         Caption lines in slot order. Empty strings become ``_`` to preserve
         the slot.
@@ -255,7 +255,7 @@ def build_memegen_url(
         Output format. One of ``"png"``, ``"jpg"``, ``"jpeg"``, ``"gif"``,
         ``"webp"``. Default ``"png"``.
     template_style : str or None, optional
-        Template-specific style (e.g. ``"maga"``). May also be an arbitrary
+        Template-specific style (e.g. ``"padding"``). May also be an arbitrary
         image URL for ad-hoc overlays.
     font : str or None, optional
         One of memegen's font names. The ``font=`` entry under "Query
@@ -300,20 +300,20 @@ def build_memegen_url(
     Examples
     --------
     >>> build_memegen_url(
-    ...     "buzz", ["memes", "memes everywhere"],
+    ...     "stonks", ["", "my line goes up"],
     ...     api_base="https://api.memegen.link",
     ... )
-    'https://api.memegen.link/images/buzz/memes/memes_everywhere.png'
+    'https://api.memegen.link/images/stonks/_/my_line_goes_up.png'
 
     >>> build_memegen_url(
-    ...     "ds", ["a", "b"],
+    ...     "drake", ["a", "b"],
     ...     api_base="https://api.memegen.link",
-    ...     template_style="maga",
+    ...     template_style="padding",
     ...     font="comic",
     ...     color="white,black",
     ...     width=600,
     ... )
-    'https://api.memegen.link/images/ds/a/b.png?style=maga&font=comic&...'
+    'https://api.memegen.link/images/drake/a/b.png?style=padding&font=comic&...'
     """
     ext = extension.lower().lstrip(".")
     if ext not in _VALID_EXTENSIONS:

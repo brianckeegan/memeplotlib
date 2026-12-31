@@ -1,24 +1,31 @@
-"""Check the sample photo that ``docs/gallery/tutorial/plot_3_your_photo.py`` offers for download."""
+"""Check the sample photo that the tutorial and the user guide use."""
 
 from __future__ import annotations
 
+import importlib.util
 from pathlib import Path
 
-from PIL import Image
+import responses
 
-TUTORIAL = Path(__file__).resolve().parent.parent / "docs" / "gallery" / "tutorial"
+ROOT = Path(__file__).resolve().parent.parent
+_spec = importlib.util.spec_from_file_location(
+    "sample_photo", ROOT / "docs" / "tools" / "sample_photo.py"
+)
+assert _spec is not None and _spec.loader is not None
+sample_photo = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(sample_photo)
 
 
-def test_sample_photo_is_published_under_the_linked_name():
-    """The page shows the photo, so Sphinx copies it to ``_images/``, where the link points."""
-    page = (TUTORIAL / "plot_3_your_photo.py").read_text(encoding="utf-8")
-    assert ".. image:: /gallery/tutorial/my_photo.jpg\n" in page
-    assert "<https://brianckeegan.github.io/memeplotlib/_images/my_photo.jpg>`_" in page
+def test_pages_link_to_the_photo_that_the_build_uses():
+    for page in ("docs/gallery/tutorial/plot_3_your_photo.py", "docs/user_guide.rst", "README.md"):
+        assert sample_photo.URL in (ROOT / page).read_text(encoding="utf-8"), page
 
 
-def test_sample_photo_is_small_and_licensed():
-    photo = TUTORIAL / "my_photo.jpg"
-    assert photo.stat().st_size < 300_000
-    with Image.open(photo) as image:
-        assert image.format == "JPEG"
-    assert "CC0 1.0" in (TUTORIAL / "my_photo.jpg.license").read_text(encoding="utf-8")
+def test_the_photo_is_downloaded_once(tmp_path, monkeypatch):
+    monkeypatch.setattr(sample_photo, "PATH", tmp_path / "my_photo.jpg")
+    with responses.RequestsMock() as mock:
+        mock.get(sample_photo.URL, body=b"a picture")
+        first = sample_photo.download_sample_photo()
+        assert sample_photo.download_sample_photo() == first
+        assert len(mock.calls) == 1
+    assert first.read_bytes() == b"a picture"

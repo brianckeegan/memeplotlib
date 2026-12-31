@@ -143,7 +143,7 @@ def meme(
     overlays : sequence of OverlaySpec, optional
         Ad-hoc overlay image placements. memegen backend only.
     template_style : str, optional
-        Template-specific memegen style (e.g. ``"maga"`` for ``"ds"``).
+        Template-specific memegen style (e.g. ``"padding"`` for ``"drake"``).
         memegen backend only.
     alt_text : str, optional
         Text alternative describing the meme for screen-reader users. If
@@ -193,15 +193,15 @@ def meme(
     Examples
     --------
     >>> import memeplotlib as memes
-    >>> fig, ax = memes.meme("buzz", "memes", "memes everywhere")
+    >>> fig, ax = memes.meme("spiderman", "fig", "ax")
 
     >>> fig, ax = memes.meme(
-    ...     "drake", "writing tests", "shipping to prod",
+    ...     "drake", "rainbow colormap", "viridis",
     ...     font="impact", color="yellow",
     ... )
 
     >>> fig, ax = memes.meme(
-    ...     "buzz", "hello", "world",
+    ...     "sparta", "this is", "matplotlib",
     ...     fontsize=48,  # forces pillow backend under auto
     ... )
     """

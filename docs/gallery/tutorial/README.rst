@@ -1,9 +1,9 @@
 Tutorial
 ========
 
-Learn to make memes with Python, in nine short parts. Each part starts from the
-beginning and builds one finished picture. You need a few weeks of Python, and no
-experience with matplotlib.
+It's dangerous to go alone! Take this: nine short parts that teach you to make memes
+with Python. Each part starts from the beginning and builds one finished picture. You
+need a few weeks of Python, and no experience with matplotlib.
 
 Begin with the first part. After that, you can take the others in any order.
 

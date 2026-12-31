@@ -1,14 +1,15 @@
 Memes with an AI Assistant (MCP)
 ================================
 
-memeplotlib comes with a server that lets an AI assistant, such as Claude, look up
-templates and make memes for you. You describe the meme, and the picture appears in the
+Neo learned kung fu from a cable, and your AI assistant can learn memes from a server.
+memeplotlib comes with one that lets an AI assistant, such as Claude, look up templates
+and make memes for you. You describe the meme, and the picture appears in the
 conversation:
 
-    **You:** Make a "This is fine" meme about our group project, which is due at midnight.
+    **You:** Make a "This is fine" meme about my chart, which has a legend with 40 entries.
 
 .. image:: /_static/examples/mcp_fine.png
-   :alt: A dog drinks coffee at a table in a burning room. The caption says "the group project is due at midnight"
+   :alt: A dog drinks coffee at a table in a burning room. The caption says "the legend has 40 entries"
    :width: 400px
 
 The server uses the `Model Context Protocol <https://modelcontextprotocol.io>`_ (MCP), which
@@ -102,10 +103,10 @@ Ask for a meme
 You don't need to know the names of templates or options. The assistant looks them up:
 
 * "Which templates have a dog in them?"
-* "Make a Drake meme: no to starting the essay early, yes to starting it at 11 p.m."
+* "Make a Drake meme: no to a pie chart with 12 slices, yes to a bar chart."
 * "The same meme with yellow letters."
-* "Put a caption in a white bar above ``/Users/me/Pictures/cat.jpg``."
-* "Save it as ``/Users/me/Pictures/essay.gif``, animated."
+* "Put a caption in a white bar above ``/Users/me/Pictures/team.jpg``."
+* "Save it as ``/Users/me/Pictures/charts.gif``, animated."
 
 Give the full path of a file, as in the last two. The server may run in a different folder
 than you expect. If you don't name a file, the meme goes into your computer's folder for

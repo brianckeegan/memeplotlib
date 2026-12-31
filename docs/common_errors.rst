@@ -1,8 +1,9 @@
 Fixing Common Errors
 ====================
 
-This page lists the problems students meet most often with memeplotlib. Each
-entry shows the message, explains what it means, and gives a fix.
+This is fine. Everyone gets errors, and every error on this page has a fix. These are
+the problems students meet most often with memeplotlib. Each entry shows the message,
+explains what it means, and gives a fix.
 
 A Python error can fill the whole screen, but you only need a small part of
 it. Start at the last line: it names the kind of error and says what went
@@ -159,8 +160,8 @@ you restart the notebook:
 
    import memeplotlib as memes
 
-If the message names a template or a word from your caption, such as ``buzz``, the
-quotation marks around that word are missing. Write ``"buzz"``.
+If the message names a template or a word from your caption, such as ``doge``, the
+quotation marks around that word are missing. Write ``"doge"``.
 
 .. _err-no-internet:
 
@@ -199,7 +200,7 @@ To open the meme in a window, add ``show=True``:
 
    import memeplotlib as memes
 
-   memes.meme("buzz", "memes", "memes everywhere", show=True)
+   memes.meme("scc", "scripts are not notebooks", "I forgot show=True", show=True)
 
 The script waits until you close the window.
 
@@ -207,7 +208,8 @@ To save the meme as a picture file, add ``savefig=`` and a file name:
 
 .. code-block:: python
 
-   memes.meme("buzz", "memes", "memes everywhere", savefig="my_meme.png")
+   memes.meme("scc", "scripts are not notebooks", "I forgot savefig",
+              savefig="my_meme.png")
 
 This does not print anything either. Look for ``my_meme.png`` in the folder
 where you ran the script.
@@ -225,7 +227,7 @@ Write the name of the figure on a line of its own at the end of the later cell:
 
 .. code-block:: python
 
-   fig = memes.memify(fig, "coffee this week")
+   fig = memes.memify(fig, "errors this week")
    fig
 
 If the picture appears but the chart is missing, the figure probably came from
@@ -262,7 +264,7 @@ This prints ``db - Distracted Boyfriend``, so the ID is ``db``:
 
 .. code-block:: python
 
-   memes.meme("db", "a new hobby", "me", "my homework")
+   memes.meme("db", "a new library", "me", "matplotlib")
 
 Capital letters matter too: ``"doge"`` works and ``"Doge"`` does not.
 
@@ -294,7 +296,7 @@ write out where the photo is:
 
 .. code-block:: python
 
-   memes.meme("photos/my_photo.jpg", "group project", "one person working")
+   memes.meme("photos/my_photo.jpg", "I have no idea", "where my file is")
 
 If the photo is in the list, compare the spelling, including capital letters
 and the ending. On Windows, write folder names with ``/`` rather than ``\``.
@@ -315,7 +317,7 @@ Write the whole file name:
 
 .. code-block:: python
 
-   memes.meme("my_photo.jpg", "group project", "one person working")
+   memes.meme("my_photo.jpg", "I have no idea", "where my file is")
 
 Your computer may hide the endings of file names. ``print(os.listdir())``,
 shown in the entry above, prints them in full.
@@ -342,7 +344,7 @@ copy:
 
 .. code-block:: python
 
-   memes.meme("my_photo.jpg", "group project", "one person working")
+   memes.meme("my_photo.jpg", "I have no idea", "where my file is")
 
 Captions
 --------
@@ -359,20 +361,20 @@ Each caption must be its own argument
 memeplotlib 1.0.0 says ``'list' object has no attribute 'upper'`` instead.
 
 The captions were given as a list, as in
-``memes.meme("buzz", ["memes", "memes everywhere"])``. memeplotlib needs each
+``memes.meme("fry", ["not sure if fig", "or ax"])``. memeplotlib needs each
 caption on its own, with commas between them and no square brackets:
 
 .. code-block:: python
 
-   memes.meme("buzz", "memes", "memes everywhere")
+   memes.meme("fry", "not sure if fig", "or ax")
 
 If your captions are already in a list, put a star in front of its name. The
 star hands over the items one by one:
 
 .. code-block:: python
 
-   captions = ["memes", "memes everywhere"]
-   memes.meme("buzz", *captions)
+   captions = ["not sure if fig", "or ax"]
+   memes.meme("fry", *captions)
 
 .. _err-caption-number:
 
@@ -393,10 +395,10 @@ Put quotation marks around the number, or turn it into text with ``str()``:
 
 .. code-block:: python
 
-   memes.meme("buzz", "5", "deadlines everywhere")
+   memes.meme("days-without", "5", "0", "a colorbar in the wrong place")
 
-   deadlines = 5
-   memes.meme("buzz", str(deadlines), "deadlines everywhere")
+   record = 5
+   memes.meme("days-without", str(record), "0", "a colorbar in the wrong place")
 
 .. _err-too-many-captions:
 
@@ -405,7 +407,7 @@ Ignoring extra text
 
 .. code-block:: text
 
-   UserWarning: Template 'buzz' has 2 caption slot(s); ignoring extra text: 'and more memes'
+   UserWarning: Template 'winter' has 2 caption slot(s); ignoring extra text: 'and more legends'
 
 This is a warning. The meme was made, but the template has fewer places for
 text than the number of captions you wrote. The captions named at the end of
@@ -416,7 +418,7 @@ how many places a template has:
 
 .. code-block:: python
 
-   print(memes.TemplateRegistry().get("buzz").lines_count)
+   print(memes.TemplateRegistry().get("winter").lines_count)
 
 Your own photo takes any number of captions. If you see this warning for a photo,
 your memeplotlib is too old. See :ref:`err-old-version`.
@@ -458,7 +460,7 @@ misspelled:
 
 .. code-block:: python
 
-   memes.meme("buzz", "memes", "memes everywhere", color="yellow")
+   memes.meme("yoda", "misspell the colors", "you must not", color="yellow")
 
 You may also see a warning higher up. It has the same cause, so correcting
 the color removes both:
@@ -491,7 +493,7 @@ without a *u*:
 
 .. code-block:: python
 
-   memes.meme("buzz", "memes", "memes everywhere", color="red")
+   memes.meme("philosoraptor", "if color has no u", "who took it", color="red")
 
 The description of :func:`~memeplotlib.meme` lists the options it accepts.
 
@@ -514,7 +516,7 @@ It accepts only the three words in the message: ``"upper"`` for capitals,
 
 .. code-block:: python
 
-   memes.meme("buzz", "memes", "memes everywhere", style="lower")
+   memes.meme("wonka", "so you like capitals", "tell me more", style="lower")
 
 .. _err-font-not-found:
 
@@ -560,7 +562,7 @@ Create the folder first, then save:
    from pathlib import Path
 
    Path("memes").mkdir(exist_ok=True)
-   memes.meme("buzz", "memes", "memes everywhere", savefig="memes/my_meme.png")
+   memes.meme("yuno", "folder", "y u no exist", savefig="memes/my_meme.png")
 
 You can also leave out the folder and write ``savefig="my_meme.png"``.
 
@@ -579,7 +581,8 @@ another name:
 
 .. code-block:: python
 
-   memes.meme("my_photo.jpg", "did you say", "exam tomorrow", savefig="my_photo_meme.jpg")
+   memes.meme("my_photo.jpg", "I have no idea", "where my file is",
+              savefig="my_photo_meme.jpg")
 
 .. _err-save-format:
 
@@ -595,7 +598,7 @@ can only be saved as a picture. ``.png`` is a good choice:
 
 .. code-block:: python
 
-   memes.meme("buzz", "memes", "memes everywhere", savefig="my_meme.png")
+   memes.meme("ackbar", "a chart in a docx file", "it's a trap", savefig="my_meme.png")
 
 To use the meme in a document or a slide, save it as a PNG file and insert
 that picture.
@@ -618,8 +621,8 @@ brackets around them:
 .. code-block:: python
 
    memes.grid([
-       ("buzz", "homework", "homework everywhere"),
-       ("doge", "such study", "very tired"),
+       ("yodawg", "yo dawg I heard you like plots", "so I put subplots in your plot"),
+       ("oprah", "you get a subplot", "everybody gets a subplot"),
    ])
 
 .. _err-grid-tuple:
@@ -657,7 +660,7 @@ The first argument must be a figure (fig)
 
 .. code-block:: text
 
-   TypeError: The first argument must be a figure (fig), but it is the text 'exam week'. Write the captions after it.
+   TypeError: The first argument must be a figure (fig), but it is the text 'so many errors'. Write the captions after it.
    TypeError: The first argument must be a figure (fig), not matplotlib.pyplot. Write fig = plt.gcf() to get the figure.
 
 :func:`~memeplotlib.memify` writes on a figure that you already have, so it needs the
@@ -669,7 +672,7 @@ figure first and the captions after it:
 
    plt.bar(["Mon", "Tue", "Wed"], [1, 2, 4])
    fig = plt.gcf()
-   fig = memes.memify(fig, "exam week", make_room=True)
+   fig = memes.memify(fig, "so many errors", make_room=True)
 
 ``plt.gcf()`` gets the figure of the chart you just drew. Run it in the same cell as
 the chart. If you made the chart with ``fig, ax = plt.subplots()``, you have ``fig``
@@ -694,7 +697,7 @@ write ``fig`` instead:
 
    fig, ax = plt.subplots()
    ax.plot([8, 7, 6, 4, 2])
-   fig = memes.memify(fig, "hours of sleep", make_room=True)
+   fig = memes.memify(fig, "my patience", make_room=True)
 
 To write on just one chart of several, keep ``ax`` and leave out the option.
 

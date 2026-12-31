@@ -1,9 +1,10 @@
 memegen API Key
 ===============
 
-memegen adds a small "Memegen.link" watermark to rendered images. If you
-have a memegen API key with image access, memeplotlib sends it in the
-``X-API-KEY`` header and asks for the watermark to be removed:
+Do you want to tell the watermark "you shall not pass"? memegen adds a small
+"Memegen.link" watermark to rendered images. If you have a memegen API key with image
+access, memeplotlib sends it in the ``X-API-KEY`` header and asks for the watermark to
+be removed:
 
 .. code-block:: bash
 

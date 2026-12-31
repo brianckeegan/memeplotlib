@@ -7,9 +7,14 @@ import sys
 
 # Make sure the source directory is importable for autodoc
 sys.path.insert(0, os.path.abspath("../src"))
-sys.path.insert(0, os.path.abspath("tools"))  # for gallery_tools
+sys.path.insert(0, os.path.abspath("tools"))  # for gallery_tools and sample_photo
+
+from sample_photo import download_sample_photo
 
 import memeplotlib
+
+# The tutorial and the user guide put captions on this picture.
+download_sample_photo()
 
 # -- Project information -----------------------------------------------------
 
@@ -136,8 +141,8 @@ html_sidebars = {
 
 ogp_site_url = html_baseurl
 ogp_site_name = "memeplotlib"
-ogp_image = "_static/examples/first_meme.png"
-ogp_image_alt = 'Buzz Lightyear and Woody, with the caption "homework, homework everywhere"'
+ogp_image = "_static/examples/plots_everywhere.png"
+ogp_image_alt = 'Buzz Lightyear and Woody, with the caption "plots, plots everywhere"'
 ogp_social_cards = {"enable": False}
 ogp_description_length = 140  # about the first paragraph
 

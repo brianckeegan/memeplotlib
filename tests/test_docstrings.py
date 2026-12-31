@@ -25,10 +25,16 @@ EXAMPLES = [
 
 @pytest.mark.parametrize("example", EXAMPLES, ids=lambda example: example.name)
 def test_example(example, memegen, png_bytes, tmp_path, monkeypatch):
-    names = {"buzz": "X, X Everywhere", "doge": "Doge", "drake": "Drake", "db": "Dog and Bone"}
+    names = {
+        "gru": "Gru's Plan",
+        "scc": "Sudden Clarity Clarence",
+        "db": "Dog and Bone",
+        **{name: name.title() for name in ("ackbar", "drake", "gandalf", "keanu", "oprah")},
+        **{name: name.title() for name in ("sparta", "spiderman", "xy", "yodawg")},
+    }
     catalog = [template_json(template_id, name=name) for template_id, name in names.items()]
     memegen.upsert("GET", f"{API_BASE}/templates/", json=catalog)
-    memegen.upsert("GET", f"{API_BASE}/templates/buzz", json=catalog[0])
+    memegen.upsert("GET", f"{API_BASE}/templates/gru", json=catalog[0])
     memegen.get(re.compile(rf"{API_BASE}/images/\w+\.png"), body=png_bytes)
     memegen.get(memegen_rendered_pattern(), body=png_bytes)
     monkeypatch.chdir(tmp_path)

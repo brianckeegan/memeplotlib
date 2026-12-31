@@ -18,8 +18,8 @@ import memeplotlib as memes
 
 fig, ax = memes.meme(
     "drake",
-    "writing tests",
-    "shipping to prod",
+    "rainbow colormap",
+    "viridis",
     font="impact",
     color="yellow",
     style="upper",
@@ -33,9 +33,9 @@ fig, ax = memes.meme(
 # caption that does not fit its space is drawn smaller.
 
 fig, ax = memes.meme(
-    "buzz",
-    "big text",
-    "big memes",
+    "sparta",
+    "this is",
+    "matplotlib",
     fontsize=120,
 )
 
@@ -46,9 +46,9 @@ fig, ax = memes.meme(
 # Adjust ``outline_color`` and ``outline_width`` for the classic meme look.
 
 fig, ax = memes.meme(
-    "buzz",
-    "white on black",
-    "the classic",
+    "scc",
+    "without the black outline",
+    "nobody can read the caption",
     color="white",
     outline_color="black",
     outline_width=3.0,

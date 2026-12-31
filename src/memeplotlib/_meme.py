@@ -75,7 +75,7 @@ class Meme:
     overlays : sequence of OverlaySpec or None, optional
         Ad-hoc overlay image placements. memegen backend only.
     template_style : str or None, optional
-        Template-specific memegen style (e.g. ``"maga"``). memegen backend
+        Template-specific memegen style (e.g. ``"padding"`` for ``"drake"``). memegen backend
         only.
     alt_text : str or None, optional
         Text alternative for screen-reader users. ``None`` generates one
@@ -84,14 +84,14 @@ class Meme:
     Examples
     --------
     >>> from memeplotlib import Meme
-    >>> Meme("buzz").top("memes").bottom("memes everywhere").show()
+    >>> Meme("xy").top("label").bottom("all the axes").show()
 
-    >>> m = Meme("drake").top("writing tests").bottom("shipping to prod")
+    >>> m = Meme("ackbar").top("a 3D pie chart").bottom("it's a trap")
     >>> fig, ax = m.render()
     >>> m.save("output.png")
 
     >>> # Per-line override forces the Pillow backend.
-    >>> Meme("buzz").top("hi").line(1, "world", fontsize=48).save("out.png")
+    >>> Meme("keanu").top("what if").line(1, "y is x", fontsize=48).save("out.png")
     """
 
     def __init__(

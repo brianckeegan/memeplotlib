@@ -23,6 +23,7 @@ from tests.conftest import API_BASE, RENDERED_BUZZ, template_json, user_warnings
 
 PAGE = Path(__file__).parents[1] / "docs" / "common_errors.rst"
 BUZZ = template_json()
+WINTER = template_json("winter")
 
 # Printed by Python, pip or an older memeplotlib, so there is nothing to trigger.
 NOT_TRIGGERED = {
@@ -65,13 +66,15 @@ def _workspace(tmp_path, monkeypatch):
 
 @pytest.fixture
 def memegen(png_bytes):
-    """A stand-in for the memegen service that knows only the buzz template."""
+    """A stand-in for the memegen service that knows three templates."""
     with responses.RequestsMock(assert_all_requests_are_fired=False) as mock:
         mock.get(
-            f"{API_BASE}/templates/", json=[BUZZ, {"id": "db", "name": "Distracted Boyfriend"}]
+            f"{API_BASE}/templates/",
+            json=[BUZZ, WINTER, {"id": "db", "name": "Distracted Boyfriend"}],
         )
         mock.get(re.compile(rf"{API_BASE}/templates/.+"), status=404)
         mock.get(BUZZ["blank"], body=png_bytes)
+        mock.get(re.compile(rf"{API_BASE}/images/winter/.+"), body=png_bytes)
         mock.get(re.compile(r".*\?color=yelow$"), status=422, body=png_bytes)
         mock.get(RENDERED_BUZZ, body=png_bytes)
         yield mock
@@ -113,7 +116,7 @@ CASES = [
     ("err-caption-number", lambda: memes.meme("buzz", 5, "deadlines everywhere")),
     (
         "err-too-many-captions",
-        lambda: memes.meme("buzz", "memes", "memes everywhere", "and more memes"),
+        lambda: memes.meme("winter", "brace yourself", "3D pies are coming", "and more legends"),
     ),
     ("err-missing-character", _rare_character),
     ("err-unknown-color", lambda: memes.meme("buzz", "hello", color="yelow")),
@@ -126,8 +129,8 @@ CASES = [
     ("err-grid-brackets", lambda: memes.grid(("buzz", "hello"), ("buzz", "hello"))),
     ("err-grid-tuple", lambda: memes.grid(["buzz", "hello"])),
     ("err-grid-comma", _grid_without_a_comma),
-    ("err-needs-a-figure", lambda: memes.memify("exam week")),
-    ("err-needs-a-figure", lambda: memes.memify(plt, "exam week")),
+    ("err-needs-a-figure", lambda: memes.memify("so many errors")),
+    ("err-needs-a-figure", lambda: memes.memify(plt, "so many errors")),
     ("err-replace-picture", _save_over_the_photo),
     ("err-pass-the-figure", lambda: memes.memify(plt.subplots()[1], "hello", make_room=True)),
 ]

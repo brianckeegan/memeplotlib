@@ -21,7 +21,7 @@ import memeplotlib as memes
 memes.config["color"] = "white"  # global default
 
 with memes.rc_context({"color": "yellow", "font": "comic"}):
-    memes.meme("buzz", "yellow comic", "(scoped)")
+    memes.meme("yuno", "global settings", "y u no stay the same")
 
 # Outside the block, the original "white" default is restored.
 assert memes.config["color"] == "white"
@@ -35,7 +35,7 @@ assert memes.config["color"] == "white"
 
 memes.config["outline_width"] = 4.0
 memes.config["style"] = "lower"
-memes.meme("buzz", "Lowercase Memes", "Everywhere")
+memes.meme("gandalf", "I Have No Memory", "Of The Capital Letters")
 
 # Reset back to the shipped defaults at the end of the example.
 memes.config.reset()

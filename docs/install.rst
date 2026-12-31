@@ -1,6 +1,8 @@
 Installing memeplotlib
 ======================
 
+Python, y u no import memeplotlib? Because you have to install it first.
+
 You need Python 3.11 or later. This shows which version you have:
 
 .. code-block:: python

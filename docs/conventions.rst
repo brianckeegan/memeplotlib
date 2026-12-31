@@ -1,10 +1,10 @@
 API Conventions
 ================
 
-memeplotlib follows the conventions of the scientific Python stack —
-:mod:`matplotlib`, :mod:`numpy`, :mod:`pandas`, :mod:`seaborn`. If you
-write a new public function or method, match these patterns so the
-library feels native to anyone coming from those tools.
+Wait, it's all matplotlib? Always has been. memeplotlib follows the conventions of the
+scientific Python stack — :mod:`matplotlib`, :mod:`numpy`, :mod:`pandas`,
+:mod:`seaborn`. If you write a new public function or method, match these patterns so
+the library feels native to anyone coming from those tools.
 
 The ``ax=None`` pattern
 ------------------------
@@ -19,7 +19,7 @@ provided, they render onto the supplied ``Axes``.
    import memeplotlib as memes
 
    fig, ax = plt.subplots()
-   memes.meme("buzz", "memes", "everywhere", ax=ax)  # renders into ax
+   memes.meme("stonks", "", "stonks", ax=ax)  # renders into ax
 
 This mirrors :mod:`seaborn` and :func:`pandas.DataFrame.plot`. A supplied
 ``Axes`` belongs to the caller: never change its figure's margins, size or
@@ -35,9 +35,9 @@ you want auto-display in a script.
 
 .. code-block:: python
 
-   fig, ax = memes.meme("drake", "old way", "new way")
+   fig, ax = memes.meme("xy", "return", "the figure")
    ax.set_title("annotated by the caller", fontsize=10)
-   fig.savefig("drake.png", dpi=200)
+   fig.savefig("figure.png", dpi=200)
 
 Forward ``**kwargs`` to ``Axes.text``
 --------------------------------------
@@ -49,7 +49,8 @@ or any other matplotlib text parameter without library-side support:
 
 .. code-block:: python
 
-   memes.meme("buzz", "rotated", rotation=15, alpha=0.8, backend="matplotlib")
+   memes.meme("fry", "not sure if rotated", "or my neck hurts",
+              rotation=15, alpha=0.8, backend="matplotlib")
 
 Under ``backend="auto"``, passing any ``**text_kwargs`` selects the
 matplotlib backend, the only renderer that draws with ``Axes.text``.
@@ -98,7 +99,7 @@ as :func:`matplotlib.rc_context`:
 .. code-block:: python
 
    with memes.rc_context({"font": "comic", "color": "yellow"}):
-       memes.meme("buzz", "scoped style")
+       memes.meme("remembers", "remember my old style", "rc_context does")
    # config is restored on block exit
 
 Setting ``config["..."] = ...`` mutates the singleton globally; use
@@ -146,8 +147,8 @@ user guide.
   needs it, in a sentence or two.
 * **Voice.** A calm textbook: "In this section you will create an image macro.
   The ``meme()`` function takes a template name followed by the text for each
-  caption." The first paragraph of the home page and the README is the
-  exception: it jokes the way memes do.
+  caption." The first paragraph is the exception; see "Choosing memes for the docs"
+  below.
 * **One new idea per code block.** Each block runs as written. Its result
   follows, and then a sentence on what changed.
 * **Define a term where it first appears**: template, caption, argument, file
@@ -155,8 +156,26 @@ user guide.
 * **Notebooks first.** Then say what differs in a script.
 * **Leave out** backends, caching, API keys, ``rc_context`` and URL building.
   Link to the advanced pages instead.
-* **Memes for a classroom**, on subjects any student knows. No software jokes.
 * **Alt text on every image**, and no exercises.
+
+Choosing memes for the docs
+----------------------------
+
+These rules cover every page, the example gallery and the docstrings.
+
+* **Jokes about Python**, above all matplotlib, and also NumPy, pandas, SciPy and
+  scikit-learn. A student who has used them for a few weeks should understand a joke
+  without an explanation.
+* **One reference per page, in the first paragraph.** Steps, headings, links and error
+  messages stay plain. A reader who misses the joke must not miss any information.
+* **A new meme for each example.** Repeat one only where the examples build on each other
+  or compare options. Use a template on three or four pages at most. Buzz Lightyear
+  belongs to the README, the home page and the first part of the tutorial.
+  ``tests/test_docs_templates.py`` counts them.
+* **Well-known and safe for any classroom.** Leave out politicians, alcohol, smoking,
+  memes that make fun of a group of people and memes that hate groups have used.
+* **The sample photo** of the tutorial and the user guide is the empty picture of a meme.
+  The build downloads it, because we can't license a copy (``docs/tools/sample_photo.py``).
 
 Writing a part of the tutorial
 -------------------------------

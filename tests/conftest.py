@@ -16,7 +16,7 @@ from PIL import Image
 matplotlib.use("Agg")  # Non-interactive backend for testing
 import matplotlib.pyplot as plt  # noqa: E402
 
-from memeplotlib import _template, config  # noqa: E402
+from memeplotlib import _cache, _template, config  # noqa: E402
 from memeplotlib._cache import default_cache  # noqa: E402
 from memeplotlib._template import DEFAULT_TEXT_POSITIONS, Template  # noqa: E402
 
@@ -137,9 +137,12 @@ def _isolated_cache_dir(tmp_path, monkeypatch):
     """Point the implicit on-disk cache at a per-test directory.
 
     Keeps tests from reading or writing the user's real cache when
-    ``config["cache_enabled"]`` is left on.
+    ``config["cache_enabled"]`` is left on. The default directory changes too,
+    because ``config.reset()``, in a test or in a docs example, clears the setting.
     """
-    monkeypatch.setitem(config, "cache_dir", str(tmp_path / "memeplotlib-cache"))
+    folder = tmp_path / "memeplotlib-cache"
+    monkeypatch.setitem(config, "cache_dir", str(folder))
+    monkeypatch.setattr(_cache, "_default_cache_dir", lambda: folder)
 
 
 @pytest.fixture(autouse=True)

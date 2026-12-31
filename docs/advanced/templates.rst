@@ -1,8 +1,8 @@
 Templates in Depth
 ==================
 
-The :class:`~memeplotlib.TemplateRegistry` class lets you search and browse
-the available meme templates:
+Gotta catch 'em all! The :class:`~memeplotlib.TemplateRegistry` class lets you search
+and browse the available meme templates:
 
 .. code-block:: python
 
@@ -18,7 +18,7 @@ the available meme templates:
    all_templates = reg.list_all()
 
    # Fetch a specific template
-   template = reg.get("doge")
+   template = reg.get("spiderman")
 
    # Force refresh from the API
    reg.refresh()
@@ -34,10 +34,10 @@ Two functions draw templates instead of listing them:
    import memeplotlib as memes
 
    # The templates that a search finds, each labeled with its ID
-   fig, axes = memes.gallery("cat", limit=6, columns=3)
+   fig, axes = memes.gallery("star", limit=6, columns=3)
 
    # One template with numbered captions, next to memegen's example
-   fig, axes = memes.preview("db")
+   fig, axes = memes.preview("gru")
 
 Templates from your own pictures
 --------------------------------
@@ -61,7 +61,7 @@ You can create templates from local images or URLs using class methods:
    t = Template.from_image(Image.open("my_photo.jpg").convert("L"))
 
    # From the memegen API
-   t = Template.from_memegen("buzz")
+   t = Template.from_memegen("gru")
 
 An array is a picture of height × width, for grayscale, or height × width × 3 or 4,
 for RGB or RGBA. Integers go from 0 to 255 and floats from 0 to 1. A small array
@@ -75,7 +75,7 @@ captions on it:
 
    from memeplotlib import Meme
 
-   Meme(t, "memes", "memes everywhere").show()
+   Meme(t, "plan a chart", "draw it", "no labels", "no labels").show()
 
 A template from a picture has as many caption boxes as ``lines`` says: at the top
 and bottom for two, and otherwise bands of equal height. If you write more
@@ -94,6 +94,6 @@ measured from its top-left corner:
        TextPosition(anchor_x=0.0, anchor_y=0.0, scale_x=0.5, scale_y=0.3),
        TextPosition(anchor_x=0.5, anchor_y=0.7, scale_x=0.5, scale_y=0.3),
    ]
-   Meme(t, "top left", "bottom right").show()
+   Meme(t, "my code", "me, not helping").show()
 
 Captions without a box are then ignored with a ``UserWarning``.

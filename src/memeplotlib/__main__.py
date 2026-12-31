@@ -29,7 +29,7 @@ def _build_parser() -> argparse.ArgumentParser:
     sp_search.add_argument("query", help="Search term.")
 
     sp_info = sub.add_parser("info", help="Show details for a template.")
-    sp_info.add_argument("template_id", help="Template ID (e.g. 'buzz', 'drake').")
+    sp_info.add_argument("template_id", help="Template ID (e.g. 'drake', 'doge').")
 
     sp_gallery = sub.add_parser("gallery", help="Save a picture that shows several templates.")
     sp_gallery.add_argument(
@@ -45,7 +45,7 @@ def _build_parser() -> argparse.ArgumentParser:
     sp_preview = sub.add_parser(
         "preview", help="Save a picture that shows where a template's captions go."
     )
-    sp_preview.add_argument("template_id", help="Template ID (e.g. 'buzz', 'drake').")
+    sp_preview.add_argument("template_id", help="Template ID (e.g. 'drake', 'doge').")
 
     for sp, name in ((sp_gallery, "gallery.png"), (sp_preview, "preview.png")):
         sp.add_argument(
@@ -144,7 +144,7 @@ def _build_parser() -> argparse.ArgumentParser:
             "--template-style",
             dest="template_style",
             default=None,
-            help="Memegen template-specific style (e.g. 'maga').",
+            help="Memegen template-specific style (e.g. 'padding' for drake).",
         )
 
     return parser
