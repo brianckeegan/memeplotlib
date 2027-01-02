@@ -43,7 +43,7 @@ If you installed Python with Anaconda or Miniconda, you can use conda instead:
 
 .. code-block:: bash
 
-   conda install -c brianckeegan -c conda-forge memeplotlib
+   conda install -c conda-forge memeplotlib
 
 Check that it works
 -------------------

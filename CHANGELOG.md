@@ -6,6 +6,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- memeplotlib is on conda-forge: `conda install -c conda-forge memeplotlib`. The README
+  and the install page use it in place of the `brianckeegan` channel.
+
 ## [1.1.2] — 2026-12-31
 
 New examples in the documentation. The library works the same as 1.1.1.
