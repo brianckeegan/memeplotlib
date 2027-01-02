@@ -1,17 +1,14 @@
-# conda-forge recipe (v1 / rattler-build format) for submission to
-# https://github.com/conda-forge/staged-recipes as recipes/memeplotlib/recipe.yaml.
+# A copy of the conda-forge recipe (v1 / rattler-build format). conda-forge builds from
+# https://github.com/conda-forge/memeplotlib-feedstock, not from this file. A change here
+# has no effect until it is in the feedstock. See "Releasing" in CONTRIBUTING.md.
 #
-# Tested with rattler-build 0.82 against conda-forge's global pinning
-# (conda-forge-pinning 2026.12.25): builds memeplotlib-1.1.2-pyh*_0.conda and
-# passes the import, pip check and CLI tests on Python 3.11 and 3.15.
+# It describes the latest release on PyPI. To test a change, with conda-forge's global
+# pinning (the conda-forge-pinning package):
 #   rattler-build build -r recipe.yaml -m <conda-forge-pinning>/conda_build_config.yaml
 #   conda-smithy recipe-lint --conda-forge .
 #
-# python_min comes from conda-forge's global pinning (3.11 as of December 2026),
-# which is also the oldest Python memeplotlib supports from 1.0.0 on. To update
-# for a new release, bump `version` and `sha256` (the PyPI sdist hash); after
-# the feedstock exists, conda-forge's bot does this. Also copy any changed
-# minimum versions from pyproject.toml.
+# python_min comes from that pinning (3.11 as of December 2026), which is also the oldest
+# Python that memeplotlib supports.
 #
 # packaging/conda/ in this repo is separate: it builds the package published to
 # the brianckeegan anaconda.org channel by .github/workflows/publish_conda.yml.

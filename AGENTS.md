@@ -141,18 +141,22 @@ commit body.
 
 **Bumping a runtime dependency** — update `pyproject.toml`, the
 `oldest-dependencies` job in `release-tests.yml`, and the conda recipe at
-`packaging/conda/meta.yaml`. `packaging/conda-forge/recipe.yaml` describes the
-latest *published* release, so update its requirements when releasing (v1 format; uses `matplotlib-base`,
-not `matplotlib`).
+`packaging/conda/meta.yaml` (it uses `matplotlib-base`, not `matplotlib`). The conda-forge
+recipe describes the latest *published* release, so it changes after the release: see
+"After publishing" in [CONTRIBUTING.md](CONTRIBUTING.md#releasing).
 
-**Cutting a release** — bump `pyproject.toml::project.version` and
-`src/memeplotlib/__init__.py::__version__` together (they must match), and
-`packaging/conda/meta.yaml` and `CITATION.cff` (`tests/test_versions.py` compares
-them; also update `date-released` and the first heading of `docs/whats_new.rst`).
-Dispatch the "Release tests" workflow on the release branch first.
-Add a CHANGELOG entry. Open a PR to `main`. After merge, the release
-workflow takes over via OIDC trusted publishing — no API token in
-repo secrets. Stop and ask before publishing to PyPI.
+**Cutting a release** — follow "Releasing" in [CONTRIBUTING.md](CONTRIBUTING.md#releasing).
+It lists the files to change, the tests to run and the checks after publishing. Agents
+also follow these rules:
+
+- Merging the release PR publishes nothing. Publishing the *GitHub release* uploads to PyPI
+  and the `brianckeegan` conda channel, and a version on PyPI can't be replaced. Stop and
+  ask before that step.
+- Never push to `conda-forge/memeplotlib-feedstock`: conda-forge publishes every branch
+  there. Work from a fork, and let the maintainer merge.
+- Test the published packages in new environments with an empty cache, without `PYTHONPATH`.
+  The conda-forge index can take an hour or more to list a new version, and conda and
+  micromamba can keep using a saved copy of the old one.
 
 ## Commands
 
@@ -249,5 +253,5 @@ memeplotlib-mcp   # reads JSON-RPC on stdin
   oldest-dependencies job, docs build and wheel check live in `release-tests.yml`: it gates every
   PyPI publish and can be run by hand (Actions → "Release tests" → Run
   workflow); run it on the release PR before merging.
-- Release-drafter (if configured) auto-builds the changelog from PR
+- Release Drafter writes the draft of the GitHub release notes from PR
   labels: `breaking`, `feature`, `fix`, `docs`, `internal`.
