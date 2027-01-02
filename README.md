@@ -1,7 +1,7 @@
 [![CI](https://github.com/brianckeegan/memeplotlib/actions/workflows/ci.yml/badge.svg)](https://github.com/brianckeegan/memeplotlib/actions/workflows/ci.yml)
 [![Docs](https://img.shields.io/badge/docs-stable-blue.svg)](https://brianckeegan.github.io/memeplotlib/)
 [![PyPI version](https://img.shields.io/pypi/v/memeplotlib.svg)](https://pypi.org/project/memeplotlib/)
-[![conda version](https://img.shields.io/conda/vn/brianckeegan/memeplotlib.svg)](https://anaconda.org/brianckeegan/memeplotlib)
+[![conda-forge version](https://img.shields.io/conda/vn/conda-forge/memeplotlib.svg)](https://anaconda.org/conda-forge/memeplotlib)
 [![Python versions](https://img.shields.io/pypi/pyversions/memeplotlib.svg)](https://pypi.org/project/memeplotlib/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
@@ -25,7 +25,7 @@ pip install memeplotlib
 Or use conda:
 
 ```bash
-conda install -c brianckeegan -c conda-forge memeplotlib
+conda install -c conda-forge memeplotlib
 ```
 
 ## Make your first meme
